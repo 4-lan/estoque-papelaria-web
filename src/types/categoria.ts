@@ -3,3 +3,8 @@ export interface CategoriaResponse {
     nome: string;
     descricao: string | null;
 }
+
+export interface CategoriaRequest {
+    nome: string;
+    descricao: string | null;
+}

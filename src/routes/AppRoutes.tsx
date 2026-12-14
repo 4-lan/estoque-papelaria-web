@@ -11,6 +11,7 @@ import AcessoNegadoPage from '../pages/AcessoNegadoPage'
 import PlaceholderPage from '../pages/PlaceholderPage'
 import DashboardPage from '../pages/DashboardPage'
 import ProdutosPage from '../pages/ProdutosPage'
+import CategoriasPage from '../pages/CategoriasPage';
 
 function AppRoutes() {
   const { autenticado, usuario } = useAuth()
@@ -87,12 +88,7 @@ function AppRoutes() {
 
             <Route
               path="/categorias"
-              element={
-                <PlaceholderPage
-                  titulo="Categorias"
-                  descricao="Gerencie as categorias dos produtos."
-                />
-              }
+              element={<CategoriasPage />}
             />
 
             <Route
