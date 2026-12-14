@@ -12,6 +12,7 @@ import PlaceholderPage from '../pages/PlaceholderPage'
 import DashboardPage from '../pages/DashboardPage'
 import ProdutosPage from '../pages/ProdutosPage'
 import CategoriasPage from '../pages/CategoriasPage';
+import EstoquePage from '../pages/EstoquePage';
 
 function AppRoutes() {
   const { autenticado, usuario } = useAuth()
@@ -93,12 +94,7 @@ function AppRoutes() {
 
             <Route
               path="/estoque"
-              element={
-                <PlaceholderPage
-                  titulo="Estoque"
-                  descricao="Gerencie as movimentações de estoque."
-                />
-              }
+              element={<EstoquePage />}
             />
 
             <Route
