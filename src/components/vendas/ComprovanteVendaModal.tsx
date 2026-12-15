@@ -26,14 +26,16 @@ import {
     imprimirComprovante
 } from '../../utils/comprovanteUtils';
 
-interface ComprovanteVendaModalProps {
-    venda: VendaResponse;
-    onNovaVenda: () => void;
-}
+type ComprovanteVendaModalProps = { venda: VendaResponse } & (
+    | { modo?: 'PDV'; onNovaVenda: () => void; onClose?: never }
+    | { modo: 'HISTORICO'; onClose: () => void; onNovaVenda?: never }
+);
 
 export default function ComprovanteVendaModal({
     venda,
-    onNovaVenda
+    modo = 'PDV',
+    onNovaVenda,
+    onClose
 }: ComprovanteVendaModalProps) {
 
     const [erroImpressao, setErroImpressao] =
@@ -46,6 +48,8 @@ export default function ComprovanteVendaModal({
 
     const vendaCancelada =
         venda.status === 'CANCELADA';
+
+    const historico = modo === 'HISTORICO';
 
     function handleImprimir() {
 
@@ -83,7 +87,7 @@ export default function ComprovanteVendaModal({
                     <div className={`mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full ${
                         vendaCancelada
                             ? 'bg-red-100'
-                            : 'bg-green-100'
+                            : historico ? 'bg-blue-100' : 'bg-green-100'
                     }`}>
 
                         {vendaCancelada ? (
@@ -93,6 +97,8 @@ export default function ComprovanteVendaModal({
                                 className="text-red-600"
                             />
 
+                        ) : historico ? (
+                            <Receipt size={36} className="text-blue-600" />
                         ) : (
 
                             <CheckCircle2
@@ -109,13 +115,13 @@ export default function ComprovanteVendaModal({
                         className={`text-2xl font-bold ${
                             vendaCancelada
                                 ? 'text-red-700'
-                                : 'text-green-700'
+                                : historico ? 'text-blue-700' : 'text-green-700'
                         }`}
                     >
 
                         {vendaCancelada
                             ? 'Venda cancelada'
-                            : 'Venda realizada com sucesso!'}
+                            : historico ? 'Comprovante de venda' : 'Venda realizada com sucesso!'}
 
                     </h2>
 
@@ -123,7 +129,7 @@ export default function ComprovanteVendaModal({
 
                         {vendaCancelada
                             ? 'Esta venda foi cancelada.'
-                            : 'A venda foi registrada e o estoque atualizado.'}
+                            : historico ? 'Consulta do comprovante registrado.' : 'A venda foi registrada e o estoque atualizado.'}
 
                     </p>
 
@@ -532,19 +538,19 @@ export default function ComprovanteVendaModal({
 
                             <Printer size={20} />
 
-                            Imprimir
+                            {historico ? 'Reimprimir' : 'Imprimir'}
 
                         </button>
 
                         <button
                             type="button"
-                            onClick={onNovaVenda}
-                            className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-green-600 px-4 py-3 font-semibold text-white transition hover:bg-green-700"
+                            onClick={historico ? onClose : onNovaVenda}
+                            className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-3 font-semibold text-white transition ${historico ? 'bg-slate-800 hover:bg-slate-900' : 'bg-green-600 hover:bg-green-700'}`}
                         >
 
-                            <ShoppingCart size={20} />
+                            {historico ? <X size={20} /> : <ShoppingCart size={20} />}
 
-                            Nova venda
+                            {historico ? 'Fechar' : 'Nova venda'}
 
                         </button>
 
