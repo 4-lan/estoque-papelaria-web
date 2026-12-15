@@ -1,101 +1,59 @@
+import { Routes, Route, Navigate } from "react-router-dom";
 
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { useAuth } from "../hooks/useAuth";
 
-import { useAuth } from '../hooks/useAuth'
+import ProtectedRoute from "./ProtectedRoute";
+import MainLayout from "../layouts/MainLayout";
 
-import ProtectedRoute from './ProtectedRoute'
-import MainLayout from '../layouts/MainLayout'
-
-import LoginPage from '../pages/LoginPage'
-import AcessoNegadoPage from '../pages/AcessoNegadoPage'
-import PlaceholderPage from '../pages/PlaceholderPage'
-import DashboardPage from '../pages/DashboardPage'
-import ProdutosPage from '../pages/ProdutosPage'
-import CategoriasPage from '../pages/CategoriasPage';
-import EstoquePage from '../pages/EstoquePage';
+import LoginPage from "../pages/LoginPage";
+import AcessoNegadoPage from "../pages/AcessoNegadoPage";
+import PlaceholderPage from "../pages/PlaceholderPage";
+import DashboardPage from "../pages/DashboardPage";
+import ProdutosPage from "../pages/ProdutosPage";
+import CategoriasPage from "../pages/CategoriasPage";
+import EstoquePage from "../pages/EstoquePage";
+import VendasPage from "../pages/VendasPage";
 
 function AppRoutes() {
-  const { autenticado, usuario } = useAuth()
+  const { autenticado, usuario } = useAuth();
 
   const rotaInicial = !autenticado
-    ? '/login'
-    : usuario?.perfil === 'ADMIN'
-      ? '/dashboard'
-      : '/vendas'
+    ? "/login"
+    : usuario?.perfil === "ADMIN"
+      ? "/dashboard"
+      : "/vendas";
 
   return (
     <Routes>
-
-      <Route
-        path="/"
-        element={<Navigate to={rotaInicial} replace />}
-      />
+      <Route path="/" element={<Navigate to={rotaInicial} replace />} />
 
       <Route
         path="/login"
         element={
-          autenticado
-            ? <Navigate to={rotaInicial} replace />
-            : <LoginPage />
+          autenticado ? <Navigate to={rotaInicial} replace /> : <LoginPage />
         }
       />
 
       <Route element={<ProtectedRoute />}>
-
-        <Route
-          path="/acesso-negado"
-          element={<AcessoNegadoPage />}
-        />
+        <Route path="/acesso-negado" element={<AcessoNegadoPage />} />
 
         <Route element={<MainLayout />}>
-
           <Route
             element={
-              <ProtectedRoute
-                perfisPermitidos={['ADMIN', 'FUNCIONARIO']}
-              />
+              <ProtectedRoute perfisPermitidos={["ADMIN", "FUNCIONARIO"]} />
             }
           >
+            <Route path="/produtos" element={<ProdutosPage />} />
 
-            <Route
-              path="/produtos"
-              element={<ProdutosPage />}
-            />
-
-            <Route
-              path="/vendas"
-              element={
-                <PlaceholderPage
-                  titulo="Nova venda"
-                  descricao="Registre uma nova venda."
-                />
-              }
-            />
-
+            <Route path="/vendas" element={<VendasPage />} />
           </Route>
 
-          <Route
-            element={
-              <ProtectedRoute
-                perfisPermitidos={['ADMIN']}
-              />
-            }
-          >
+          <Route element={<ProtectedRoute perfisPermitidos={["ADMIN"]} />}>
+            <Route path="/dashboard" element={<DashboardPage />} />
 
-            <Route
-              path="/dashboard"
-              element={<DashboardPage />}
-            />
+            <Route path="/categorias" element={<CategoriasPage />} />
 
-            <Route
-              path="/categorias"
-              element={<CategoriasPage />}
-            />
-
-            <Route
-              path="/estoque"
-              element={<EstoquePage />}
-            />
+            <Route path="/estoque" element={<EstoquePage />} />
 
             <Route
               path="/vendas/historico"
@@ -116,20 +74,13 @@ function AppRoutes() {
                 />
               }
             />
-
           </Route>
-
         </Route>
-
       </Route>
 
-      <Route
-        path="*"
-        element={<Navigate to={rotaInicial} replace />}
-      />
-
+      <Route path="*" element={<Navigate to={rotaInicial} replace />} />
     </Routes>
-  )
+  );
 }
 
-export default AppRoutes
+export default AppRoutes;

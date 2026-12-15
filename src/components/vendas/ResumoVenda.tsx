@@ -1,0 +1,320 @@
+import {
+    Calculator,
+    CreditCard,
+    Lock,
+    AlertTriangle,
+    X
+} from 'lucide-react';
+
+import {
+    formatarCentavos
+} from '../../utils/monetarioUtils';
+
+interface ResumoVendaProps {
+    subtotalCentavos: number;
+    descontoTexto: string;
+    descontoCentavos: number;
+    totalCentavos: number | null;
+    percentualDesconto: number;
+    totalProdutos: number;
+    totalUnidades: number;
+    podeConcederDesconto: boolean;
+    podeProsseguir: boolean;
+    erro: string;
+    bloqueado?: boolean;
+    onAlterarDesconto: (valor: string) => void;
+    onLimparDesconto: () => void;
+    onProsseguir: () => void;
+}
+
+export default function ResumoVenda({
+    subtotalCentavos,
+    descontoTexto,
+    descontoCentavos,
+    totalCentavos,
+    percentualDesconto,
+    totalProdutos,
+    totalUnidades,
+    podeConcederDesconto,
+    podeProsseguir,
+    erro,
+    bloqueado = false,
+    onAlterarDesconto,
+    onLimparDesconto,
+    onProsseguir
+}: ResumoVendaProps) {
+
+    const carrinhoVazio = totalProdutos === 0;
+
+    return (
+        <section className="rounded-xl border border-gray-200 bg-white shadow-sm">
+
+            {/* Cabeçalho */}
+
+            <div className="flex items-center gap-3 border-b border-gray-200 p-5">
+
+                <div className="rounded-lg bg-slate-100 p-3">
+
+                    <Calculator
+                        size={22}
+                        className="text-slate-700"
+                    />
+
+                </div>
+
+                <div>
+
+                    <h2 className="text-lg font-semibold text-gray-900">
+                        Resumo da venda
+                    </h2>
+
+                    <p className="text-sm text-gray-500">
+                        Confira os valores antes do pagamento.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div className="space-y-4 p-5">
+
+                {/* Quantidade de produtos */}
+
+                <div className="flex items-center justify-between">
+
+                    <span className="text-sm text-gray-600">
+                        Produtos distintos
+                    </span>
+
+                    <span className="text-sm font-medium text-gray-900">
+                        {totalProdutos}
+                    </span>
+
+                </div>
+
+                <div className="flex items-center justify-between">
+
+                    <span className="text-sm text-gray-600">
+                        Total de unidades
+                    </span>
+
+                    <span className="text-sm font-medium text-gray-900">
+                        {totalUnidades}
+                    </span>
+
+                </div>
+
+                <div className="border-t border-gray-200" />
+
+                {/* Subtotal */}
+
+                <div className="flex items-center justify-between">
+
+                    <span className="text-sm font-medium text-gray-700">
+                        Subtotal
+                    </span>
+
+                    <span className="font-semibold text-gray-900">
+
+                        {formatarCentavos(subtotalCentavos)}
+
+                    </span>
+
+                </div>
+
+                {/* Desconto administrativo */}
+
+                {podeConcederDesconto ? (
+
+                    <div>
+
+                        <label
+                            htmlFor="desconto-venda"
+                            className="mb-2 block text-sm font-medium text-gray-700"
+                        >
+                            Desconto
+                        </label>
+
+                        <div className="relative">
+
+                            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-500">
+                                R$
+                            </span>
+
+                            <input
+                                id="desconto-venda"
+                                type="text"
+                                inputMode="decimal"
+                                autoComplete="off"
+                                value={descontoTexto}
+                                onChange={event =>
+                                    onAlterarDesconto(
+                                        event.target.value
+                                    )
+                                }
+                                disabled={
+                                    bloqueado ||
+                                    carrinhoVazio
+                                }
+                                placeholder="0,00"
+                                maxLength={13}
+                                aria-invalid={Boolean(erro)}
+                                className={`w-full rounded-lg border py-3 pl-10 pr-10 text-sm outline-none transition focus:ring-2 focus:ring-slate-200 disabled:bg-gray-100 ${
+                                    erro
+                                        ? 'border-red-400'
+                                        : 'border-gray-300'
+                                }`}
+                            />
+
+                            {descontoTexto && (
+
+                                <button
+                                    type="button"
+                                    onClick={onLimparDesconto}
+                                    disabled={bloqueado}
+                                    aria-label="Remover desconto"
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 disabled:opacity-50"
+                                >
+
+                                    <X size={17} />
+
+                                </button>
+
+                            )}
+
+                        </div>
+
+                        {erro ? (
+
+                            <p
+                                role="alert"
+                                className="mt-2 flex items-start gap-1.5 text-xs text-red-600"
+                            >
+
+                                <AlertTriangle
+                                    size={14}
+                                    className="shrink-0"
+                                />
+
+                                {erro}
+
+                            </p>
+
+                        ) : descontoCentavos > 0 ? (
+
+                            <p className="mt-2 text-xs text-green-700">
+
+                                Desconto de{' '}
+
+                                {percentualDesconto.toLocaleString(
+                                    'pt-BR',
+                                    {
+                                        minimumFractionDigits: 2,
+                                        maximumFractionDigits: 2
+                                    }
+                                )}
+
+                                % sobre o subtotal.
+
+                            </p>
+
+                        ) : (
+
+                            <p className="mt-2 text-xs text-gray-500">
+                                Desconto opcional em reais.
+                            </p>
+
+                        )}
+
+                    </div>
+
+                ) : (
+
+                    <div className="flex items-start gap-2 rounded-lg bg-gray-50 p-3">
+
+                        <Lock
+                            size={16}
+                            className="shrink-0 text-gray-400"
+                        />
+
+                        <p className="text-xs text-gray-500">
+                            Somente administradores podem
+                            conceder descontos.
+                        </p>
+
+                    </div>
+
+                )}
+
+                {/* Desconto aplicado */}
+
+                <div className="flex items-center justify-between">
+
+                    <span className="text-sm text-gray-600">
+                        Desconto aplicado
+                    </span>
+
+                    <span className="text-sm font-medium text-red-600">
+
+                        {erro
+                            ? '—'
+                            : descontoCentavos > 0
+                                ? `- ${formatarCentavos(descontoCentavos)}`
+                                : formatarCentavos(0)}
+
+                    </span>
+
+                </div>
+
+                <div className="border-t border-gray-200" />
+
+                {/* Total da venda */}
+
+                <div className="rounded-xl border border-green-100 bg-green-50 p-4">
+
+                    <p className="text-sm font-medium text-green-800">
+                        Total a pagar
+                    </p>
+
+                    <p className="mt-1 break-words text-3xl font-bold text-green-700">
+
+                        {totalCentavos !== null
+                            ? formatarCentavos(totalCentavos)
+                            : '—'}
+
+                    </p>
+
+                </div>
+
+                {/* Prosseguir para pagamento */}
+
+                <button
+                    type="button"
+                    onClick={onProsseguir}
+                    disabled={
+                        bloqueado ||
+                        carrinhoVazio ||
+                        !podeProsseguir
+                    }
+                    className="flex w-full items-center justify-center gap-2 rounded-lg bg-green-600 px-4 py-3.5 font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-400"
+                >
+
+                    <CreditCard size={21} />
+
+                    Prosseguir para pagamento
+
+                </button>
+
+                {carrinhoVazio && (
+
+                    <p className="text-center text-xs text-gray-500">
+                        Adicione produtos ao carrinho para continuar.
+                    </p>
+
+                )}
+
+            </div>
+
+        </section>
+    );
+}
