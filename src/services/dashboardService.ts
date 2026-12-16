@@ -6,54 +6,92 @@ import type {
   ResumoVendasResponse,
   VendaRecente,
   DashboardResponse,
+  DashboardPeriodoParams,
 } from '../types/dashboard'
 
-function obterDataAtual(): string {
-  const data = new Date()
+import {
+  obterDataAtual,
+  validarPeriodoDashboard,
+} from '../utils/dashboardUtils'
 
-  const ano = data.getFullYear()
-  const mes = String(data.getMonth() + 1).padStart(2, '0')
-  const dia = String(data.getDate()).padStart(2, '0')
+export async function buscarResumoEstoque():
+  Promise<EstoqueResumoResponse> {
+  const response = await api.get<EstoqueResumoResponse>(
+    '/produtos/resumo-estoque',
+  )
 
-  return `${ano}-${mes}-${dia}`
+  return response.data
 }
 
-export async function buscarDashboard(): Promise<DashboardResponse> {
+export async function buscarResumoFinanceiro(
+  periodo: DashboardPeriodoParams,
+): Promise<ResumoVendasResponse> {
+  const erro = validarPeriodoDashboard(periodo)
+
+  if (erro) {
+    throw new Error(erro)
+  }
+
+  const response = await api.get<ResumoVendasResponse>(
+    '/vendas/resumo',
+    {
+      params: {
+        dataInicial: periodo.dataInicial,
+        dataFinal: periodo.dataFinal,
+      },
+    },
+  )
+
+  return response.data
+}
+
+export async function buscarVendasRecentes():
+  Promise<VendaRecente[]> {
+  const response = await api.get<{
+    content: VendaRecente[]
+  }>(
+    '/vendas',
+    {
+      params: {
+        page: 0,
+        size: 5,
+        sort: ['dataHora,desc', 'id,desc'],
+      },
+      paramsSerializer: {
+        indexes: null,
+      },
+    },
+  )
+
+  return response.data.content
+}
+
+export async function buscarDashboard(
+  periodo?: DashboardPeriodoParams,
+): Promise<DashboardResponse> {
   const hoje = obterDataAtual()
 
-  const [estoque, vendas, vendasRecentes] = await Promise.all([
-    api.get<EstoqueResumoResponse>(
-      '/produtos/resumo-estoque'
-    ),
+  const periodoConsulta = periodo ?? {
+    dataInicial: hoje,
+    dataFinal: hoje,
+  }
 
-    api.get<ResumoVendasResponse>(
-      '/vendas/resumo',
-      {
-        params: {
-          dataInicial: hoje,
-          dataFinal: hoje,
-        },
-      }
-    ),
+  const erro = validarPeriodoDashboard(periodoConsulta)
 
-    api.get<{ content: VendaRecente[] }>(
-      '/vendas',
-      {
-        params: {
-          page: 0,
-          size: 5,
-          sort: ['dataHora,desc', 'id,desc'],
-        },
-        paramsSerializer: {
-          indexes: null,
-        },
-      }
-    ),
-  ])
+  if (erro) {
+    throw new Error(erro)
+  }
+
+  const [estoque, vendas, vendasRecentes] =
+    await Promise.all([
+      buscarResumoEstoque(),
+      buscarResumoFinanceiro(periodoConsulta),
+      buscarVendasRecentes(),
+    ])
 
   return {
-    estoque: estoque.data,
-    vendas: vendas.data,
-    vendasRecentes: vendasRecentes.data.content,
+    estoque,
+    vendas,
+    vendasRecentes,
   }
 }

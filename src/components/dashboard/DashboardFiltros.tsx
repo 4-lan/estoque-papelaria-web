@@ -1,0 +1,263 @@
+
+import {
+  CalendarDays,
+  Search,
+  RotateCcw,
+  AlertCircle,
+} from 'lucide-react'
+
+import type { FormEvent } from 'react'
+
+import type {
+  DashboardFiltros as DashboardFiltrosDados,
+  DashboardPeriodo,
+} from '../../types/dashboard'
+
+import {
+  criarFiltrosDashboard,
+  obterDataAtual,
+  obterPeriodoDashboard,
+  validarPeriodoDashboard,
+  formatarPeriodoDashboard,
+} from '../../utils/dashboardUtils'
+
+interface DashboardFiltrosProps {
+  filtros: DashboardFiltrosDados
+  filtrosAplicados: DashboardFiltrosDados
+  carregando?: boolean
+  onChange: (filtros: DashboardFiltrosDados) => void
+  onAplicar: (filtros: DashboardFiltrosDados) => void
+}
+
+const periodos: {
+  valor: DashboardPeriodo
+  label: string
+}[] = [
+  { valor: 'HOJE', label: 'Hoje' },
+  { valor: 'ONTEM', label: 'Ontem' },
+  {
+    valor: 'ULTIMOS_7_DIAS',
+    label: 'Últimos 7 dias',
+  },
+  { valor: 'MES_ATUAL', label: 'Este mês' },
+  { valor: 'MES_ANTERIOR', label: 'Mês anterior' },
+  { valor: 'PERSONALIZADO', label: 'Personalizado' },
+]
+
+function DashboardFiltros({
+  filtros,
+  filtrosAplicados,
+  carregando = false,
+  onChange,
+  onAplicar,
+}: DashboardFiltrosProps) {
+  const erro = validarPeriodoDashboard(filtros)
+
+  const possuiAlteracoes =
+    filtros.periodo !== filtrosAplicados.periodo ||
+    filtros.dataInicial !== filtrosAplicados.dataInicial ||
+    filtros.dataFinal !== filtrosAplicados.dataFinal
+
+  const hoje = obterDataAtual()
+
+  function selecionarPeriodo(periodo: DashboardPeriodo) {
+    if (carregando) {
+      return
+    }
+
+    if (periodo === 'PERSONALIZADO') {
+      onChange({
+        ...filtros,
+        periodo: 'PERSONALIZADO',
+      })
+
+      return
+    }
+
+    onChange(obterPeriodoDashboard(periodo))
+  }
+
+  function alterarData(
+    campo: 'dataInicial' | 'dataFinal',
+    valor: string,
+  ) {
+    if (carregando) {
+      return
+    }
+
+    onChange({
+      ...filtros,
+      periodo: 'PERSONALIZADO',
+      [campo]: valor,
+    })
+  }
+
+  function aplicarFiltros(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+
+    if (carregando || erro || !possuiAlteracoes) {
+      return
+    }
+
+    onAplicar(filtros)
+  }
+
+  function limparFiltros() {
+    if (carregando) {
+      return
+    }
+
+    onChange(criarFiltrosDashboard())
+  }
+
+  return (
+    <form
+      noValidate
+      onSubmit={aplicarFiltros}
+      className="bg-white border border-gray-200 rounded-lg p-5 shadow-sm space-y-5"
+    >
+      <div className="flex items-start gap-3">
+        <div className="bg-blue-50 text-blue-600 rounded-lg p-2.5">
+          <CalendarDays size={22} />
+        </div>
+
+        <div>
+          <h2 className="text-lg font-semibold text-slate-800">
+            Período de análise
+          </h2>
+
+          <p className="text-sm text-gray-500 mt-1">
+            Selecione o período dos indicadores financeiros.
+          </p>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        {periodos.map((periodo) => {
+          const selecionado =
+            filtros.periodo === periodo.valor
+
+          return (
+            <button
+              key={periodo.valor}
+              type="button"
+              disabled={carregando}
+              aria-pressed={selecionado}
+              onClick={() =>
+                selecionarPeriodo(periodo.valor)
+              }
+              className={`px-4 py-2 rounded-md border text-sm font-medium transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                selecionado
+                  ? 'bg-blue-600 border-blue-600 text-white'
+                  : 'bg-white border-gray-300 text-slate-600 hover:bg-gray-50'
+              }`}
+            >
+              {periodo.label}
+            </button>
+          )
+        })}
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div>
+          <label
+            htmlFor="dashboard-data-inicial"
+            className="block text-sm font-medium text-slate-700 mb-2"
+          >
+            Data inicial
+          </label>
+
+          <input
+            id="dashboard-data-inicial"
+            type="date"
+            value={filtros.dataInicial}
+            max={hoje}
+            disabled={carregando}
+            onChange={(event) =>
+              alterarData('dataInicial', event.target.value)
+            }
+            className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor="dashboard-data-final"
+            className="block text-sm font-medium text-slate-700 mb-2"
+          >
+            Data final
+          </label>
+
+          <input
+            id="dashboard-data-final"
+            type="date"
+            value={filtros.dataFinal}
+            max={hoje}
+            disabled={carregando}
+            onChange={(event) =>
+              alterarData('dataFinal', event.target.value)
+            }
+            className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+          />
+        </div>
+
+        <div className="flex items-end">
+          <button
+            type="submit"
+            disabled={
+              carregando ||
+              Boolean(erro) ||
+              !possuiAlteracoes
+            }
+            className="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md px-4 py-2 text-sm font-medium cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <Search size={16} />
+
+            Aplicar período
+          </button>
+        </div>
+
+        <div className="flex items-end">
+          <button
+            type="button"
+            disabled={carregando}
+            onClick={limparFiltros}
+            className="w-full flex items-center justify-center gap-2 bg-white border border-gray-300 rounded-md px-4 py-2 text-sm text-slate-700 hover:bg-gray-50 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <RotateCcw size={16} />
+
+            Voltar para hoje
+          </button>
+        </div>
+      </div>
+
+      {erro && (
+        <div
+          role="alert"
+          className="flex items-center gap-2 bg-red-50 border border-red-200 text-red-700 rounded-md p-3 text-sm"
+        >
+          <AlertCircle size={18} className="shrink-0" />
+
+          {erro}
+        </div>
+      )}
+
+      <div className="border-t border-gray-200 pt-4 flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm text-gray-500">
+          Período aplicado:{' '}
+          <span className="font-semibold text-slate-700">
+            {formatarPeriodoDashboard(filtrosAplicados)}
+          </span>
+        </p>
+
+        {possuiAlteracoes && !erro && (
+          <span className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-3 py-1">
+            Alterações ainda não aplicadas
+          </span>
+        )}
+      </div>
+    </form>
+  )
+}
+
+export default DashboardFiltros

@@ -1,0 +1,232 @@
+
+import {
+  Wallet,
+  TrendingUp,
+  TrendingDown,
+  Package,
+  Percent,
+  ShoppingCart,
+  Receipt,
+  Boxes,
+  CircleX,
+  Info,
+} from 'lucide-react'
+
+import type { LucideIcon } from 'lucide-react'
+
+import type {
+  ResumoVendasResponse,
+} from '../../types/dashboard'
+
+import {
+  formatarMoeda,
+  formatarNumero,
+  formatarPercentual,
+  formatarPeriodoDashboard,
+} from '../../utils/dashboardUtils'
+
+interface DashboardIndicadoresFinanceirosProps {
+  resumo: ResumoVendasResponse
+}
+
+interface IndicadorFinanceiro {
+  titulo: string
+  valor: string
+  descricao: string
+  icone: LucideIcon
+  corIcone: string
+  corValor?: string
+}
+
+function DashboardIndicadoresFinanceiros({
+  resumo,
+}: DashboardIndicadoresFinanceirosProps) {
+  const lucroNegativo = resumo.lucroBruto < 0
+  const margemNegativa = resumo.margemBruta < 0
+
+  const indicadores: IndicadorFinanceiro[] = [
+    {
+      titulo: 'Faturamento líquido',
+      valor: formatarMoeda(
+        resumo.faturamentoLiquido,
+      ),
+      descricao: 'Após os descontos concedidos',
+      icone: Wallet,
+      corIcone: 'text-blue-600',
+    },
+    {
+      titulo: 'Lucro bruto',
+      valor: formatarMoeda(resumo.lucroBruto),
+      descricao: 'Faturamento líquido menos CMV',
+      icone: lucroNegativo
+        ? TrendingDown
+        : TrendingUp,
+      corIcone: lucroNegativo
+        ? 'text-red-600'
+        : 'text-green-600',
+      corValor: lucroNegativo
+        ? 'text-red-700'
+        : resumo.lucroBruto > 0
+          ? 'text-green-700'
+          : 'text-slate-800',
+    },
+    {
+      titulo: 'Custo das mercadorias',
+      valor: formatarMoeda(
+        resumo.custoMercadoriasVendidas,
+      ),
+      descricao: 'Custo dos produtos vendidos',
+      icone: Package,
+      corIcone: 'text-slate-600',
+    },
+    {
+      titulo: 'Margem bruta',
+      valor: formatarPercentual(
+        resumo.margemBruta,
+      ),
+      descricao: 'Percentual de lucro bruto',
+      icone: Percent,
+      corIcone: margemNegativa
+        ? 'text-red-600'
+        : 'text-green-600',
+      corValor: margemNegativa
+        ? 'text-red-700'
+        : resumo.margemBruta > 0
+          ? 'text-green-700'
+          : 'text-slate-800',
+    },
+    {
+      titulo: 'Vendas concluídas',
+      valor: formatarNumero(
+        resumo.totalVendasConcluidas,
+      ),
+      descricao: 'Vendas válidas no período',
+      icone: ShoppingCart,
+      corIcone: 'text-blue-600',
+    },
+    {
+      titulo: 'Ticket médio',
+      valor: formatarMoeda(resumo.ticketMedio),
+      descricao: 'Valor médio por venda concluída',
+      icone: Receipt,
+      corIcone: 'text-blue-600',
+    },
+    {
+      titulo: 'Unidades vendidas',
+      valor: formatarNumero(
+        resumo.totalProdutosVendidos,
+      ),
+      descricao: 'Quantidade de produtos vendidos',
+      icone: Boxes,
+      corIcone: 'text-slate-600',
+    },
+    {
+      titulo: 'Vendas canceladas',
+      valor: formatarNumero(
+        resumo.totalVendasCanceladas,
+      ),
+      descricao: `Valor original: ${formatarMoeda(
+        resumo.valorVendasCanceladas,
+      )}`,
+      icone: CircleX,
+      corIcone:
+        resumo.totalVendasCanceladas > 0
+          ? 'text-red-600'
+          : 'text-slate-400',
+    },
+  ]
+
+  return (
+    <section
+      aria-labelledby="dashboard-financeiro-titulo"
+      className="space-y-4"
+    >
+      <div>
+        <h2
+          id="dashboard-financeiro-titulo"
+          className="text-lg font-semibold text-slate-800"
+        >
+          Desempenho financeiro
+        </h2>
+
+        <p className="text-sm text-gray-500 mt-1">
+          Resultados de{' '}
+          {formatarPeriodoDashboard(resumo)}
+        </p>
+      </div>
+
+      {resumo.totalVendasConcluidas === 0 && (
+        <div
+          role="status"
+          className="flex items-start gap-3 bg-blue-50 border border-blue-200 rounded-lg p-4 text-sm text-blue-800"
+        >
+          <Info size={20} className="shrink-0" />
+
+          <div>
+            <p className="font-medium">
+              Nenhuma venda concluída no período.
+            </p>
+
+            <p className="mt-1">
+              Selecione outro período para consultar
+              os resultados financeiros.
+            </p>
+          </div>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
+        {indicadores.map((indicador) => {
+          const Icone = indicador.icone
+
+          return (
+            <div
+              key={indicador.titulo}
+              className="min-w-0 bg-white border border-gray-200 rounded-lg p-5 shadow-sm flex flex-col"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-sm font-medium text-gray-500">
+                  {indicador.titulo}
+                </p>
+
+                <Icone
+                  size={22}
+                  className={`shrink-0 ${indicador.corIcone}`}
+                />
+              </div>
+
+              <p
+                className={`text-2xl font-bold mt-4 break-words tabular-nums ${
+                  indicador.corValor ??
+                  'text-slate-800'
+                }`}
+              >
+                {indicador.valor}
+              </p>
+
+              <p className="text-xs text-gray-500 mt-2">
+                {indicador.descricao}
+              </p>
+            </div>
+          )
+        })}
+      </div>
+
+      <div className="flex items-start gap-2 text-xs text-gray-500">
+        <Info
+          size={16}
+          className="shrink-0 mt-0.5"
+        />
+
+        <p>
+          O lucro bruto não considera despesas
+          operacionais, como aluguel, energia,
+          salários, taxas e impostos não
+          contabilizados no custo das mercadorias.
+        </p>
+      </div>
+    </section>
+  )
+}
+
+export default DashboardIndicadoresFinanceiros

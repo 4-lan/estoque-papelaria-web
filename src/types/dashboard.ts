@@ -1,9 +1,37 @@
 
+import type {
+  FormaPagamento,
+  StatusVenda,
+} from './venda'
+
+export type DashboardPeriodo =
+  | 'HOJE'
+  | 'ONTEM'
+  | 'ULTIMOS_7_DIAS'
+  | 'MES_ATUAL'
+  | 'MES_ANTERIOR'
+  | 'PERSONALIZADO'
+
+export interface DashboardPeriodoParams {
+  dataInicial: string
+  dataFinal: string
+}
+
+export interface DashboardFiltros
+  extends DashboardPeriodoParams {
+  periodo: DashboardPeriodo
+}
+
 export interface EstoqueResumoResponse {
   totalProdutos: number
   totalProdutosAtivos: number
   produtosEstoqueBaixo: number
   valorTotalEstoque: number
+}
+
+export interface ResumoFormaPagamentoResponse {
+  formaPagamento: FormaPagamento
+  valorTotal: number
 }
 
 export interface ResumoVendasResponse {
@@ -20,6 +48,7 @@ export interface ResumoVendasResponse {
   ticketMedio: number
   totalProdutosVendidos: number
   valorVendasCanceladas: number
+  formasPagamento: ResumoFormaPagamentoResponse[]
 }
 
 export interface VendaRecente {
@@ -28,7 +57,7 @@ export interface VendaRecente {
   usuarioNome: string
   dataHora: string
   valorTotal: number
-  status: 'CONCLUIDA' | 'CANCELADA'
+  status: StatusVenda
 }
 
 export interface DashboardResponse {

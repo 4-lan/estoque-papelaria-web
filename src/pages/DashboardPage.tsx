@@ -1,56 +1,129 @@
 
-import { useEffect, useState } from 'react'
+import {
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
 
 import {
-  Package,
-  PackageCheck,
-  AlertTriangle,
-  Boxes,
-  ShoppingCart,
-  Wallet,
   RefreshCw,
   LoaderCircle,
+  AlertCircle,
 } from 'lucide-react'
 
-import { buscarDashboard } from '../services/dashboardService'
-import type { DashboardResponse } from '../types/dashboard'
+import {
+  buscarDashboard,
+  buscarResumoFinanceiro,
+} from '../services/dashboardService'
 
-function formatarMoeda(valor: number): string {
-  return valor.toLocaleString('pt-BR', {
-    style: 'currency',
-    currency: 'BRL',
-  })
-}
+import type {
+  DashboardResponse,
+  DashboardFiltros as DashboardFiltrosDados,
+} from '../types/dashboard'
 
-function formatarData(data: string): string {
-  return new Date(data).toLocaleString('pt-BR')
+import {
+  criarFiltrosDashboard,
+  obterPeriodoDashboard,
+  validarPeriodoDashboard,
+  formatarPeriodoDashboard,
+} from '../utils/dashboardUtils'
+
+import DashboardFiltros from '../components/dashboard/DashboardFiltros'
+
+import DashboardIndicadoresFinanceiros from '../components/dashboard/DashboardIndicadoresFinanceiros'
+
+import DashboardComposicaoFaturamento from '../components/dashboard/DashboardComposicaoFaturamento'
+
+import DashboardFormasPagamento from '../components/dashboard/DashboardFormasPagamento'
+
+import DashboardIndicadoresEstoque from '../components/dashboard/DashboardIndicadoresEstoque'
+
+import DashboardVendasRecentes from '../components/dashboard/DashboardVendasRecentes'
+
+type TipoConsulta = 'COMPLETA' | 'FINANCEIRA'
+
+interface ConsultaDashboard {
+  tipo: TipoConsulta
+  filtros: DashboardFiltrosDados
 }
 
 function DashboardPage() {
+  const [filtros, setFiltros] =
+    useState<DashboardFiltrosDados>(
+      criarFiltrosDashboard,
+    )
+
+  const [filtrosAplicados, setFiltrosAplicados] =
+    useState<DashboardFiltrosDados>(filtros)
+
+  const [consulta, setConsulta] =
+    useState<ConsultaDashboard>({
+      tipo: 'COMPLETA',
+      filtros,
+    })
+
   const [dados, setDados] =
     useState<DashboardResponse | null>(null)
 
-  const [carregando, setCarregando] = useState(true)
+  const [carregando, setCarregando] =
+    useState(true)
+
   const [erro, setErro] = useState('')
-  const [atualizacao, setAtualizacao] = useState(0)
+
+  const consultaEmAndamento = useRef(true)
 
   useEffect(() => {
     let ativo = true
 
     async function carregarDashboard() {
       try {
-        const response = await buscarDashboard()
+        if (consulta.tipo === 'COMPLETA') {
+          const resultado = await buscarDashboard(
+            consulta.filtros,
+          )
 
-        if (ativo) {
-          setDados(response)
-          setErro('')
+          if (!ativo) {
+            return
+          }
+
+          setDados(resultado)
+        } else {
+          const resultado =
+            await buscarResumoFinanceiro(
+              consulta.filtros,
+            )
+
+          if (!ativo) {
+            return
+          }
+
+          setDados((anteriores) =>
+            anteriores
+              ? {
+                  ...anteriores,
+                  vendas: resultado,
+                }
+              : null,
+          )
         }
+
+        setFiltrosAplicados(consulta.filtros)
+        setErro('')
       } catch {
+  if (ativo) {
+    if (consulta.tipo === 'COMPLETA') {
+      setDados(null)
+    }
+
+    setErro(
+      consulta.tipo === 'COMPLETA'
+        ? 'Não foi possível carregar o dashboard. Tente novamente.'
+        : 'Não foi possível atualizar os indicadores financeiros. Tente novamente.',
+    )
+  }
+} finally {
         if (ativo) {
-          setErro('Não foi possível carregar os dados do dashboard.')
-        }
-      } finally {
-        if (ativo) {
+          consultaEmAndamento.current = false
           setCarregando(false)
         }
       }
@@ -61,258 +134,252 @@ function DashboardPage() {
     return () => {
       ativo = false
     }
-  }, [atualizacao])
+  }, [consulta])
 
-  function atualizarDashboard() {
+  function iniciarConsulta(
+    tipo: TipoConsulta,
+    periodo: DashboardFiltrosDados,
+  ) {
+    if (consultaEmAndamento.current) {
+      return
+    }
+
+    const erroValidacao =
+      validarPeriodoDashboard(periodo)
+
+    if (erroValidacao) {
+      setErro(erroValidacao)
+      return
+    }
+
+    consultaEmAndamento.current = true
+
     setCarregando(true)
     setErro('')
-    setAtualizacao((valor) => valor + 1)
+
+    setConsulta({
+      tipo,
+      filtros: { ...periodo },
+    })
   }
 
-  const indicadores = dados
-    ? [
-        {
-          titulo: 'Produtos cadastrados',
-          valor: dados.estoque.totalProdutos,
-          icone: Package,
-          cor: 'text-slate-600',
-        },
-        {
-          titulo: 'Produtos ativos',
-          valor: dados.estoque.totalProdutosAtivos,
-          icone: PackageCheck,
-          cor: 'text-green-600',
-        },
-        {
-          titulo: 'Estoque baixo',
-          valor: dados.estoque.produtosEstoqueBaixo,
-          icone: AlertTriangle,
-          cor: 'text-amber-600',
-        },
-        {
-          titulo: 'Valor do estoque',
-          valor: formatarMoeda(
-            dados.estoque.valorTotalEstoque
-          ),
-          icone: Boxes,
-          cor: 'text-slate-600',
-        },
-        {
-          titulo: 'Vendas de hoje',
-          valor: dados.vendas.totalVendasConcluidas,
-          icone: ShoppingCart,
-          cor: 'text-blue-600',
-        },
-        {
-          titulo: 'Faturamento de hoje',
-          valor: formatarMoeda(
-            dados.vendas.faturamentoLiquido
-          ),
-          icone: Wallet,
-          cor: 'text-green-600',
-        },
-      ]
-    : []
+  function alterarFiltros(
+    novosFiltros: DashboardFiltrosDados,
+  ) {
+    if (consultaEmAndamento.current) {
+      return
+    }
+
+    setFiltros(novosFiltros)
+  }
+
+  function aplicarFiltros(
+    novosFiltros: DashboardFiltrosDados,
+  ) {
+    iniciarConsulta(
+      dados ? 'FINANCEIRA' : 'COMPLETA',
+      novosFiltros,
+    )
+  }
+
+  function atualizarDashboard() {
+    if (consultaEmAndamento.current) {
+      return
+    }
+
+    const possuiAlteracoes =
+      filtros.periodo !== filtrosAplicados.periodo ||
+      filtros.dataInicial !== filtrosAplicados.dataInicial ||
+      filtros.dataFinal !== filtrosAplicados.dataFinal
+
+    const periodoAtualizado =
+      filtrosAplicados.periodo === 'PERSONALIZADO'
+        ? { ...filtrosAplicados }
+        : obterPeriodoDashboard(
+            filtrosAplicados.periodo,
+          )
+
+    if (!possuiAlteracoes) {
+      setFiltros(periodoAtualizado)
+    }
+
+    iniciarConsulta(
+      'COMPLETA',
+      periodoAtualizado,
+    )
+  }
+
+  function tentarNovamente() {
+    iniciarConsulta(
+      consulta.tipo,
+      consulta.filtros,
+    )
+  }
+
+  const carregandoCompleto =
+    carregando && consulta.tipo === 'COMPLETA'
+
+  const carregandoFinanceiro =
+    carregando && consulta.tipo === 'FINANCEIRA'
+
+  const exibirEstoqueEVendasRecentes =
+    dados !== null &&
+    !carregandoCompleto &&
+    !(erro && consulta.tipo === 'COMPLETA')
+
+  const exibirFinanceiro =
+    dados !== null &&
+    !carregando &&
+    !erro
 
   return (
     <div className="space-y-6">
-
       <div className="flex flex-wrap items-center justify-between gap-4">
-
         <div>
           <h1 className="text-2xl font-bold text-slate-800">
             Dashboard
           </h1>
 
           <p className="text-sm text-gray-500 mt-1">
-            Visão geral da Papelaria Papel e Carinho.
+            Visão geral da Papelaria Papel e Carinho
           </p>
         </div>
 
         <button
           type="button"
-          onClick={atualizarDashboard}
           disabled={carregando}
-          className="flex items-center gap-2 bg-white border border-gray-300 rounded-md px-4 py-2 text-sm text-slate-700 hover:bg-gray-50 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          onClick={atualizarDashboard}
+          className="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md px-4 py-2 text-sm font-medium cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <RefreshCw
-            size={16}
-            className={carregando ? 'animate-spin' : ''}
+            size={18}
+            className={
+              carregando ? 'animate-spin' : ''
+            }
           />
 
-          Atualizar
+          {carregando
+            ? 'Atualizando...'
+            : 'Atualizar dashboard'}
         </button>
-
       </div>
 
-      {carregando && (
-        <div className="bg-white border border-gray-200 rounded-lg p-12 flex items-center justify-center gap-3 text-gray-500">
+      <DashboardFiltros
+        filtros={filtros}
+        filtrosAplicados={filtrosAplicados}
+        carregando={carregando}
+        onChange={alterarFiltros}
+        onAplicar={aplicarFiltros}
+      />
 
+      {carregandoCompleto && (
+        <div
+          role="status"
+          className="bg-white border border-gray-200 rounded-lg p-10 flex flex-col items-center justify-center gap-3 shadow-sm"
+        >
           <LoaderCircle
-            size={24}
-            className="animate-spin"
+            size={32}
+            className="animate-spin text-blue-600"
           />
 
-          Carregando informações...
-
+          <p className="text-sm font-medium text-slate-600">
+            Carregando informações do dashboard...
+          </p>
         </div>
       )}
 
-      {!carregando && erro && (
+      {carregandoFinanceiro && (
+        <div
+          role="status"
+          className="bg-white border border-gray-200 rounded-lg p-8 flex flex-col items-center justify-center gap-3 shadow-sm"
+        >
+          <LoaderCircle
+            size={28}
+            className="animate-spin text-blue-600"
+          />
+
+          <p className="text-sm font-medium text-slate-600">
+            Atualizando indicadores financeiros...
+          </p>
+
+          <p className="text-xs text-gray-500">
+            {formatarPeriodoDashboard(
+              consulta.filtros,
+            )}
+          </p>
+        </div>
+      )}
+
+      {erro && !carregando && (
         <div
           role="alert"
-          className="bg-red-50 border border-red-200 text-red-700 rounded-lg p-4 text-sm"
+          className="bg-red-50 border border-red-200 rounded-lg p-4 flex flex-wrap items-center justify-between gap-4"
         >
-          {erro}
+          <div className="flex items-start gap-3">
+            <AlertCircle
+              size={22}
+              className="text-red-600 shrink-0"
+            />
+
+            <div>
+              <p className="text-sm font-semibold text-red-800">
+                Erro ao carregar informações
+              </p>
+
+              <p className="text-sm text-red-700 mt-1">
+                {erro}
+              </p>
+
+              <p className="text-xs text-red-700 mt-1">
+                Período solicitado:{' '}
+                {formatarPeriodoDashboard(
+                  consulta.filtros,
+                )}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={tentarNovamente}
+            className="inline-flex items-center gap-2 bg-white border border-red-300 rounded-md px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-100 cursor-pointer"
+          >
+            <RefreshCw size={16} />
+
+            Tentar novamente
+          </button>
         </div>
       )}
 
-      {!carregando && !erro && dados && (
+      {exibirFinanceiro && dados && (
         <>
+          <DashboardIndicadoresFinanceiros
+            resumo={dados.vendas}
+          />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
+            <DashboardComposicaoFaturamento
+              resumo={dados.vendas}
+            />
 
-            {indicadores.map((indicador) => {
-              const Icone = indicador.icone
-
-              return (
-                <div
-                  key={indicador.titulo}
-                  className="bg-white border border-gray-200 rounded-lg p-5 shadow-sm"
-                >
-
-                  <div className="flex items-center justify-between gap-3">
-
-                    <p className="text-sm font-medium text-gray-500">
-                      {indicador.titulo}
-                    </p>
-
-                    <Icone
-                      size={22}
-                      className={indicador.cor}
-                    />
-
-                  </div>
-
-                  <p className="text-2xl font-bold text-slate-800 mt-4">
-                    {indicador.valor}
-                  </p>
-
-                </div>
-              )
-            })}
-
+            <DashboardFormasPagamento
+              resumo={dados.vendas}
+            />
           </div>
-
-          <div className="bg-white border border-gray-200 rounded-lg shadow-sm">
-
-            <div className="p-5 border-b border-gray-200">
-
-              <h2 className="text-lg font-semibold text-slate-800">
-                Vendas recentes
-              </h2>
-
-              <p className="text-sm text-gray-500 mt-1">
-                Últimas cinco vendas registradas.
-              </p>
-
-            </div>
-
-            <div className="overflow-x-auto">
-
-              <table className="w-full text-sm text-left">
-
-                <thead className="bg-gray-50 text-gray-600">
-
-                  <tr>
-                    <th className="px-5 py-3 font-medium">
-                      Venda
-                    </th>
-
-                    <th className="px-5 py-3 font-medium">
-                      Funcionário
-                    </th>
-
-                    <th className="px-5 py-3 font-medium">
-                      Data e hora
-                    </th>
-
-                    <th className="px-5 py-3 font-medium">
-                      Valor
-                    </th>
-
-                    <th className="px-5 py-3 font-medium">
-                      Status
-                    </th>
-                  </tr>
-
-                </thead>
-
-                <tbody className="divide-y divide-gray-200">
-
-                  {dados.vendasRecentes.length === 0 ? (
-                    <tr>
-                      <td
-                        colSpan={5}
-                        className="px-5 py-10 text-center text-gray-500"
-                      >
-                        Nenhuma venda registrada.
-                      </td>
-                    </tr>
-                  ) : (
-                    dados.vendasRecentes.map((venda) => (
-                      <tr
-                        key={venda.id}
-                        className="hover:bg-gray-50"
-                      >
-
-                        <td className="px-5 py-4 font-medium text-slate-700">
-                          #{venda.id}
-                        </td>
-
-                        <td className="px-5 py-4 text-gray-600">
-                          {venda.usuarioNome}
-                        </td>
-
-                        <td className="px-5 py-4 text-gray-600 whitespace-nowrap">
-                          {formatarData(venda.dataHora)}
-                        </td>
-
-                        <td className="px-5 py-4 font-medium text-slate-700 whitespace-nowrap">
-                          {formatarMoeda(venda.valorTotal)}
-                        </td>
-
-                        <td className="px-5 py-4">
-
-                          <span
-                            className={`inline-flex rounded-full px-3 py-1 text-xs font-medium ${
-                              venda.status === 'CONCLUIDA'
-                                ? 'bg-green-100 text-green-700'
-                                : 'bg-red-100 text-red-700'
-                            }`}
-                          >
-                            {venda.status === 'CONCLUIDA'
-                              ? 'Concluída'
-                              : 'Cancelada'}
-                          </span>
-
-                        </td>
-
-                      </tr>
-                    ))
-                  )}
-
-                </tbody>
-
-              </table>
-
-            </div>
-
-          </div>
-
         </>
       )}
 
+      {exibirEstoqueEVendasRecentes && dados && (
+        <>
+          <DashboardIndicadoresEstoque
+            resumo={dados.estoque}
+          />
+
+          <DashboardVendasRecentes
+            vendas={dados.vendasRecentes}
+          />
+        </>
+      )}
     </div>
   )
 }

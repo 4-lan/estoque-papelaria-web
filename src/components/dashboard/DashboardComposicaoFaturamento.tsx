@@ -1,0 +1,330 @@
+
+import {
+  ChartNoAxesCombined,
+  Info,
+  AlertTriangle,
+} from 'lucide-react'
+
+import type {
+  ResumoVendasResponse,
+} from '../../types/dashboard'
+
+import {
+  formatarMoeda,
+  formatarPercentual,
+} from '../../utils/dashboardUtils'
+
+interface DashboardComposicaoFaturamentoProps {
+  resumo: ResumoVendasResponse
+}
+
+function DashboardComposicaoFaturamento({
+  resumo,
+}: DashboardComposicaoFaturamentoProps) {
+  const {
+    faturamentoBruto,
+    totalDescontos,
+    faturamentoLiquido,
+    custoMercadoriasVendidas,
+    lucroBruto,
+    margemBruta,
+  } = resumo
+
+  const possuiFaturamento =
+    faturamentoLiquido > 0
+
+  const possuiPrejuizo = lucroBruto < 0
+
+  const percentualDescontos =
+    faturamentoBruto > 0
+      ? (totalDescontos / faturamentoBruto) * 100
+      : 0
+
+  const percentualCusto =
+    possuiFaturamento
+      ? (
+          custoMercadoriasVendidas /
+          faturamentoLiquido
+        ) * 100
+      : null
+
+  const podeExibirDistribuicao =
+    possuiFaturamento &&
+    !possuiPrejuizo &&
+    custoMercadoriasVendidas >= 0 &&
+    custoMercadoriasVendidas <= faturamentoLiquido
+
+  const larguraCusto = Math.min(
+    100,
+    Math.max(0, percentualCusto ?? 0),
+  )
+
+  const larguraLucro = 100 - larguraCusto
+
+  return (
+    <section
+      aria-labelledby="dashboard-composicao-titulo"
+      className="min-w-0 bg-white border border-gray-200 rounded-lg shadow-sm p-5 space-y-6"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h2
+            id="dashboard-composicao-titulo"
+            className="text-lg font-semibold text-slate-800"
+          >
+            Composição do faturamento
+          </h2>
+
+          <p className="text-sm text-gray-500 mt-1">
+            Entenda a distribuição dos resultados
+            financeiros.
+          </p>
+        </div>
+
+        <div className="bg-blue-50 text-blue-600 rounded-lg p-2.5 shrink-0">
+          <ChartNoAxesCombined size={22} />
+        </div>
+      </div>
+
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-sm text-gray-500">
+            Faturamento bruto
+          </span>
+
+          <span className="font-semibold text-slate-800 tabular-nums">
+            {formatarMoeda(faturamentoBruto)}
+          </span>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-sm text-gray-500">
+            Descontos concedidos
+          </span>
+
+          <span
+            className={`font-semibold tabular-nums ${
+              totalDescontos > 0
+                ? 'text-red-600'
+                : 'text-slate-800'
+            }`}
+          >
+            {totalDescontos > 0 ? '− ' : ''}
+
+            {formatarMoeda(totalDescontos)}
+          </span>
+        </div>
+
+        <div className="border-t border-gray-200 pt-4 flex flex-wrap items-center justify-between gap-2">
+          <span className="text-sm font-semibold text-slate-700">
+            Faturamento líquido
+          </span>
+
+          <span className="text-xl font-bold text-slate-800 tabular-nums">
+            {formatarMoeda(faturamentoLiquido)}
+          </span>
+        </div>
+      </div>
+
+      <div className="border-t border-gray-200 pt-5 space-y-4">
+        <h3 className="text-sm font-semibold text-slate-700">
+          Distribuição do faturamento líquido
+        </h3>
+
+        {podeExibirDistribuicao && (
+          <div
+            role="img"
+            aria-label={`Distribuição do faturamento: custo das mercadorias ${formatarPercentual(
+              percentualCusto ?? 0,
+            )}, margem bruta ${formatarPercentual(
+              margemBruta,
+            )}`}
+            className="flex h-8 w-full rounded-md overflow-hidden bg-gray-100"
+          >
+            {larguraCusto > 0 && (
+              <div
+                className="bg-slate-500 flex items-center justify-center overflow-hidden transition-all duration-300"
+                style={{
+                  width: `${larguraCusto}%`,
+                }}
+              >
+                {larguraCusto >= 15 && (
+                  <span className="text-xs font-medium text-white whitespace-nowrap">
+                    {formatarPercentual(
+                      percentualCusto ?? 0,
+                    )}
+                  </span>
+                )}
+              </div>
+            )}
+
+            {larguraLucro > 0 && (
+              <div
+                className="bg-green-600 flex items-center justify-center overflow-hidden transition-all duration-300"
+                style={{
+                  width: `${larguraLucro}%`,
+                }}
+              >
+                {larguraLucro >= 15 && (
+                  <span className="text-xs font-medium text-white whitespace-nowrap">
+                    {formatarPercentual(margemBruta)}
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        {possuiPrejuizo && (
+          <div
+            role="status"
+            className="flex items-start gap-3 bg-red-50 border border-red-200 rounded-md p-3 text-sm text-red-700"
+          >
+            <AlertTriangle
+              size={20}
+              className="shrink-0"
+            />
+
+            <div>
+              <p className="font-medium">
+                Resultado bruto negativo
+              </p>
+
+              <p className="mt-1">
+                O custo das mercadorias superou
+                o faturamento líquido do período.
+              </p>
+            </div>
+          </div>
+        )}
+
+        {!possuiFaturamento && !possuiPrejuizo && (
+          <div
+            role="status"
+            className="flex items-start gap-2 bg-gray-50 border border-gray-200 rounded-md p-3 text-sm text-gray-500"
+          >
+            <Info
+              size={18}
+              className="shrink-0"
+            />
+
+            Não há faturamento líquido positivo
+            para apresentar a distribuição.
+          </div>
+        )}
+
+        {possuiFaturamento &&
+          !possuiPrejuizo &&
+          !podeExibirDistribuicao && (
+            <div
+              role="status"
+              className="flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-md p-3 text-sm text-amber-800"
+            >
+              <AlertTriangle
+                size={18}
+                className="shrink-0"
+              />
+
+              Não foi possível representar
+              a distribuição dos valores.
+            </div>
+          )}
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="min-w-0 space-y-2">
+            <div className="flex items-center gap-2">
+              <span className="w-3 h-3 rounded-sm bg-slate-500 shrink-0" />
+
+              <span className="text-sm text-gray-500">
+                Custo das mercadorias
+              </span>
+            </div>
+
+            <p className="text-xl font-bold text-slate-800 break-words tabular-nums">
+              {formatarMoeda(
+                custoMercadoriasVendidas,
+              )}
+            </p>
+
+            <p className="text-xs text-gray-500">
+              {percentualCusto !== null
+                ? `${formatarPercentual(
+                    percentualCusto,
+                  )} do faturamento líquido`
+                : 'Percentual não aplicável'}
+            </p>
+          </div>
+
+          <div className="min-w-0 space-y-2">
+            <div className="flex items-center gap-2">
+              <span
+                className={`w-3 h-3 rounded-sm shrink-0 ${
+                  possuiPrejuizo
+                    ? 'bg-red-600'
+                    : 'bg-green-600'
+                }`}
+              />
+
+              <span className="text-sm text-gray-500">
+                {possuiPrejuizo
+                  ? 'Prejuízo bruto'
+                  : 'Lucro bruto'}
+              </span>
+            </div>
+
+            <p
+              className={`text-xl font-bold break-words tabular-nums ${
+                possuiPrejuizo
+                  ? 'text-red-700'
+                  : lucroBruto > 0
+                    ? 'text-green-700'
+                    : 'text-slate-800'
+              }`}
+            >
+              {formatarMoeda(lucroBruto)}
+            </p>
+
+            <p className="text-xs text-gray-500">
+              {possuiFaturamento
+                ? `${formatarPercentual(
+                    margemBruta,
+                  )} do faturamento líquido`
+                : 'Percentual não aplicável'}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="border-t border-gray-200 pt-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-sm text-gray-500">
+            Percentual de descontos concedidos
+          </span>
+
+          <span className="text-sm font-semibold text-slate-700 tabular-nums">
+            {faturamentoBruto > 0
+              ? formatarPercentual(
+                  percentualDescontos,
+                )
+              : '—'}
+          </span>
+        </div>
+
+        <div className="flex items-start gap-2 text-xs text-gray-500">
+          <Info
+            size={16}
+            className="shrink-0 mt-0.5"
+          />
+
+          <p>
+            Os valores consideram as vendas
+            concluídas no período. Vendas
+            canceladas não compõem o faturamento.
+          </p>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export default DashboardComposicaoFaturamento
