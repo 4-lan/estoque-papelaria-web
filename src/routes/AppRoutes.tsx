@@ -8,13 +8,13 @@ import MainLayout from "../layouts/MainLayout";
 
 import LoginPage from "../pages/LoginPage";
 import AcessoNegadoPage from "../pages/AcessoNegadoPage";
-import PlaceholderPage from "../pages/PlaceholderPage";
 import DashboardPage from "../pages/DashboardPage";
 import ProdutosPage from "../pages/ProdutosPage";
 import CategoriasPage from "../pages/CategoriasPage";
 import EstoquePage from "../pages/EstoquePage";
 import VendasPage from "../pages/VendasPage";
 import HistoricoVendasPage from "../pages/HistoricoVendasPage";
+import FuncionariosPage from '../pages/FuncionariosPage';
 
 function AppRoutes() {
   const { autenticado, usuario } = useAuth();
@@ -95,12 +95,7 @@ function AppRoutes() {
 
             <Route
               path="/funcionarios"
-              element={
-                <PlaceholderPage
-                  titulo="Funcionários"
-                  descricao="Gerencie os funcionários da papelaria."
-                />
-              }
+              element={<FuncionariosPage />}
             />
           </Route>
         </Route>
