@@ -63,8 +63,84 @@ interface ErrosFormulario {
   confirmacaoSenha?: string;
 }
 
-const classeCampo =
-  'w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-100';
+const CLASSE_FOCO = `
+  transition-colors
+  focus-visible:outline-2
+  focus-visible:outline-offset-2
+  focus-visible:outline-blue-500
+`;
+
+const classeCampo = `
+  w-full rounded-lg border
+  border-slate-300 dark:border-slate-600
+  bg-white dark:bg-slate-900
+  px-3 py-2.5 text-sm
+  text-slate-900 dark:text-slate-100
+  placeholder:text-slate-400
+  outline-none transition-colors
+  focus:border-blue-500
+  focus:ring-2 focus:ring-blue-100
+  dark:focus:ring-blue-500/40
+  disabled:cursor-not-allowed
+  disabled:bg-slate-100
+  disabled:text-slate-500
+  dark:disabled:bg-slate-700
+  dark:disabled:text-slate-400
+  aria-invalid:border-red-400
+  dark:aria-invalid:border-red-500
+  aria-invalid:focus:ring-red-100
+  dark:aria-invalid:focus:ring-red-500/30
+`;
+
+const CLASSE_LABEL = `
+  mb-2 block text-sm font-medium
+  text-slate-700 dark:text-slate-200
+`;
+
+const CLASSE_ERRO_CAMPO = `
+  text-xs text-red-600 dark:text-red-400
+`;
+
+const CLASSE_CONTADOR = `
+  shrink-0 text-xs
+  text-slate-500 dark:text-slate-400
+`;
+
+const CLASSE_VISIBILIDADE_SENHA = `
+  absolute right-3 top-1/2
+  -translate-y-1/2 rounded
+  text-slate-400
+  enabled:hover:text-slate-700
+  dark:enabled:hover:text-slate-200
+  disabled:cursor-not-allowed
+  disabled:opacity-50
+  ${CLASSE_FOCO}
+`;
+
+const CLASSE_ALERTA_ERRO = `
+  flex items-start gap-2 rounded-lg
+  border border-red-200
+  dark:border-red-900
+  bg-red-50 dark:bg-red-950/50
+  p-3 text-sm
+  text-red-700 dark:text-red-300
+`;
+
+const CLASSE_ALERTA_INFO = `
+  flex items-start gap-2 rounded-lg
+  border border-blue-200
+  dark:border-blue-900
+  bg-blue-50 dark:bg-blue-950/50
+  p-3 text-sm
+  text-blue-700 dark:text-blue-300
+`;
+
+const CLASSE_CAMPO_LEITURA = `
+  rounded-lg border border-slate-200
+  dark:border-slate-600
+  bg-slate-100 dark:bg-slate-900
+  px-3 py-2.5 text-sm
+`;
 
 export default function FuncionarioFormModal(
   props: FuncionarioFormModalProps,
@@ -259,32 +335,67 @@ export default function FuncionarioFormModal(
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+    <div
+      className="
+        fixed inset-0 z-50 flex
+        items-center justify-center
+        bg-slate-900/50 dark:bg-black/70
+        p-4
+      "
+    >
       <section
         role="dialog"
         aria-modal="true"
         aria-labelledby="funcionario-form-titulo"
-        className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-xl bg-white shadow-xl"
+        aria-busy={processando}
+        className="
+          flex max-h-[90vh] w-full max-w-lg
+          flex-col overflow-hidden rounded-xl
+          bg-white dark:bg-slate-800
+          shadow-xl
+        "
       >
         {/* Cabeçalho */}
 
-        <div className="flex items-start justify-between gap-4 border-b border-slate-200 p-5">
+        <div
+          className="
+            flex items-start justify-between
+            gap-4 border-b border-slate-200
+            dark:border-slate-700 p-5
+          "
+        >
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600">
+            <div
+              className="
+                flex h-11 w-11 shrink-0
+                items-center justify-center
+                rounded-xl bg-blue-100
+                dark:bg-blue-950/50
+                text-blue-600 dark:text-blue-400
+              "
+            >
               <IconeTitulo size={23} />
             </div>
 
             <div>
               <h2
                 id="funcionario-form-titulo"
-                className="text-lg font-semibold text-slate-900"
+                className="
+                  text-lg font-semibold
+                  text-slate-900 dark:text-slate-100
+                "
               >
                 {cadastro
                   ? 'Novo funcionário'
                   : 'Editar funcionário'}
               </h2>
 
-              <p className="mt-1 text-sm text-slate-500">
+              <p
+                className="
+                  mt-1 text-sm
+                  text-slate-500 dark:text-slate-400
+                "
+              >
                 {cadastro
                   ? 'Cadastre um novo acesso ao sistema.'
                   : 'Atualize os dados cadastrais.'}
@@ -297,7 +408,16 @@ export default function FuncionarioFormModal(
             onClick={fecharModal}
             disabled={processando}
             aria-label="Fechar formulário"
-            className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className={`
+              rounded-lg p-2 text-slate-400
+              enabled:hover:bg-slate-100
+              enabled:hover:text-slate-700
+              dark:enabled:hover:bg-slate-700
+              dark:enabled:hover:text-slate-200
+              disabled:cursor-not-allowed
+              disabled:opacity-50
+              ${CLASSE_FOCO}
+            `}
           >
             <X size={20} />
           </button>
@@ -317,7 +437,7 @@ export default function FuncionarioFormModal(
             {administradorProtegido && (
               <div
                 role="alert"
-                className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+                className={CLASSE_ALERTA_ERRO}
               >
                 <AlertCircle
                   size={18}
@@ -334,7 +454,7 @@ export default function FuncionarioFormModal(
             <div>
               <label
                 htmlFor="funcionario-nome"
-                className="mb-2 block text-sm font-medium text-slate-700"
+                className={CLASSE_LABEL}
               >
                 Nome completo *
               </label>
@@ -355,19 +475,15 @@ export default function FuncionarioFormModal(
                 required
                 disabled={bloqueado}
                 aria-invalid={Boolean(erros.nome)}
-                className={`${classeCampo} ${
-                  erros.nome
-                    ? 'border-red-400'
-                    : ''
-                }`}
+                className={classeCampo}
               />
 
               <div className="mt-1 flex justify-between gap-2">
-                <span className="text-xs text-red-600">
+                <span className={CLASSE_ERRO_CAMPO}>
                   {erros.nome}
                 </span>
 
-                <span className="shrink-0 text-xs text-slate-400">
+                <span className={CLASSE_CONTADOR}>
                   {nome.length}/
                   {FUNCIONARIO_LIMITES.nomeMaximo}
                 </span>
@@ -379,7 +495,7 @@ export default function FuncionarioFormModal(
             <div>
               <label
                 htmlFor="funcionario-username"
-                className="mb-2 block text-sm font-medium text-slate-700"
+                className={CLASSE_LABEL}
               >
                 Usuário *
               </label>
@@ -404,19 +520,15 @@ export default function FuncionarioFormModal(
                 aria-invalid={
                   Boolean(erros.username)
                 }
-                className={`${classeCampo} ${
-                  erros.username
-                    ? 'border-red-400'
-                    : ''
-                }`}
+                className={classeCampo}
               />
 
               <div className="mt-1 flex justify-between gap-2">
-                <span className="text-xs text-red-600">
+                <span className={CLASSE_ERRO_CAMPO}>
                   {erros.username}
                 </span>
 
-                <span className="shrink-0 text-xs text-slate-400">
+                <span className={CLASSE_CONTADOR}>
                   {username.length}/
                   {FUNCIONARIO_LIMITES.usernameMaximo}
                 </span>
@@ -430,7 +542,7 @@ export default function FuncionarioFormModal(
                 <div>
                   <label
                     htmlFor="funcionario-senha"
-                    className="mb-2 block text-sm font-medium text-slate-700"
+                    className={CLASSE_LABEL}
                   >
                     Senha *
                   </label>
@@ -461,11 +573,9 @@ export default function FuncionarioFormModal(
                       aria-invalid={
                         Boolean(erros.senha)
                       }
-                      className={`${classeCampo} pr-11 ${
-                        erros.senha
-                          ? 'border-red-400'
-                          : ''
-                      }`}
+                      className={`
+                        ${classeCampo} pr-11
+                      `}
                     />
 
                     <button
@@ -481,7 +591,9 @@ export default function FuncionarioFormModal(
                           ? 'Ocultar senha'
                           : 'Mostrar senha'
                       }
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 disabled:opacity-50"
+                      className={
+                        CLASSE_VISIBILIDADE_SENHA
+                      }
                     >
                       {mostrarSenha ? (
                         <EyeOff size={18} />
@@ -492,17 +604,20 @@ export default function FuncionarioFormModal(
                   </div>
 
                   <div className="mt-1 flex justify-between gap-2">
-                    <span className="text-xs text-red-600">
+                    <span className={CLASSE_ERRO_CAMPO}>
                       {erros.senha}
                     </span>
 
                     <span
-                      className={`shrink-0 text-xs ${
-                        bytesSenha >
-                        FUNCIONARIO_LIMITES.senhaMaximoBytes
-                          ? 'text-red-600'
-                          : 'text-slate-400'
-                      }`}
+                      className={`
+                        shrink-0 text-xs
+                        ${
+                          bytesSenha >
+                          FUNCIONARIO_LIMITES.senhaMaximoBytes
+                            ? 'text-red-600 dark:text-red-400'
+                            : 'text-slate-500 dark:text-slate-400'
+                        }
+                      `}
                     >
                       {bytesSenha}/
                       {FUNCIONARIO_LIMITES.senhaMaximoBytes}
@@ -516,7 +631,7 @@ export default function FuncionarioFormModal(
                 <div>
                   <label
                     htmlFor="funcionario-confirmacao-senha"
-                    className="mb-2 block text-sm font-medium text-slate-700"
+                    className={CLASSE_LABEL}
                   >
                     Confirmar senha *
                   </label>
@@ -551,11 +666,9 @@ export default function FuncionarioFormModal(
                           erros.confirmacaoSenha,
                         )
                       }
-                      className={`${classeCampo} pr-11 ${
-                        erros.confirmacaoSenha
-                          ? 'border-red-400'
-                          : ''
-                      }`}
+                      className={`
+                        ${classeCampo} pr-11
+                      `}
                     />
 
                     <button
@@ -571,7 +684,9 @@ export default function FuncionarioFormModal(
                           ? 'Ocultar confirmação'
                           : 'Mostrar confirmação'
                       }
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 disabled:opacity-50"
+                      className={
+                        CLASSE_VISIBILIDADE_SENHA
+                      }
                     >
                       {mostrarConfirmacao ? (
                         <EyeOff size={18} />
@@ -582,7 +697,11 @@ export default function FuncionarioFormModal(
                   </div>
 
                   {erros.confirmacaoSenha && (
-                    <p className="mt-1 text-xs text-red-600">
+                    <p
+                      className={`
+                        mt-1 ${CLASSE_ERRO_CAMPO}
+                      `}
+                    >
                       {erros.confirmacaoSenha}
                     </p>
                   )}
@@ -590,7 +709,7 @@ export default function FuncionarioFormModal(
 
                 {/* Orientações de senha */}
 
-                <div className="flex items-start gap-2 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-700">
+                <div className={CLASSE_ALERTA_INFO}>
                   <Info
                     size={18}
                     className="mt-0.5 shrink-0"
@@ -627,11 +746,17 @@ export default function FuncionarioFormModal(
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <p className="mb-2 text-sm font-medium text-slate-700">
+                    <p className={CLASSE_LABEL}>
                       Perfil
                     </p>
 
-                    <div className="rounded-lg border border-slate-200 bg-slate-100 px-3 py-2.5 text-sm text-slate-600">
+                    <div
+                      className={`
+                        ${CLASSE_CAMPO_LEITURA}
+                        text-slate-600
+                        dark:text-slate-300
+                      `}
+                    >
                       {props.funcionario?.perfil === 'ADMIN'
                         ? 'Administrador'
                         : 'Funcionário'}
@@ -639,16 +764,20 @@ export default function FuncionarioFormModal(
                   </div>
 
                   <div>
-                    <p className="mb-2 text-sm font-medium text-slate-700">
+                    <p className={CLASSE_LABEL}>
                       Situação
                     </p>
 
                     <div
-                      className={`rounded-lg border border-slate-200 bg-slate-100 px-3 py-2.5 text-sm font-medium ${
-                        props.funcionario?.ativo
-                          ? 'text-green-700'
-                          : 'text-red-700'
-                      }`}
+                      className={`
+                        ${CLASSE_CAMPO_LEITURA}
+                        font-medium
+                        ${
+                          props.funcionario?.ativo
+                            ? 'text-green-700 dark:text-green-400'
+                            : 'text-red-700 dark:text-red-400'
+                        }
+                      `}
                     >
                       {props.funcionario?.ativo
                         ? 'Ativo'
@@ -657,7 +786,7 @@ export default function FuncionarioFormModal(
                   </div>
                 </div>
 
-                <div className="flex items-start gap-2 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-700">
+                <div className={CLASSE_ALERTA_INFO}>
                   <Info
                     size={18}
                     className="mt-0.5 shrink-0"
@@ -678,7 +807,7 @@ export default function FuncionarioFormModal(
             {(erroLocal || erro) && (
               <div
                 role="alert"
-                className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+                className={CLASSE_ALERTA_ERRO}
               >
                 <AlertCircle
                   size={18}
@@ -694,9 +823,20 @@ export default function FuncionarioFormModal(
             {operacaoIncerta && (
               <div
                 role="alert"
-                className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800"
+                className="
+                  rounded-lg border border-amber-200
+                  dark:border-amber-900
+                  bg-amber-50 dark:bg-amber-950/50
+                  p-3 text-sm text-amber-800
+                  dark:text-amber-300
+                "
               >
-                <p className="font-semibold">
+                <p
+                  className="
+                    font-semibold
+                    dark:text-amber-200
+                  "
+                >
                   Resultado da operação incerto
                 </p>
 
@@ -713,12 +853,31 @@ export default function FuncionarioFormModal(
 
           {/* Rodapé */}
 
-          <div className="flex flex-wrap justify-end gap-3 border-t border-slate-200 bg-slate-50 p-5">
+          <div
+            className="
+              flex flex-wrap justify-end gap-3
+              border-t border-slate-200
+              dark:border-slate-700
+              bg-slate-50 dark:bg-slate-900/50
+              p-5
+            "
+          >
             <button
               type="button"
               onClick={fecharModal}
               disabled={processando}
-              className="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+              className={`
+                rounded-lg border border-slate-300
+                dark:border-slate-600
+                bg-white dark:bg-slate-800
+                px-4 py-2.5 text-sm font-medium
+                text-slate-700 dark:text-slate-200
+                enabled:hover:bg-slate-100
+                dark:enabled:hover:bg-slate-700
+                disabled:cursor-not-allowed
+                disabled:opacity-50
+                ${CLASSE_FOCO}
+              `}
             >
               {operacaoIncerta
                 ? 'Fechar'
@@ -731,7 +890,16 @@ export default function FuncionarioFormModal(
                 bloqueado ||
                 !possuiAlteracoes
               }
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className={`
+                inline-flex items-center
+                justify-center gap-2 rounded-lg
+                bg-blue-600 px-4 py-2.5
+                text-sm font-medium text-white
+                enabled:hover:bg-blue-700
+                disabled:cursor-not-allowed
+                disabled:opacity-50
+                ${CLASSE_FOCO}
+              `}
             >
               {processando ? (
                 <LoaderCircle

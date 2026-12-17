@@ -62,7 +62,9 @@ export default function MovimentacoesTable({
         <section
             className="
                 overflow-hidden rounded-xl
-                border border-gray-200 bg-white
+                border border-gray-200
+                dark:border-slate-700
+                bg-white dark:bg-slate-800
                 shadow-sm
             "
         >
@@ -72,20 +74,26 @@ export default function MovimentacoesTable({
             <div
                 className="
                     flex items-center justify-between
-                    border-b border-gray-200 p-5
+                    border-b border-gray-200
+                    dark:border-slate-700 p-5
                 "
             >
                 <div>
                     <h2
                         className="
                             text-lg font-semibold
-                            text-gray-900
+                            text-gray-900 dark:text-slate-100
                         "
                     >
                         Histórico de movimentações
                     </h2>
 
-                    <p className="mt-1 text-sm text-gray-500">
+                    <p
+                        className="
+                            mt-1 text-sm text-gray-500
+                            dark:text-slate-400
+                        "
+                    >
                         {carregando
                             ? 'Carregando movimentações...'
                             : erro
@@ -96,7 +104,9 @@ export default function MovimentacoesTable({
 
                 <History
                     size={24}
-                    className="text-gray-400"
+                    className="
+                        text-gray-400 dark:text-slate-400
+                    "
                 />
             </div>
 
@@ -108,7 +118,8 @@ export default function MovimentacoesTable({
                     role="status"
                     className="
                         flex items-center justify-center
-                        gap-3 py-16 text-sm text-gray-500
+                        gap-3 py-16 text-sm
+                        text-gray-500 dark:text-slate-400
                     "
                 >
                     <LoaderCircle
@@ -133,14 +144,26 @@ export default function MovimentacoesTable({
                 >
                     <AlertTriangle
                         size={36}
-                        className="text-red-500"
+                        className="
+                            text-red-500 dark:text-red-400
+                        "
                     />
 
-                    <h3 className="font-medium text-gray-900">
+                    <h3
+                        className="
+                            font-medium text-gray-900
+                            dark:text-slate-100
+                        "
+                    >
                         Não foi possível carregar o histórico
                     </h3>
 
-                    <p className="text-sm text-gray-500">
+                    <p
+                        className="
+                            text-sm text-gray-500
+                            dark:text-slate-400
+                        "
+                    >
                         {erro}
                     </p>
 
@@ -150,8 +173,15 @@ export default function MovimentacoesTable({
                         className="
                             mt-2 flex items-center gap-2
                             rounded-lg border border-gray-300
+                            dark:border-slate-600
                             px-4 py-2 text-sm font-medium
-                            text-gray-700 hover:bg-gray-50
+                            text-gray-700 dark:text-slate-300
+                            hover:bg-gray-50
+                            dark:hover:bg-slate-700/50
+                            transition-colors
+                            focus-visible:outline-2
+                            focus-visible:outline-offset-2
+                            focus-visible:outline-blue-500
                         "
                     >
                         <RefreshCw size={16} />
@@ -174,17 +204,29 @@ export default function MovimentacoesTable({
                     <div
                         className="
                             rounded-full bg-gray-100
+                            dark:bg-slate-700
                             p-4 text-gray-400
+                            dark:text-slate-400
                         "
                     >
                         <History size={32} />
                     </div>
 
-                    <h3 className="font-medium text-gray-900">
+                    <h3
+                        className="
+                            font-medium text-gray-900
+                            dark:text-slate-100
+                        "
+                    >
                         Nenhuma movimentação encontrada
                     </h3>
 
-                    <p className="text-sm text-gray-500">
+                    <p
+                        className="
+                            text-sm text-gray-500
+                            dark:text-slate-400
+                        "
+                    >
                         Não existem movimentações para
                         os critérios selecionados.
                     </p>
@@ -206,25 +248,41 @@ export default function MovimentacoesTable({
                             <thead
                                 className="
                                     border-b border-gray-200
-                                    bg-gray-50 text-xs
-                                    font-semibold uppercase
-                                    tracking-wide text-gray-600
+                                    dark:border-slate-700
+                                    bg-gray-50
+                                    dark:bg-slate-900/50
+                                    text-xs font-semibold
+                                    uppercase tracking-wide
+                                    text-gray-600
+                                    dark:text-slate-300
                                 "
                             >
                                 <tr>
-                                    <th scope="col" className="px-5 py-4">
+                                    <th
+                                        scope="col"
+                                        className="px-5 py-4"
+                                    >
                                         ID
                                     </th>
 
-                                    <th scope="col" className="px-5 py-4">
+                                    <th
+                                        scope="col"
+                                        className="px-5 py-4"
+                                    >
                                         Data e hora
                                     </th>
 
-                                    <th scope="col" className="px-5 py-4">
+                                    <th
+                                        scope="col"
+                                        className="px-5 py-4"
+                                    >
                                         Produto
                                     </th>
 
-                                    <th scope="col" className="px-5 py-4">
+                                    <th
+                                        scope="col"
+                                        className="px-5 py-4"
+                                    >
                                         Tipo
                                     </th>
 
@@ -235,13 +293,21 @@ export default function MovimentacoesTable({
                                         Quantidade
                                     </th>
 
-                                    <th scope="col" className="px-5 py-4">
+                                    <th
+                                        scope="col"
+                                        className="px-5 py-4"
+                                    >
                                         Observação
                                     </th>
                                 </tr>
                             </thead>
 
-                            <tbody className="divide-y divide-gray-100">
+                            <tbody
+                                className="
+                                    divide-y divide-gray-100
+                                    dark:divide-slate-700
+                                "
+                            >
 
                                 {movimentacoesOrdenadas.map(
                                     movimentacao => {
@@ -258,7 +324,10 @@ export default function MovimentacoesTable({
                                         return (
                                             <tr
                                                 key={movimentacao.id}
-                                                className="hover:bg-gray-50"
+                                                className="
+                                                    hover:bg-gray-50
+                                                    dark:hover:bg-slate-700/50
+                                                "
                                             >
 
                                                 {/* ID */}
@@ -268,6 +337,7 @@ export default function MovimentacoesTable({
                                                         whitespace-nowrap
                                                         px-5 py-4
                                                         text-gray-500
+                                                        dark:text-slate-400
                                                     "
                                                 >
                                                     #{movimentacao.id}
@@ -280,6 +350,7 @@ export default function MovimentacoesTable({
                                                         whitespace-nowrap
                                                         px-5 py-4
                                                         text-gray-600
+                                                        dark:text-slate-300
                                                     "
                                                 >
                                                     {formatarDataHora(
@@ -295,6 +366,7 @@ export default function MovimentacoesTable({
                                                         className="
                                                             font-medium
                                                             text-gray-900
+                                                            dark:text-slate-100
                                                         "
                                                     >
                                                         {movimentacao.produtoNome}
@@ -304,6 +376,7 @@ export default function MovimentacoesTable({
                                                         className="
                                                             mt-1 text-xs
                                                             text-gray-500
+                                                            dark:text-slate-400
                                                         "
                                                     >
                                                         ID: {movimentacao.produtoId}
@@ -323,8 +396,8 @@ export default function MovimentacoesTable({
                                                             px-2.5 py-1
                                                             text-xs font-medium
                                                             ${isEntrada
-                                                                ? 'bg-green-100 text-green-700'
-                                                                : 'bg-red-100 text-red-700'}
+                                                                ? 'bg-green-100 dark:bg-green-950/50 text-green-700 dark:text-green-300'
+                                                                : 'bg-red-100 dark:bg-red-950/50 text-red-700 dark:text-red-300'}
                                                         `}
                                                     >
                                                         <IconeMovimentacao
@@ -346,8 +419,8 @@ export default function MovimentacoesTable({
                                                         font-semibold
                                                         tabular-nums
                                                         ${isEntrada
-                                                            ? 'text-green-700'
-                                                            : 'text-red-700'}
+                                                            ? 'text-green-700 dark:text-green-300'
+                                                            : 'text-red-700 dark:text-red-300'}
                                                     `}
                                                 >
                                                     {isEntrada ? '+' : '−'}
@@ -363,6 +436,7 @@ export default function MovimentacoesTable({
                                                         max-w-xs break-words
                                                         px-5 py-4
                                                         text-gray-600
+                                                        dark:text-slate-300
                                                     "
                                                 >
                                                     {movimentacao.observacao
@@ -381,7 +455,9 @@ export default function MovimentacoesTable({
                     <div
                         className="
                             border-t border-gray-200
-                            px-5 py-4 text-sm text-gray-500
+                            dark:border-slate-700
+                            px-5 py-4 text-sm
+                            text-gray-500 dark:text-slate-400
                         "
                     >
                         Exibindo {movimentacoesOrdenadas.length}

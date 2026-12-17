@@ -146,29 +146,61 @@ export default function SeletorProdutos({
     }
 
     return (
-        <section className="flex flex-col rounded-xl border border-gray-200 bg-white shadow-sm">
+        <section
+            className="
+                flex flex-col rounded-xl
+                border border-gray-200
+                dark:border-slate-700
+                bg-white dark:bg-slate-800
+                shadow-sm
+            "
+        >
 
             {/* Cabeçalho */}
 
-            <div className="border-b border-gray-200 p-5">
+            <div
+                className="
+                    border-b border-gray-200
+                    dark:border-slate-700 p-5
+                "
+            >
 
                 <div className="flex items-center justify-between gap-3">
 
                     <div className="flex items-center gap-3">
 
-                        <div className="rounded-lg bg-slate-100 p-3">
+                        <div
+                            className="
+                                rounded-lg bg-slate-100
+                                dark:bg-slate-700 p-3
+                            "
+                        >
                             <Package
                                 size={22}
-                                className="text-slate-700"
+                                className="
+                                    text-slate-700
+                                    dark:text-slate-200
+                                "
                             />
                         </div>
 
                         <div>
-                            <h2 className="text-lg font-semibold text-gray-900">
+                            <h2
+                                className="
+                                    text-lg font-semibold
+                                    text-gray-900
+                                    dark:text-slate-100
+                                "
+                            >
                                 Selecionar produtos
                             </h2>
 
-                            <p className="text-sm text-gray-500">
+                            <p
+                                className="
+                                    text-sm text-gray-500
+                                    dark:text-slate-400
+                                "
+                            >
                                 Adicione produtos à venda.
                             </p>
                         </div>
@@ -181,7 +213,20 @@ export default function SeletorProdutos({
                         disabled={carregando || bloqueado}
                         title="Atualizar produtos"
                         aria-label="Atualizar produtos"
-                        className="rounded-lg border border-gray-200 p-2.5 text-gray-600 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="
+                            rounded-lg border border-gray-200
+                            dark:border-slate-600
+                            p-2.5 text-gray-600
+                            dark:text-slate-300
+                            transition-colors
+                            hover:bg-gray-100
+                            dark:hover:bg-slate-700
+                            disabled:cursor-not-allowed
+                            disabled:opacity-50
+                            focus-visible:outline-2
+                            focus-visible:outline-offset-2
+                            focus-visible:outline-blue-500
+                        "
                     >
                         <RefreshCw
                             size={18}
@@ -201,7 +246,12 @@ export default function SeletorProdutos({
 
                     <Search
                         size={19}
-                        className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                        className="
+                            absolute left-3 top-1/2
+                            -translate-y-1/2
+                            text-gray-400
+                            dark:text-slate-400
+                        "
                     />
 
                     <input
@@ -223,7 +273,26 @@ export default function SeletorProdutos({
                         placeholder="Buscar pelo nome ou código..."
                         aria-label="Buscar produto pelo nome ou código"
                         autoComplete="off"
-                        className="w-full rounded-lg border border-gray-300 py-3 pl-10 pr-10 text-sm outline-none transition focus:border-slate-500 focus:ring-2 focus:ring-slate-200 disabled:bg-gray-100"
+                        className="
+                            w-full rounded-lg
+                            border border-gray-300
+                            dark:border-slate-600
+                            bg-white dark:bg-slate-900
+                            py-3 pl-10 pr-10 text-sm
+                            text-gray-900
+                            dark:text-slate-100
+                            placeholder:text-gray-400
+                            dark:placeholder:text-slate-400
+                            outline-none transition-colors
+                            focus:border-slate-500
+                            dark:focus:border-blue-500
+                            focus:ring-2 focus:ring-slate-200
+                            dark:focus:ring-blue-500/40
+                            disabled:bg-gray-100
+                            dark:disabled:bg-slate-700
+                            disabled:cursor-not-allowed
+                            disabled:opacity-60
+                        "
                     />
 
                     {busca && (
@@ -232,7 +301,20 @@ export default function SeletorProdutos({
                             onClick={() => setBusca('')}
                             disabled={bloqueado}
                             aria-label="Limpar busca"
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 disabled:opacity-50"
+                            className="
+                                absolute right-3 top-1/2
+                                -translate-y-1/2 rounded
+                                text-gray-400
+                                dark:text-slate-400
+                                hover:text-gray-700
+                                dark:hover:text-slate-100
+                                disabled:cursor-not-allowed
+                                disabled:opacity-50
+                                transition-colors
+                                focus-visible:outline-2
+                                focus-visible:outline-offset-2
+                                focus-visible:outline-blue-500
+                            "
                         >
                             <X size={18} />
                         </button>
@@ -240,7 +322,12 @@ export default function SeletorProdutos({
 
                 </div>
 
-                <p className="mt-2 text-xs text-gray-500">
+                <p
+                    className="
+                        mt-2 text-xs text-gray-500
+                        dark:text-slate-400
+                    "
+                >
                     Digite o código exato e pressione Enter
                     para adicionar rapidamente.
                 </p>
@@ -251,14 +338,29 @@ export default function SeletorProdutos({
 
             {carregando ? (
 
-                <div className="flex min-h-64 flex-col items-center justify-center gap-3 p-6">
+                <div
+                    role="status"
+                    className="
+                        flex min-h-64 flex-col
+                        items-center justify-center
+                        gap-3 p-6
+                    "
+                >
 
                     <LoaderCircle
                         size={32}
-                        className="animate-spin text-slate-600"
+                        className="
+                            animate-spin text-slate-600
+                            dark:text-blue-400
+                        "
                     />
 
-                    <p className="text-sm text-gray-500">
+                    <p
+                        className="
+                            text-sm text-gray-500
+                            dark:text-slate-400
+                        "
+                    >
                         Carregando produtos...
                     </p>
 
@@ -272,12 +374,18 @@ export default function SeletorProdutos({
 
                     <AlertTriangle
                         size={32}
-                        className="text-red-500"
+                        className="
+                            text-red-500
+                            dark:text-red-400
+                        "
                     />
 
                     <p
                         role="alert"
-                        className="text-sm text-red-600"
+                        className="
+                            text-sm text-red-600
+                            dark:text-red-300
+                        "
                     >
                         {erro}
                     </p>
@@ -286,7 +394,21 @@ export default function SeletorProdutos({
                         type="button"
                         onClick={onAtualizar}
                         disabled={bloqueado}
-                        className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-50"
+                        className="
+                            rounded-lg border border-gray-300
+                            dark:border-slate-600
+                            px-4 py-2 text-sm font-medium
+                            text-gray-700
+                            dark:text-slate-300
+                            hover:bg-gray-100
+                            dark:hover:bg-slate-700
+                            disabled:cursor-not-allowed
+                            disabled:opacity-50
+                            transition-colors
+                            focus-visible:outline-2
+                            focus-visible:outline-offset-2
+                            focus-visible:outline-blue-500
+                        "
                     >
                         Tentar novamente
                     </button>
@@ -301,14 +423,27 @@ export default function SeletorProdutos({
 
                     <Package
                         size={40}
-                        className="text-gray-300"
+                        className="
+                            text-gray-300
+                            dark:text-slate-500
+                        "
                     />
 
-                    <h3 className="font-medium text-gray-700">
+                    <h3
+                        className="
+                            font-medium text-gray-700
+                            dark:text-slate-200
+                        "
+                    >
                         Nenhum produto encontrado
                     </h3>
 
-                    <p className="text-sm text-gray-500">
+                    <p
+                        className="
+                            text-sm text-gray-500
+                            dark:text-slate-400
+                        "
+                    >
                         {busca
                             ? 'Tente buscar por outro nome ou código.'
                             : 'Não existem produtos ativos disponíveis.'}
@@ -322,9 +457,21 @@ export default function SeletorProdutos({
 
                 <>
 
-                    <div className="border-b border-gray-100 px-5 py-3">
+                    <div
+                        className="
+                            border-b border-gray-100
+                            dark:border-slate-700
+                            px-5 py-3
+                        "
+                    >
 
-                        <p className="text-xs font-medium text-gray-500">
+                        <p
+                            className="
+                                text-xs font-medium
+                                text-gray-500
+                                dark:text-slate-400
+                            "
+                        >
 
                             {produtosFiltrados.length}
 
@@ -370,11 +517,15 @@ export default function SeletorProdutos({
 
                                 <article
                                     key={produto.id}
-                                    className={`rounded-lg border p-4 transition ${
-                                        semEstoque || limiteAtingido
-                                            ? 'border-gray-200 bg-gray-50'
-                                            : 'border-gray-200 hover:border-slate-400'
-                                    }`}
+                                    className={`
+                                        rounded-lg border p-4
+                                        transition-colors
+                                        ${
+                                            semEstoque || limiteAtingido
+                                                ? 'border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-900/50'
+                                                : 'border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-slate-400 dark:hover:border-slate-500'
+                                        }
+                                    `}
                                 >
 
                                     {/* Identificação */}
@@ -383,21 +534,45 @@ export default function SeletorProdutos({
 
                                         <div className="min-w-0">
 
-                                            <h3 className="break-words font-semibold text-gray-900">
+                                            <h3
+                                                className="
+                                                    break-words font-semibold
+                                                    text-gray-900
+                                                    dark:text-slate-100
+                                                "
+                                            >
                                                 {produto.nome}
                                             </h3>
 
-                                            <p className="mt-1 text-xs text-gray-500">
+                                            <p
+                                                className="
+                                                    mt-1 text-xs
+                                                    text-gray-500
+                                                    dark:text-slate-400
+                                                "
+                                            >
                                                 Código: {produto.codigo || 'Não informado'}
                                             </p>
 
-                                            <p className="mt-1 text-xs text-gray-500">
+                                            <p
+                                                className="
+                                                    mt-1 text-xs
+                                                    text-gray-500
+                                                    dark:text-slate-400
+                                                "
+                                            >
                                                 {produto.categoriaNome}
                                             </p>
 
                                         </div>
 
-                                        <span className="shrink-0 font-semibold text-green-700">
+                                        <span
+                                            className="
+                                                shrink-0 font-semibold
+                                                text-green-700
+                                                dark:text-green-400
+                                            "
+                                        >
 
                                             {precoValido
                                                 ? formatarMoeda(
@@ -417,19 +592,50 @@ export default function SeletorProdutos({
 
                                             {semEstoque ? (
 
-                                                <span className="inline-flex rounded-full bg-red-100 px-2.5 py-1 text-xs font-medium text-red-700">
+                                                <span
+                                                    className="
+                                                        inline-flex rounded-full
+                                                        bg-red-100
+                                                        dark:bg-red-950/50
+                                                        px-2.5 py-1
+                                                        text-xs font-medium
+                                                        text-red-700
+                                                        dark:text-red-300
+                                                    "
+                                                >
                                                     Sem estoque
                                                 </span>
 
                                             ) : limiteAtingido ? (
 
-                                                <span className="inline-flex rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-700">
+                                                <span
+                                                    className="
+                                                        inline-flex rounded-full
+                                                        bg-amber-100
+                                                        dark:bg-amber-950/50
+                                                        px-2.5 py-1
+                                                        text-xs font-medium
+                                                        text-amber-700
+                                                        dark:text-amber-300
+                                                    "
+                                                >
                                                     Limite atingido
                                                 </span>
 
                                             ) : estoqueBaixo ? (
 
-                                                <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-700">
+                                                <span
+                                                    className="
+                                                        inline-flex items-center
+                                                        gap-1 rounded-full
+                                                        bg-amber-100
+                                                        dark:bg-amber-950/50
+                                                        px-2.5 py-1
+                                                        text-xs font-medium
+                                                        text-amber-700
+                                                        dark:text-amber-300
+                                                    "
+                                                >
 
                                                     <AlertTriangle size={12} />
 
@@ -439,19 +645,39 @@ export default function SeletorProdutos({
 
                                             ) : (
 
-                                                <span className="inline-flex rounded-full bg-green-100 px-2.5 py-1 text-xs font-medium text-green-700">
+                                                <span
+                                                    className="
+                                                        inline-flex rounded-full
+                                                        bg-green-100
+                                                        dark:bg-green-950/50
+                                                        px-2.5 py-1
+                                                        text-xs font-medium
+                                                        text-green-700
+                                                        dark:text-green-300
+                                                    "
+                                                >
                                                     Disponível
                                                 </span>
 
                                             )}
 
-                                            <p className="text-xs text-gray-600">
+                                            <p
+                                                className="
+                                                    text-xs text-gray-600
+                                                    dark:text-slate-300
+                                                "
+                                            >
 
                                                 Estoque: {produto.quantidadeEstoque}
 
                                             </p>
 
-                                            <p className="text-xs text-gray-600">
+                                            <p
+                                                className="
+                                                    text-xs text-gray-600
+                                                    dark:text-slate-300
+                                                "
+                                            >
 
                                                 Disponível para adicionar: {quantidadeDisponivel}
 
@@ -459,7 +685,14 @@ export default function SeletorProdutos({
 
                                             {quantidadeNoCarrinho > 0 && (
 
-                                                <p className="flex items-center gap-1 text-xs font-medium text-blue-600">
+                                                <p
+                                                    className="
+                                                        flex items-center gap-1
+                                                        text-xs font-medium
+                                                        text-blue-600
+                                                        dark:text-blue-400
+                                                    "
+                                                >
 
                                                     <ShoppingCart size={13} />
 
@@ -480,7 +713,26 @@ export default function SeletorProdutos({
                                             }
                                             disabled={!podeAdicionar(produto)}
                                             aria-label={`Adicionar ${produto.nome} ao carrinho`}
-                                            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-green-600 px-3 py-2.5 text-sm font-medium text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-400"
+                                            className="
+                                                inline-flex shrink-0
+                                                items-center justify-center
+                                                gap-2 rounded-lg
+                                                bg-green-600
+                                                dark:bg-green-700
+                                                px-3 py-2.5
+                                                text-sm font-medium text-white
+                                                transition-colors
+                                                hover:bg-green-700
+                                                dark:hover:bg-green-800
+                                                disabled:cursor-not-allowed
+                                                disabled:bg-gray-200
+                                                dark:disabled:bg-slate-700
+                                                disabled:text-gray-400
+                                                dark:disabled:text-slate-400
+                                                focus-visible:outline-2
+                                                focus-visible:outline-offset-2
+                                                focus-visible:outline-blue-500
+                                            "
                                         >
 
                                             <Plus size={17} />

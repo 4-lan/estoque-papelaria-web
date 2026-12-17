@@ -60,7 +60,9 @@ function DashboardFiltros({
 
   const hoje = obterDataAtual()
 
-  function selecionarPeriodo(periodo: DashboardPeriodo) {
+  function selecionarPeriodo(
+    periodo: DashboardPeriodo,
+  ) {
     if (carregando) {
       return
     }
@@ -92,7 +94,9 @@ function DashboardFiltros({
     })
   }
 
-  function aplicarFiltros(event: FormEvent<HTMLFormElement>) {
+  function aplicarFiltros(
+    event: FormEvent<HTMLFormElement>,
+  ) {
     event.preventDefault()
 
     if (carregando || erro || !possuiAlteracoes) {
@@ -114,25 +118,31 @@ function DashboardFiltros({
     <form
       noValidate
       onSubmit={aplicarFiltros}
-      className="bg-white border border-gray-200 rounded-lg p-5 shadow-sm space-y-5"
+      className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg p-5 shadow-sm space-y-5"
     >
+
       <div className="flex items-start gap-3">
-        <div className="bg-blue-50 text-blue-600 rounded-lg p-2.5">
+
+        <div className="bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 rounded-lg p-2.5">
           <CalendarDays size={22} />
         </div>
 
         <div>
-          <h2 className="text-lg font-semibold text-slate-800">
+
+          <h2 className="text-lg font-semibold text-slate-800 dark:text-slate-100">
             Período de análise
           </h2>
 
-          <p className="text-sm text-gray-500 mt-1">
+          <p className="text-sm text-gray-500 dark:text-slate-400 mt-1">
             Selecione o período dos indicadores financeiros.
           </p>
+
         </div>
+
       </div>
 
       <div className="flex flex-wrap gap-2">
+
         {periodos.map((periodo) => {
           const selecionado =
             filtros.periodo === periodo.valor
@@ -146,23 +156,26 @@ function DashboardFiltros({
               onClick={() =>
                 selecionarPeriodo(periodo.valor)
               }
-              className={`px-4 py-2 rounded-md border text-sm font-medium transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+              className={`px-4 py-2 rounded-md border text-sm font-medium transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 ${
                 selecionado
                   ? 'bg-blue-600 border-blue-600 text-white'
-                  : 'bg-white border-gray-300 text-slate-600 hover:bg-gray-50'
+                  : 'bg-white dark:bg-slate-900 border-gray-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-700'
               }`}
             >
               {periodo.label}
             </button>
           )
         })}
+
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+
         <div>
+
           <label
             htmlFor="dashboard-data-inicial"
-            className="block text-sm font-medium text-slate-700 mb-2"
+            className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2"
           >
             Data inicial
           </label>
@@ -174,16 +187,21 @@ function DashboardFiltros({
             max={hoje}
             disabled={carregando}
             onChange={(event) =>
-              alterarData('dataInicial', event.target.value)
+              alterarData(
+                'dataInicial',
+                event.target.value,
+              )
             }
-            className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+            className="w-full bg-white dark:bg-slate-900 border border-gray-300 dark:border-slate-600 rounded-md px-3 py-2 text-sm text-slate-700 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:disabled:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-60"
           />
+
         </div>
 
         <div>
+
           <label
             htmlFor="dashboard-data-final"
-            className="block text-sm font-medium text-slate-700 mb-2"
+            className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2"
           >
             Data final
           </label>
@@ -195,13 +213,18 @@ function DashboardFiltros({
             max={hoje}
             disabled={carregando}
             onChange={(event) =>
-              alterarData('dataFinal', event.target.value)
+              alterarData(
+                'dataFinal',
+                event.target.value,
+              )
             }
-            className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+            className="w-full bg-white dark:bg-slate-900 border border-gray-300 dark:border-slate-600 rounded-md px-3 py-2 text-sm text-slate-700 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 dark:disabled:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-60"
           />
+
         </div>
 
         <div className="flex items-end">
+
           <button
             type="submit"
             disabled={
@@ -209,53 +232,66 @@ function DashboardFiltros({
               Boolean(erro) ||
               !possuiAlteracoes
             }
-            className="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md px-4 py-2 text-sm font-medium cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md px-4 py-2 text-sm font-medium cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
           >
             <Search size={16} />
 
             Aplicar período
           </button>
+
         </div>
 
         <div className="flex items-end">
+
           <button
             type="button"
             disabled={carregando}
             onClick={limparFiltros}
-            className="w-full flex items-center justify-center gap-2 bg-white border border-gray-300 rounded-md px-4 py-2 text-sm text-slate-700 hover:bg-gray-50 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full flex items-center justify-center gap-2 bg-white dark:bg-slate-900 border border-gray-300 dark:border-slate-600 rounded-md px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-700 cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
           >
             <RotateCcw size={16} />
 
             Voltar para hoje
           </button>
+
         </div>
+
       </div>
 
       {erro && (
         <div
           role="alert"
-          className="flex items-center gap-2 bg-red-50 border border-red-200 text-red-700 rounded-md p-3 text-sm"
+          className="flex items-center gap-2 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-900 text-red-700 dark:text-red-300 rounded-md p-3 text-sm"
         >
-          <AlertCircle size={18} className="shrink-0" />
+          <AlertCircle
+            size={18}
+            className="shrink-0"
+          />
 
           {erro}
         </div>
       )}
 
-      <div className="border-t border-gray-200 pt-4 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-gray-500">
+      <div className="border-t border-gray-200 dark:border-slate-700 pt-4 flex flex-wrap items-center justify-between gap-2">
+
+        <p className="text-sm text-gray-500 dark:text-slate-400">
           Período aplicado:{' '}
-          <span className="font-semibold text-slate-700">
-            {formatarPeriodoDashboard(filtrosAplicados)}
+
+          <span className="font-semibold text-slate-700 dark:text-slate-200">
+            {formatarPeriodoDashboard(
+              filtrosAplicados,
+            )}
           </span>
         </p>
 
         {possuiAlteracoes && !erro && (
-          <span className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-3 py-1">
+          <span className="text-xs text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-900 rounded-md px-3 py-1">
             Alterações ainda não aplicadas
           </span>
         )}
+
       </div>
+
     </form>
   )
 }

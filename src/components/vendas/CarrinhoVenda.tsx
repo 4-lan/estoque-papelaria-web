@@ -122,17 +122,34 @@ function QuantidadeItem({
                 disabled={bloqueado}
                 aria-label={`Quantidade de ${item.produtoNome}`}
                 aria-invalid={Boolean(erro)}
-                className={`h-9 w-16 rounded-lg border text-center text-sm font-semibold outline-none focus:ring-2 focus:ring-slate-200 disabled:bg-gray-100 ${
-                    erro
-                        ? 'border-red-400'
-                        : 'border-gray-300'
-                }`}
+                className={`
+                    h-9 w-16 rounded-lg border
+                    bg-white dark:bg-slate-900
+                    text-center text-sm font-semibold
+                    text-gray-900 dark:text-slate-100
+                    outline-none transition-colors
+                    focus:ring-2 focus:ring-slate-200
+                    dark:focus:ring-blue-500/40
+                    disabled:bg-gray-100
+                    dark:disabled:bg-slate-700
+                    disabled:cursor-not-allowed
+                    disabled:opacity-60
+                    ${
+                        erro
+                            ? 'border-red-400 dark:border-red-500'
+                            : 'border-gray-300 dark:border-slate-600 dark:focus:border-blue-500'
+                    }
+                `}
             />
 
             {erro && (
                 <p
                     role="alert"
-                    className="mt-1 max-w-32 text-center text-xs text-red-600"
+                    className="
+                        mt-1 max-w-32 text-center
+                        text-xs text-red-600
+                        dark:text-red-300
+                    "
                 >
                     {erro}
                 </p>
@@ -169,29 +186,61 @@ export default function CarrinhoVenda({
     }
 
     return (
-        <section className="flex flex-col rounded-xl border border-gray-200 bg-white shadow-sm">
+        <section
+            className="
+                flex flex-col rounded-xl
+                border border-gray-200
+                dark:border-slate-700
+                bg-white dark:bg-slate-800
+                shadow-sm
+            "
+        >
 
             {/* Cabeçalho */}
 
-            <div className="border-b border-gray-200 p-5">
+            <div
+                className="
+                    border-b border-gray-200
+                    dark:border-slate-700 p-5
+                "
+            >
 
                 <div className="flex items-center justify-between gap-3">
 
                     <div className="flex items-center gap-3">
 
-                        <div className="rounded-lg bg-slate-100 p-3">
+                        <div
+                            className="
+                                rounded-lg bg-slate-100
+                                dark:bg-slate-700 p-3
+                            "
+                        >
                             <ShoppingCart
                                 size={22}
-                                className="text-slate-700"
+                                className="
+                                    text-slate-700
+                                    dark:text-slate-200
+                                "
                             />
                         </div>
 
                         <div>
-                            <h2 className="text-lg font-semibold text-gray-900">
+                            <h2
+                                className="
+                                    text-lg font-semibold
+                                    text-gray-900
+                                    dark:text-slate-100
+                                "
+                            >
                                 Carrinho
                             </h2>
 
-                            <p className="text-sm text-gray-500">
+                            <p
+                                className="
+                                    text-sm text-gray-500
+                                    dark:text-slate-400
+                                "
+                            >
                                 {itens.length} produtos · {totalUnidades} unidades
                             </p>
                         </div>
@@ -207,7 +256,21 @@ export default function CarrinhoVenda({
                             bloqueado ||
                             itens.length === 0
                         }
-                        className="inline-flex items-center gap-2 rounded-lg border border-red-200 px-3 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="
+                            inline-flex items-center gap-2
+                            rounded-lg border border-red-200
+                            dark:border-red-900
+                            px-3 py-2 text-sm font-medium
+                            text-red-600 dark:text-red-400
+                            transition-colors
+                            hover:bg-red-50
+                            dark:hover:bg-red-950/50
+                            disabled:cursor-not-allowed
+                            disabled:opacity-40
+                            focus-visible:outline-2
+                            focus-visible:outline-offset-2
+                            focus-visible:outline-blue-500
+                        "
                     >
                         <Trash2 size={16} />
                         Limpar
@@ -221,21 +284,44 @@ export default function CarrinhoVenda({
 
             {confirmandoLimpeza && itens.length > 0 && (
 
-                <div className="mx-4 mt-4 rounded-lg border border-amber-200 bg-amber-50 p-4">
+                <div
+                    className="
+                        mx-4 mt-4 rounded-lg
+                        border border-amber-200
+                        dark:border-amber-900
+                        bg-amber-50 dark:bg-amber-950/50
+                        p-4
+                    "
+                >
 
                     <div className="flex items-start gap-2">
 
                         <AlertTriangle
                             size={20}
-                            className="shrink-0 text-amber-600"
+                            className="
+                                shrink-0 text-amber-600
+                                dark:text-amber-400
+                            "
                         />
 
                         <div>
-                            <p className="text-sm font-semibold text-amber-800">
+                            <p
+                                className="
+                                    text-sm font-semibold
+                                    text-amber-800
+                                    dark:text-amber-200
+                                "
+                            >
                                 Limpar o carrinho?
                             </p>
 
-                            <p className="mt-1 text-xs text-amber-700">
+                            <p
+                                className="
+                                    mt-1 text-xs
+                                    text-amber-700
+                                    dark:text-amber-300
+                                "
+                            >
                                 Todos os produtos selecionados
                                 serão removidos da venda.
                             </p>
@@ -250,7 +336,20 @@ export default function CarrinhoVenda({
                             onClick={() =>
                                 setConfirmandoLimpeza(false)
                             }
-                            className="rounded-lg border border-amber-300 px-3 py-2 text-xs font-medium text-amber-800 hover:bg-amber-100"
+                            className="
+                                rounded-lg border
+                                border-amber-300
+                                dark:border-amber-800
+                                px-3 py-2 text-xs font-medium
+                                text-amber-800
+                                dark:text-amber-200
+                                hover:bg-amber-100
+                                dark:hover:bg-amber-900/50
+                                transition-colors
+                                focus-visible:outline-2
+                                focus-visible:outline-offset-2
+                                focus-visible:outline-blue-500
+                            "
                         >
                             Voltar
                         </button>
@@ -259,7 +358,20 @@ export default function CarrinhoVenda({
                             type="button"
                             onClick={confirmarLimpeza}
                             disabled={bloqueado}
-                            className="rounded-lg bg-red-600 px-3 py-2 text-xs font-medium text-white hover:bg-red-700 disabled:opacity-50"
+                            className="
+                                rounded-lg bg-red-600
+                                dark:bg-red-700
+                                px-3 py-2 text-xs
+                                font-medium text-white
+                                hover:bg-red-700
+                                dark:hover:bg-red-800
+                                disabled:cursor-not-allowed
+                                disabled:opacity-50
+                                transition-colors
+                                focus-visible:outline-2
+                                focus-visible:outline-offset-2
+                                focus-visible:outline-blue-500
+                            "
                         >
                             Confirmar limpeza
                         </button>
@@ -276,15 +388,29 @@ export default function CarrinhoVenda({
 
                 <div
                     role="alert"
-                    className="mx-4 mt-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3"
+                    className="
+                        mx-4 mt-4 flex items-start gap-2
+                        rounded-lg border border-red-200
+                        dark:border-red-900
+                        bg-red-50 dark:bg-red-950/50
+                        p-3
+                    "
                 >
 
                     <AlertTriangle
                         size={18}
-                        className="shrink-0 text-red-600"
+                        className="
+                            shrink-0 text-red-600
+                            dark:text-red-400
+                        "
                     />
 
-                    <p className="flex-1 text-sm text-red-700">
+                    <p
+                        className="
+                            flex-1 text-sm text-red-700
+                            dark:text-red-300
+                        "
+                    >
                         {erro}
                     </p>
 
@@ -292,7 +418,16 @@ export default function CarrinhoVenda({
                         type="button"
                         onClick={onLimparErro}
                         aria-label="Fechar mensagem de erro"
-                        className="text-red-500 hover:text-red-700"
+                        className="
+                            rounded text-red-500
+                            dark:text-red-400
+                            hover:text-red-700
+                            dark:hover:text-red-200
+                            transition-colors
+                            focus-visible:outline-2
+                            focus-visible:outline-offset-2
+                            focus-visible:outline-blue-500
+                        "
                     >
                         <X size={17} />
                     </button>
@@ -307,18 +442,36 @@ export default function CarrinhoVenda({
 
                 <div className="flex min-h-64 flex-col items-center justify-center gap-3 p-6 text-center">
 
-                    <div className="rounded-full bg-gray-100 p-5">
+                    <div
+                        className="
+                            rounded-full bg-gray-100
+                            dark:bg-slate-700 p-5
+                        "
+                    >
                         <ShoppingCart
                             size={36}
-                            className="text-gray-400"
+                            className="
+                                text-gray-400
+                                dark:text-slate-400
+                            "
                         />
                     </div>
 
-                    <h3 className="font-semibold text-gray-700">
+                    <h3
+                        className="
+                            font-semibold text-gray-700
+                            dark:text-slate-200
+                        "
+                    >
                         Carrinho vazio
                     </h3>
 
-                    <p className="max-w-xs text-sm text-gray-500">
+                    <p
+                        className="
+                            max-w-xs text-sm text-gray-500
+                            dark:text-slate-400
+                        "
+                    >
                         Selecione os produtos ao lado
                         para iniciar uma nova venda.
                     </p>
@@ -347,7 +500,12 @@ export default function CarrinhoVenda({
 
                             <article
                                 key={item.produtoId}
-                                className="rounded-lg border border-gray-200 p-4"
+                                className="
+                                    rounded-lg border
+                                    border-gray-200
+                                    dark:border-slate-700
+                                    p-4
+                                "
                             >
 
                                 {/* Informações do produto */}
@@ -356,15 +514,33 @@ export default function CarrinhoVenda({
 
                                     <div className="min-w-0">
 
-                                        <h3 className="break-words font-semibold text-gray-900">
+                                        <h3
+                                            className="
+                                                break-words font-semibold
+                                                text-gray-900
+                                                dark:text-slate-100
+                                            "
+                                        >
                                             {item.produtoNome}
                                         </h3>
 
-                                        <p className="mt-1 text-xs text-gray-500">
+                                        <p
+                                            className="
+                                                mt-1 text-xs
+                                                text-gray-500
+                                                dark:text-slate-400
+                                            "
+                                        >
                                             Código: {item.codigo || 'Não informado'}
                                         </p>
 
-                                        <p className="mt-1 text-sm text-gray-600">
+                                        <p
+                                            className="
+                                                mt-1 text-sm
+                                                text-gray-600
+                                                dark:text-slate-300
+                                            "
+                                        >
 
                                             {formatarCentavos(
                                                 item.precoUnitarioCentavos
@@ -384,7 +560,19 @@ export default function CarrinhoVenda({
                                         disabled={bloqueado}
                                         aria-label={`Remover ${item.produtoNome}`}
                                         title="Remover produto"
-                                        className="rounded-lg p-2 text-red-500 transition hover:bg-red-50 disabled:opacity-40"
+                                        className="
+                                            rounded-lg p-2
+                                            text-red-500
+                                            dark:text-red-400
+                                            transition-colors
+                                            hover:bg-red-50
+                                            dark:hover:bg-red-950/50
+                                            disabled:cursor-not-allowed
+                                            disabled:opacity-40
+                                            focus-visible:outline-2
+                                            focus-visible:outline-offset-2
+                                            focus-visible:outline-blue-500
+                                        "
                                     >
                                         <Trash2 size={18} />
                                     </button>
@@ -406,7 +594,23 @@ export default function CarrinhoVenda({
                                             }
                                             disabled={bloqueado}
                                             aria-label={`Diminuir quantidade de ${item.produtoNome}`}
-                                            className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100 disabled:opacity-40"
+                                            className="
+                                                flex h-9 w-9
+                                                items-center justify-center
+                                                rounded-lg border
+                                                border-gray-300
+                                                dark:border-slate-600
+                                                text-gray-700
+                                                dark:text-slate-200
+                                                hover:bg-gray-100
+                                                dark:hover:bg-slate-700
+                                                disabled:cursor-not-allowed
+                                                disabled:opacity-40
+                                                transition-colors
+                                                focus-visible:outline-2
+                                                focus-visible:outline-offset-2
+                                                focus-visible:outline-blue-500
+                                            "
                                         >
                                             <Minus size={16} />
                                         </button>
@@ -432,7 +636,23 @@ export default function CarrinhoVenda({
                                                 limiteAtingido
                                             }
                                             aria-label={`Aumentar quantidade de ${item.produtoNome}`}
-                                            className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40"
+                                            className="
+                                                flex h-9 w-9
+                                                items-center justify-center
+                                                rounded-lg border
+                                                border-gray-300
+                                                dark:border-slate-600
+                                                text-gray-700
+                                                dark:text-slate-200
+                                                hover:bg-gray-100
+                                                dark:hover:bg-slate-700
+                                                disabled:cursor-not-allowed
+                                                disabled:opacity-40
+                                                transition-colors
+                                                focus-visible:outline-2
+                                                focus-visible:outline-offset-2
+                                                focus-visible:outline-blue-500
+                                            "
                                         >
                                             <Plus size={16} />
                                         </button>
@@ -443,11 +663,21 @@ export default function CarrinhoVenda({
 
                                     <div className="text-right">
 
-                                        <p className="text-xs text-gray-500">
+                                        <p
+                                            className="
+                                                text-xs text-gray-500
+                                                dark:text-slate-400
+                                            "
+                                        >
                                             Subtotal
                                         </p>
 
-                                        <p className="font-semibold text-gray-900">
+                                        <p
+                                            className="
+                                                font-semibold text-gray-900
+                                                dark:text-slate-100
+                                            "
+                                        >
 
                                             {formatarCentavos(
                                                 subtotalItem
@@ -465,10 +695,18 @@ export default function CarrinhoVenda({
 
                                     <Package
                                         size={14}
-                                        className="text-gray-400"
+                                        className="
+                                            text-gray-400
+                                            dark:text-slate-400
+                                        "
                                     />
 
-                                    <p className="text-xs text-gray-500">
+                                    <p
+                                        className="
+                                            text-xs text-gray-500
+                                            dark:text-slate-400
+                                        "
+                                    >
                                         Estoque disponível: {item.estoqueDisponivel}
                                     </p>
 
@@ -476,7 +714,14 @@ export default function CarrinhoVenda({
 
                                 {limiteAtingido && (
 
-                                    <p className="mt-2 flex items-center gap-1 text-xs font-medium text-amber-700">
+                                    <p
+                                        className="
+                                            mt-2 flex items-center gap-1
+                                            text-xs font-medium
+                                            text-amber-700
+                                            dark:text-amber-300
+                                        "
+                                    >
 
                                         <AlertTriangle size={13} />
 
@@ -497,15 +742,33 @@ export default function CarrinhoVenda({
 
             {/* Resumo do carrinho */}
 
-            <div className="mt-auto border-t border-gray-200 bg-gray-50 p-5">
+            <div
+                className="
+                    mt-auto rounded-b-xl
+                    border-t border-gray-200
+                    dark:border-slate-700
+                    bg-gray-50 dark:bg-slate-900/50
+                    p-5
+                "
+            >
 
                 <div className="flex items-center justify-between">
 
-                    <span className="text-sm text-gray-600">
+                    <span
+                        className="
+                            text-sm text-gray-600
+                            dark:text-slate-300
+                        "
+                    >
                         Produtos distintos
                     </span>
 
-                    <span className="text-sm font-medium text-gray-900">
+                    <span
+                        className="
+                            text-sm font-medium text-gray-900
+                            dark:text-slate-100
+                        "
+                    >
                         {itens.length}
                     </span>
 
@@ -513,25 +776,50 @@ export default function CarrinhoVenda({
 
                 <div className="mt-2 flex items-center justify-between">
 
-                    <span className="text-sm text-gray-600">
+                    <span
+                        className="
+                            text-sm text-gray-600
+                            dark:text-slate-300
+                        "
+                    >
                         Total de unidades
                     </span>
 
-                    <span className="text-sm font-medium text-gray-900">
+                    <span
+                        className="
+                            text-sm font-medium text-gray-900
+                            dark:text-slate-100
+                        "
+                    >
                         {totalUnidades}
                     </span>
 
                 </div>
 
-                <div className="my-4 border-t border-gray-200" />
+                <div
+                    className="
+                        my-4 border-t border-gray-200
+                        dark:border-slate-700
+                    "
+                />
 
                 <div className="flex items-center justify-between gap-3">
 
-                    <span className="font-medium text-gray-700">
+                    <span
+                        className="
+                            font-medium text-gray-700
+                            dark:text-slate-200
+                        "
+                    >
                         Subtotal
                     </span>
 
-                    <span className="text-2xl font-bold text-green-700">
+                    <span
+                        className="
+                            text-2xl font-bold text-green-700
+                            dark:text-green-400
+                        "
+                    >
 
                         {formatarCentavos(subtotalCentavos)}
 

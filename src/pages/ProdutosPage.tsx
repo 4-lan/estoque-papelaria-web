@@ -227,13 +227,13 @@ export default function ProdutosPage() {
                 <div>
                     <h1
                         className="
-                            text-2xl font-bold text-gray-900
+                            text-2xl font-bold text-gray-900 dark:text-slate-100
                         "
                     >
                         Produtos
                     </h1>
 
-                    <p className="mt-1 text-sm text-gray-500">
+                    <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">
                         {isAdmin
                             ? 'Consulte e gerencie os produtos da papelaria.'
                             : 'Consulte os produtos cadastrados na papelaria.'}
@@ -248,11 +248,12 @@ export default function ProdutosPage() {
                         disabled={carregando}
                         className="
                             flex items-center gap-2
-                            rounded-lg border border-gray-300
-                            bg-white px-4 py-2 text-sm
-                            font-medium text-gray-700
-                            hover:bg-gray-50
-                            disabled:opacity-50
+                            rounded-lg border border-gray-300 dark:border-slate-600
+                            bg-white dark:bg-slate-800 px-4 py-2 text-sm
+                            font-medium text-gray-700 dark:text-slate-200
+                            hover:bg-gray-50 dark:hover:bg-slate-700/50
+                            disabled:opacity-50 disabled:cursor-not-allowed
+                            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 transition-colors
                         "
                     >
                         <RefreshCw
@@ -273,11 +274,12 @@ export default function ProdutosPage() {
                             onClick={abrirCadastro}
                             className="
                                 flex items-center gap-2
-                                rounded-lg bg-slate-800
+                                rounded-lg bg-slate-800 dark:bg-blue-600
                                 px-4 py-2 text-sm
                                 font-medium text-white
-                                hover:bg-slate-700
-                            "
+                                hover:bg-slate-700 dark:hover:bg-blue-700
+                            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 transition-colors
+                        "
                         >
                             <Plus size={18} />
 
@@ -295,8 +297,8 @@ export default function ProdutosPage() {
                     className="
                         flex items-center justify-between
                         gap-3 rounded-lg border
-                        border-green-200 bg-green-50
-                        p-4 text-sm text-green-700
+                        border-green-200 dark:border-green-900 bg-green-50 dark:bg-green-950/50
+                        p-4 text-sm text-green-700 dark:text-green-300
                     "
                 >
                     <div className="flex items-center gap-2">
@@ -310,7 +312,8 @@ export default function ProdutosPage() {
                         onClick={() => setSucesso('')}
                         aria-label="Fechar mensagem"
                         className="
-                            rounded p-1 hover:bg-green-100
+                            rounded p-1 hover:bg-green-100 dark:hover:bg-green-900
+                            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 transition-colors
                         "
                     >
                         <X size={18} />
@@ -322,8 +325,8 @@ export default function ProdutosPage() {
 
             <div
                 className="
-                    rounded-lg border border-gray-200
-                    bg-white p-5 shadow-sm
+                    rounded-lg border border-gray-200 dark:border-slate-700
+                    bg-white dark:bg-slate-800 p-5 shadow-sm
                 "
             >
                 <div
@@ -340,7 +343,7 @@ export default function ProdutosPage() {
                             htmlFor="busca"
                             className="
                                 mb-1 block text-sm
-                                font-medium text-gray-700
+                                font-medium text-gray-700 dark:text-slate-200
                             "
                         >
                             Buscar produto
@@ -352,7 +355,7 @@ export default function ProdutosPage() {
                                 className="
                                     absolute left-3 top-1/2
                                     -translate-y-1/2
-                                    text-gray-400
+                                    text-gray-400 dark:text-slate-400
                                 "
                             />
 
@@ -366,10 +369,14 @@ export default function ProdutosPage() {
                                 placeholder="Nome ou código"
                                 className="
                                     w-full rounded-lg border
-                                    border-gray-300 py-2.5
+                                    border-gray-300 dark:border-slate-600 py-2.5
                                     pl-10 pr-3 text-sm
                                     outline-none
-                                    focus:border-slate-500
+                                    focus:border-slate-500 dark:focus:border-blue-500
+                                    bg-white dark:bg-slate-900
+                                    text-slate-700 dark:text-slate-100
+                                    placeholder:text-gray-400 dark:placeholder:text-slate-500
+                                    focus:ring-2 focus:ring-blue-500/40
                                 "
                             />
                         </div>
@@ -382,7 +389,7 @@ export default function ProdutosPage() {
                             htmlFor="categoria"
                             className="
                                 mb-1 block text-sm
-                                font-medium text-gray-700
+                                font-medium text-gray-700 dark:text-slate-200
                             "
                         >
                             Categoria
@@ -396,9 +403,13 @@ export default function ProdutosPage() {
                             }
                             className="
                                 w-full rounded-lg border
-                                border-gray-300 px-3
+                                border-gray-300 dark:border-slate-600 px-3
                                 py-2.5 text-sm outline-none
-                                focus:border-slate-500
+                                focus:border-slate-500 dark:focus:border-blue-500
+                                    bg-white dark:bg-slate-900
+                                    text-slate-700 dark:text-slate-100
+                                    placeholder:text-gray-400 dark:placeholder:text-slate-500
+                                    focus:ring-2 focus:ring-blue-500/40
                             "
                         >
                             <option value="">
@@ -420,7 +431,7 @@ export default function ProdutosPage() {
                             htmlFor="situacao"
                             className="
                                 mb-1 block text-sm
-                                font-medium text-gray-700
+                                font-medium text-gray-700 dark:text-slate-200
                             "
                         >
                             Situação
@@ -434,9 +445,13 @@ export default function ProdutosPage() {
                             }
                             className="
                                 w-full rounded-lg border
-                                border-gray-300 px-3
+                                border-gray-300 dark:border-slate-600 px-3
                                 py-2.5 text-sm outline-none
-                                focus:border-slate-500
+                                focus:border-slate-500 dark:focus:border-blue-500
+                                    bg-white dark:bg-slate-900
+                                    text-slate-700 dark:text-slate-100
+                                    placeholder:text-gray-400 dark:placeholder:text-slate-500
+                                    focus:ring-2 focus:ring-blue-500/40
                             "
                         >
                             <option value="TODOS">
@@ -459,10 +474,11 @@ export default function ProdutosPage() {
                             onClick={limparFiltros}
                             className="
                                 w-full rounded-lg border
-                                border-gray-300 px-4
+                                border-gray-300 dark:border-slate-600 px-4
                                 py-2.5 text-sm font-medium
-                                text-gray-700 hover:bg-gray-50
-                            "
+                                text-gray-700 dark:text-slate-200 hover:bg-gray-50 dark:hover:bg-slate-700/50
+                            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 transition-colors
+                        "
                         >
                             Limpar filtros
                         </button>
@@ -474,16 +490,17 @@ export default function ProdutosPage() {
 
             {carregando && (
                 <div
+                    role="status"
                     className="
                         flex items-center justify-center
                         gap-2 rounded-lg border
-                        border-gray-200 bg-white
-                        p-12 text-gray-500
+                        border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800
+                        p-12 text-gray-500 dark:text-slate-400
                     "
                 >
                     <LoaderCircle
                         size={22}
-                        className="animate-spin"
+                        className="animate-spin text-blue-600 dark:text-blue-400"
                     />
 
                     Carregando produtos...
@@ -497,8 +514,8 @@ export default function ProdutosPage() {
                     role="alert"
                     className="
                         flex items-center gap-2
-                        rounded-lg border border-red-200
-                        bg-red-50 p-4 text-sm text-red-700
+                        rounded-lg border border-red-200 dark:border-red-900
+                        bg-red-50 dark:bg-red-950/50 p-4 text-sm text-red-700 dark:text-red-300
                     "
                 >
                     <AlertTriangle size={20} />
@@ -513,20 +530,20 @@ export default function ProdutosPage() {
                 <div
                     className="
                         overflow-hidden rounded-lg
-                        border border-gray-200
-                        bg-white shadow-sm
+                        border border-gray-200 dark:border-slate-700
+                        bg-white dark:bg-slate-800 shadow-sm
                     "
                 >
                     <div
                         className="
                             flex items-center justify-between
-                            border-b border-gray-200 p-5
+                            border-b border-gray-200 dark:border-slate-700 p-5
                         "
                     >
                         <div>
                             <h2
                                 className="
-                                    font-semibold text-gray-900
+                                    font-semibold text-gray-900 dark:text-slate-100
                                 "
                             >
                                 Produtos cadastrados
@@ -534,7 +551,7 @@ export default function ProdutosPage() {
 
                             <p
                                 className="
-                                    mt-1 text-sm text-gray-500
+                                    mt-1 text-sm text-gray-500 dark:text-slate-400
                                 "
                             >
                                 {produtosFiltrados.length}{' '}
@@ -544,7 +561,7 @@ export default function ProdutosPage() {
 
                         <Package
                             size={22}
-                            className="text-gray-400"
+                            className="text-gray-400 dark:text-slate-400"
                         />
                     </div>
 
@@ -558,12 +575,12 @@ export default function ProdutosPage() {
                         >
                             <Package
                                 size={42}
-                                className="mb-3 text-gray-300"
+                                className="mb-3 text-gray-300 dark:text-slate-500"
                             />
 
                             <p
                                 className="
-                                    font-medium text-gray-700
+                                    font-medium text-gray-700 dark:text-slate-200
                                 "
                             >
                                 Nenhum produto encontrado
@@ -571,7 +588,7 @@ export default function ProdutosPage() {
 
                             <p
                                 className="
-                                    mt-1 text-sm text-gray-500
+                                    mt-1 text-sm text-gray-500 dark:text-slate-400
                                 "
                             >
                                 Tente alterar os filtros
@@ -588,7 +605,7 @@ export default function ProdutosPage() {
                             >
                                 <thead
                                     className="
-                                        bg-gray-50 text-gray-600
+                                        bg-gray-50 dark:bg-slate-900/50 text-gray-600 dark:text-slate-300
                                     "
                                 >
                                     <tr>
@@ -632,7 +649,7 @@ export default function ProdutosPage() {
 
                                 <tbody
                                     className="
-                                        divide-y divide-gray-200
+                                        divide-y divide-gray-200 dark:divide-slate-700
                                     "
                                 >
                                     {produtosFiltrados.map(produto => {
@@ -645,13 +662,13 @@ export default function ProdutosPage() {
                                         return (
                                             <tr
                                                 key={produto.id}
-                                                className="hover:bg-gray-50"
+                                                className="hover:bg-gray-50 dark:hover:bg-slate-700/50"
                                             >
                                                 <td
                                                     className="
                                                         whitespace-nowrap
                                                         px-5 py-4
-                                                        text-gray-600
+                                                        text-gray-600 dark:text-slate-300
                                                     "
                                                 >
                                                     {produto.codigo || '—'}
@@ -661,7 +678,7 @@ export default function ProdutosPage() {
                                                     <p
                                                         className="
                                                             font-medium
-                                                            text-gray-900
+                                                            text-gray-900 dark:text-slate-100
                                                         "
                                                     >
                                                         {produto.nome}
@@ -671,7 +688,7 @@ export default function ProdutosPage() {
                                                         <p
                                                             className="
                                                                 mt-1 text-xs
-                                                                text-gray-500
+                                                                text-gray-500 dark:text-slate-400
                                                             "
                                                         >
                                                             {produto.descricao}
@@ -682,7 +699,7 @@ export default function ProdutosPage() {
                                                 <td
                                                     className="
                                                         px-5 py-4
-                                                        text-gray-600
+                                                        text-gray-600 dark:text-slate-300
                                                     "
                                                 >
                                                     {produto.categoriaNome}
@@ -693,7 +710,7 @@ export default function ProdutosPage() {
                                                         whitespace-nowrap
                                                         px-5 py-4
                                                         font-medium
-                                                        text-gray-900
+                                                        text-gray-900 dark:text-slate-100
                                                     "
                                                 >
                                                     {formatarMoeda(
@@ -707,8 +724,8 @@ export default function ProdutosPage() {
                                                             flex items-center
                                                             gap-1 font-medium
                                                             ${estoqueBaixo
-                                                                ? 'text-amber-600'
-                                                                : 'text-gray-900'}
+                                                                ? 'text-amber-600 dark:text-amber-400'
+                                                                : 'text-gray-900 dark:text-slate-100'}
                                                         `}
                                                     >
                                                         {estoqueBaixo && (
@@ -723,7 +740,7 @@ export default function ProdutosPage() {
                                                     <p
                                                         className="
                                                             mt-1 text-xs
-                                                            text-gray-500
+                                                            text-gray-500 dark:text-slate-400
                                                         "
                                                     >
                                                         Mínimo:{' '}
@@ -740,8 +757,8 @@ export default function ProdutosPage() {
                                                             text-xs
                                                             font-medium
                                                             ${produto.ativo
-                                                                ? 'bg-green-100 text-green-700'
-                                                                : 'bg-gray-100 text-gray-600'}
+                                                                ? 'bg-green-100 dark:bg-green-950/50 text-green-700 dark:text-green-300'
+                                                                : 'bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-300'}
                                                         `}
                                                     >
                                                         {produto.ativo
@@ -774,9 +791,10 @@ export default function ProdutosPage() {
                                                                 }
                                                                 className="
                                                                     rounded-lg p-2
-                                                                    text-blue-600
-                                                                    hover:bg-blue-50
-                                                                "
+                                                                    text-blue-600 dark:text-blue-400
+                                                                    hover:bg-blue-50 dark:hover:bg-blue-950/50
+                            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 transition-colors
+                        "
                                                             >
                                                                 <Pencil size={18} />
                                                             </button>
@@ -801,12 +819,13 @@ export default function ProdutosPage() {
                                                                 }
                                                                 className="
                                                                     rounded-lg p-2
-                                                                    text-red-600
-                                                                    hover:bg-red-50
+                                                                    text-red-600 dark:text-red-400
+                                                                    hover:bg-red-50 dark:hover:bg-red-950/50
                                                                     disabled:cursor-not-allowed
-                                                                    disabled:text-gray-300
-                                                                    disabled:hover:bg-transparent
-                                                                "
+                                                                    disabled:text-gray-300 dark:disabled:text-slate-600
+                                                                    disabled:hover:bg-transparent dark:disabled:hover:bg-transparent
+                            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 transition-colors
+                        "
                                                             >
                                                                 <Ban size={18} />
                                                             </button>
@@ -823,8 +842,8 @@ export default function ProdutosPage() {
 
                     <div
                         className="
-                            border-t border-gray-200
-                            px-5 py-3 text-sm text-gray-500
+                            border-t border-gray-200 dark:border-slate-700
+                            px-5 py-3 text-sm text-gray-500 dark:text-slate-400
                         "
                     >
                         Exibindo {produtosFiltrados.length} de{' '}

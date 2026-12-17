@@ -147,7 +147,7 @@ export default function CategoriaFormModal({
         <div
             className="
                 fixed inset-0 z-50 flex items-center
-                justify-center bg-black/50 p-4
+                justify-center bg-black/50 p-4 dark:bg-black/70
             "
         >
             <div
@@ -156,7 +156,7 @@ export default function CategoriaFormModal({
                 aria-labelledby="titulo-categoria"
                 className="
                     flex max-h-[90vh] w-full max-w-lg
-                    flex-col rounded-xl bg-white shadow-xl
+                    flex-col rounded-xl bg-white shadow-xl dark:bg-slate-800 border border-gray-200 dark:border-slate-700
                 "
             >
 
@@ -165,7 +165,7 @@ export default function CategoriaFormModal({
                 <div
                     className="
                         flex items-start justify-between
-                        border-b border-gray-200 p-6
+                        border-b border-gray-200 p-6 dark:border-slate-700
                     "
                 >
                     <div className="flex items-center gap-3">
@@ -173,7 +173,7 @@ export default function CategoriaFormModal({
                         <div
                             className="
                                 rounded-lg bg-slate-100
-                                p-3 text-slate-700
+                                p-3 text-slate-700 dark:bg-slate-700 dark:text-slate-200
                             "
                         >
                             <Tags size={24} />
@@ -184,13 +184,13 @@ export default function CategoriaFormModal({
                                 id="titulo-categoria"
                                 className="
                                     text-lg font-semibold
-                                    text-gray-900
+                                    text-gray-900 dark:text-slate-100
                                 "
                             >
                                 Nova categoria
                             </h2>
 
-                            <p className="mt-1 text-sm text-gray-500">
+                            <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">
                                 Cadastre uma categoria para
                                 organizar os produtos.
                             </p>
@@ -205,7 +205,7 @@ export default function CategoriaFormModal({
                         className="
                             rounded-lg p-2 text-gray-500
                             hover:bg-gray-100
-                            disabled:opacity-50
+                            disabled:opacity-50 dark:text-slate-400 dark:hover:bg-slate-700 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:cursor-not-allowed
                         "
                     >
                         <X size={20} />
@@ -228,7 +228,7 @@ export default function CategoriaFormModal({
                                 className="
                                     flex items-start gap-2
                                     rounded-lg border border-red-200
-                                    bg-red-50 p-3 text-sm text-red-700
+                                    bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300
                                 "
                             >
                                 <AlertTriangle
@@ -247,7 +247,7 @@ export default function CategoriaFormModal({
                                 htmlFor="categoria-nome"
                                 className="
                                     mb-1 block text-sm
-                                    font-medium text-gray-700
+                                    font-medium text-gray-700 dark:text-slate-300
                                 "
                             >
                                 Nome da categoria *
@@ -269,14 +269,14 @@ export default function CategoriaFormModal({
                                     border-gray-300 px-3 py-2.5
                                     text-sm outline-none
                                     focus:border-slate-500
-                                    disabled:bg-gray-100
+                                    disabled:bg-gray-100 dark:border-slate-600 dark:disabled:bg-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-blue-500/40 dark:focus:border-blue-500 disabled:opacity-60 disabled:cursor-not-allowed
                                 "
                             />
 
                             <p
                                 className="
                                     mt-1 text-right
-                                    text-xs text-gray-500
+                                    text-xs text-gray-500 dark:text-slate-400
                                 "
                             >
                                 {nome.length}/100 caracteres
@@ -290,7 +290,7 @@ export default function CategoriaFormModal({
                                 htmlFor="categoria-descricao"
                                 className="
                                     mb-1 block text-sm
-                                    font-medium text-gray-700
+                                    font-medium text-gray-700 dark:text-slate-300
                                 "
                             >
                                 Descrição
@@ -312,14 +312,14 @@ export default function CategoriaFormModal({
                                     px-3 py-2.5 text-sm
                                     outline-none
                                     focus:border-slate-500
-                                    disabled:bg-gray-100
+                                    disabled:bg-gray-100 dark:border-slate-600 dark:disabled:bg-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-blue-500/40 dark:focus:border-blue-500 disabled:opacity-60 disabled:cursor-not-allowed
                                 "
                             />
 
                             <p
                                 className="
                                     mt-1 text-right
-                                    text-xs text-gray-500
+                                    text-xs text-gray-500 dark:text-slate-400
                                 "
                             >
                                 {descricao.length}/255 caracteres
@@ -332,7 +332,7 @@ export default function CategoriaFormModal({
                             className="
                                 flex items-start gap-2
                                 rounded-lg bg-blue-50
-                                p-3 text-sm text-blue-700
+                                p-3 text-sm text-blue-700 dark:bg-blue-950/50 dark:text-blue-300
                             "
                         >
                             <Info
@@ -353,7 +353,7 @@ export default function CategoriaFormModal({
                     <div
                         className="
                             flex justify-end gap-3
-                            border-t border-gray-200 p-5
+                            border-t border-gray-200 p-5 dark:border-slate-700
                         "
                     >
                         <button
@@ -364,7 +364,7 @@ export default function CategoriaFormModal({
                                 rounded-lg border border-gray-300
                                 px-4 py-2.5 text-sm font-medium
                                 text-gray-700 hover:bg-gray-50
-                                disabled:opacity-50
+                                disabled:opacity-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:cursor-not-allowed
                             "
                         >
                             Cancelar
@@ -379,7 +379,7 @@ export default function CategoriaFormModal({
                                 px-4 py-2.5 text-sm font-medium
                                 text-white hover:bg-slate-700
                                 disabled:cursor-not-allowed
-                                disabled:opacity-50
+                                disabled:opacity-50 dark:bg-blue-600 dark:hover:bg-blue-700 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500
                             "
                         >
                             {salvando ? (

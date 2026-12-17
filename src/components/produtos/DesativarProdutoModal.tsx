@@ -103,7 +103,7 @@ export default function DesativarProdutoModal({
         <div
             className="
                 fixed inset-0 z-50 flex items-center
-                justify-center bg-black/50 p-4
+                justify-center bg-black/50 dark:bg-black/70 p-4
             "
         >
             <div
@@ -112,7 +112,7 @@ export default function DesativarProdutoModal({
                 aria-labelledby="titulo-desativar-produto"
                 className="
                     flex max-h-[90vh] w-full max-w-lg
-                    flex-col rounded-xl bg-white shadow-xl
+                    flex-col rounded-xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 shadow-xl
                 "
             >
                 {/* Cabeçalho */}
@@ -120,15 +120,15 @@ export default function DesativarProdutoModal({
                 <div
                     className="
                         flex items-start justify-between
-                        border-b border-gray-200 p-6
+                        border-b border-gray-200 dark:border-slate-700 p-6
                     "
                 >
                     <div className="flex items-center gap-3">
 
                         <div
                             className="
-                                rounded-full bg-red-100
-                                p-3 text-red-600
+                                rounded-full bg-red-100 dark:bg-red-950/50
+                                p-3 text-red-600 dark:text-red-400
                             "
                         >
                             <AlertTriangle size={24} />
@@ -139,13 +139,13 @@ export default function DesativarProdutoModal({
                                 id="titulo-desativar-produto"
                                 className="
                                     text-lg font-semibold
-                                    text-gray-900
+                                    text-gray-900 dark:text-slate-100
                                 "
                             >
                                 Desativar produto
                             </h2>
 
-                            <p className="text-sm text-gray-500">
+                            <p className="text-sm text-gray-500 dark:text-slate-400">
                                 Confirme esta operação.
                             </p>
                         </div>
@@ -157,9 +157,10 @@ export default function DesativarProdutoModal({
                         disabled={desativando}
                         aria-label="Fechar confirmação"
                         className="
-                            rounded-lg p-2 text-gray-500
-                            hover:bg-gray-100
+                            rounded-lg p-2 text-gray-500 dark:text-slate-400
+                            hover:bg-gray-100 dark:hover:bg-slate-700
                             disabled:opacity-50
+                            transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500
                         "
                     >
                         <X size={20} />
@@ -175,8 +176,8 @@ export default function DesativarProdutoModal({
                             role="alert"
                             className="
                                 flex items-start gap-2
-                                rounded-lg border border-red-200
-                                bg-red-50 p-3 text-sm text-red-700
+                                rounded-lg border border-red-200 dark:border-red-900
+                                bg-red-50 dark:bg-red-950/50 p-3 text-sm text-red-700 dark:text-red-300
                             "
                         >
                             <AlertTriangle
@@ -188,7 +189,7 @@ export default function DesativarProdutoModal({
                         </div>
                     )}
 
-                    <p className="text-sm text-gray-700">
+                    <p className="text-sm text-gray-700 dark:text-slate-300">
                         Você tem certeza de que deseja
                         desativar o produto{' '}
 
@@ -200,27 +201,27 @@ export default function DesativarProdutoModal({
                     <div
                         className="
                             space-y-2 rounded-lg
-                            border border-gray-200
-                            bg-gray-50 p-4
+                            border border-gray-200 dark:border-slate-700
+                            bg-gray-50 dark:bg-slate-900/50 p-4
                         "
                     >
-                        <p className="text-xs text-gray-500">
+                        <p className="text-xs text-gray-500 dark:text-slate-400">
                             Produto selecionado
                         </p>
 
-                        <p className="font-semibold text-gray-900">
+                        <p className="font-semibold text-gray-900 dark:text-slate-100">
                             {produto.nome}
                         </p>
 
-                        <p className="text-sm text-gray-600">
+                        <p className="text-sm text-gray-600 dark:text-slate-300">
                             Código: {produto.codigo || 'Não informado'}
                         </p>
 
-                        <p className="text-sm text-gray-600">
+                        <p className="text-sm text-gray-600 dark:text-slate-300">
                             Categoria: {produto.categoriaNome}
                         </p>
 
-                        <p className="text-sm text-gray-600">
+                        <p className="text-sm text-gray-600 dark:text-slate-300">
                             Quantidade em estoque:{' '}
                             {produto.quantidadeEstoque} unidades
                         </p>
@@ -232,9 +233,9 @@ export default function DesativarProdutoModal({
                         <div
                             className="
                                 flex items-start gap-2
-                                rounded-lg border border-amber-200
-                                bg-amber-50 p-3
-                                text-sm text-amber-800
+                                rounded-lg border border-amber-200 dark:border-amber-900
+                                bg-amber-50 dark:bg-amber-950/50 p-3
+                                text-sm text-amber-800 dark:text-amber-300
                             "
                         >
                             <AlertTriangle
@@ -263,8 +264,8 @@ export default function DesativarProdutoModal({
                     <div
                         className="
                             flex items-start gap-2
-                            rounded-lg bg-blue-50
-                            p-3 text-sm text-blue-700
+                            rounded-lg bg-blue-50 dark:bg-blue-950/50
+                            p-3 text-sm text-blue-700 dark:text-blue-300
                         "
                     >
                         <Info
@@ -292,7 +293,7 @@ export default function DesativarProdutoModal({
                 <div
                     className="
                         flex justify-end gap-3
-                        border-t border-gray-200 p-5
+                        border-t border-gray-200 dark:border-slate-700 p-5
                     "
                 >
                     <button
@@ -300,10 +301,11 @@ export default function DesativarProdutoModal({
                         onClick={onClose}
                         disabled={desativando}
                         className="
-                            rounded-lg border border-gray-300
+                            rounded-lg border border-gray-300 dark:border-slate-600
                             px-4 py-2.5 text-sm font-medium
-                            text-gray-700 hover:bg-gray-50
+                            text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-700
                             disabled:opacity-50
+                            transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500
                         "
                     >
                         Cancelar
@@ -320,6 +322,7 @@ export default function DesativarProdutoModal({
                             text-white hover:bg-red-700
                             disabled:cursor-not-allowed
                             disabled:opacity-50
+                            transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500
                         "
                     >
                         {desativando ? (

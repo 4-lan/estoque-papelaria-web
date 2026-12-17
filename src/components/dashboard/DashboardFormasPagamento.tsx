@@ -40,29 +40,29 @@ const configuracoes: ConfiguracaoPagamento[] = [
     forma: 'PIX',
     icone: QrCode,
     cor: '#0d9488',
-    corIcone: 'text-teal-600',
-    corFundo: 'bg-teal-50',
+    corIcone: 'text-teal-600 dark:text-teal-400',
+    corFundo: 'bg-teal-50 dark:bg-teal-950/50',
   },
   {
     forma: 'DINHEIRO',
     icone: Banknote,
     cor: '#16a34a',
-    corIcone: 'text-green-600',
-    corFundo: 'bg-green-50',
+    corIcone: 'text-green-600 dark:text-green-400',
+    corFundo: 'bg-green-50 dark:bg-green-950/50',
   },
   {
     forma: 'CARTAO_DEBITO',
     icone: CreditCard,
     cor: '#2563eb',
-    corIcone: 'text-blue-600',
-    corFundo: 'bg-blue-50',
+    corIcone: 'text-blue-600 dark:text-blue-400',
+    corFundo: 'bg-blue-50 dark:bg-blue-950/50',
   },
   {
     forma: 'CARTAO_CREDITO',
     icone: CreditCard,
     cor: '#8b5cf6',
-    corIcone: 'text-violet-600',
-    corFundo: 'bg-violet-50',
+    corIcone: 'text-violet-600 dark:text-violet-400',
+    corFundo: 'bg-violet-50 dark:bg-violet-950/50',
   },
 ]
 
@@ -72,22 +72,39 @@ const CIRCUNFERENCIA = 2 * Math.PI * RAIO
 function DashboardFormasPagamento({
   resumo,
 }: DashboardFormasPagamentoProps) {
-  const pagamentos = resumo.formasPagamento ?? []
-
-  const valoresValidos = pagamentos.every(
-    (pagamento) =>
-      Number.isFinite(pagamento.valorTotal) &&
-      pagamento.valorTotal >= 0 &&
-      configuracoes.some(
-        (configuracao) =>
-          configuracao.forma ===
-          pagamento.formaPagamento,
-      ),
+  const listaValida = Array.isArray(
+    resumo.formasPagamento,
   )
+
+  const pagamentos = listaValida
+    ? resumo.formasPagamento
+    : []
+
+  const valoresValidos =
+    listaValida &&
+    pagamentos.every(
+      (pagamento) =>
+        pagamento !== null &&
+        typeof pagamento === 'object' &&
+        Number.isFinite(pagamento.valorTotal) &&
+        pagamento.valorTotal >= 0 &&
+        Number.isSafeInteger(
+          Math.round(pagamento.valorTotal * 100),
+        ) &&
+        configuracoes.some(
+          (configuracao) =>
+            configuracao.forma ===
+            pagamento.formaPagamento,
+        ),
+    )
+
+  const pagamentosValidos = valoresValidos
+    ? pagamentos
+    : []
 
   const valores = configuracoes.map(
     (configuracao) => {
-      const valorCentavos = pagamentos
+      const valorCentavos = pagamentosValidos
         .filter(
           (pagamento) =>
             pagamento.formaPagamento ===
@@ -125,13 +142,19 @@ function DashboardFormasPagamento({
     resumo.faturamentoLiquido * 100,
   )
 
+  const faturamentoValido =
+    Number.isFinite(resumo.faturamentoLiquido) &&
+    resumo.faturamentoLiquido >= 0 &&
+    Number.isSafeInteger(faturamentoCentavos)
+
   const possuiDivergencia =
-    !Array.isArray(resumo.formasPagamento) ||
     !valoresValidos ||
+    !faturamentoValido ||
+    !Number.isSafeInteger(totalCentavos) ||
     totalCentavos !== faturamentoCentavos
 
   const possuiPagamentos =
-    valoresValidos && totalCentavos > 0
+    !possuiDivergencia && totalCentavos > 0
 
   const pagamentosComPercentual = valores.map(
     (pagamento) => ({
@@ -173,39 +196,45 @@ function DashboardFormasPagamento({
   return (
     <section
       aria-labelledby="dashboard-pagamentos-titulo"
-      className="min-w-0 bg-white border border-gray-200 rounded-lg shadow-sm p-5 space-y-6"
+      className="min-w-0 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg shadow-sm p-5 space-y-6"
     >
       <div className="flex items-start justify-between gap-3">
+
         <div>
+
           <h2
             id="dashboard-pagamentos-titulo"
-            className="text-lg font-semibold text-slate-800"
+            className="text-lg font-semibold text-slate-800 dark:text-slate-100"
           >
             Formas de pagamento
           </h2>
 
-          <p className="text-sm text-gray-500 mt-1">
+          <p className="text-sm text-gray-500 dark:text-slate-400 mt-1">
             Distribuição dos valores recebidos
             nas vendas.
           </p>
+
         </div>
 
-        <div className="bg-blue-50 text-blue-600 rounded-lg p-2.5 shrink-0">
+        <div className="bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 rounded-lg p-2.5 shrink-0">
           <CreditCard size={22} />
         </div>
+
       </div>
 
       {possuiDivergencia && (
         <div
           role="alert"
-          className="flex items-start gap-3 bg-amber-50 border border-amber-200 rounded-md p-3 text-sm text-amber-800"
+          className="flex items-start gap-3 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-900 rounded-md p-3 text-sm text-amber-800 dark:text-amber-300"
         >
+
           <AlertTriangle
             size={20}
             className="shrink-0"
           />
 
           <div>
+
             <p className="font-medium">
               Divergência nos pagamentos
             </p>
@@ -216,13 +245,16 @@ function DashboardFormasPagamento({
               Atualize o dashboard para conferir
               novamente.
             </p>
+
           </div>
+
         </div>
       )}
 
       {!possuiDivergencia && (
         <>
           <div className="relative mx-auto w-full max-w-[220px] aspect-square">
+
             <svg
               viewBox="0 0 200 200"
               role="img"
@@ -242,12 +274,13 @@ function DashboardFormasPagamento({
               }
               className="w-full h-full"
             >
+
               <circle
                 cx="100"
                 cy="100"
                 r={RAIO}
                 fill="none"
-                stroke="#e5e7eb"
+                className="stroke-gray-200 dark:stroke-slate-700"
                 strokeWidth="26"
               />
 
@@ -275,37 +308,44 @@ function DashboardFormasPagamento({
                       transform="rotate(-90 100 100)"
                     />
                   ))}
+
             </svg>
 
             <div
               aria-hidden="true"
               className="absolute inset-0 flex flex-col items-center justify-center px-10 text-center pointer-events-none"
             >
-              <span className="text-xs text-gray-500">
+
+              <span className="text-xs text-gray-500 dark:text-slate-400">
                 Total recebido
               </span>
 
-              <span className="text-lg font-bold text-slate-800 mt-1 break-all tabular-nums">
+              <span className="text-lg font-bold text-slate-800 dark:text-slate-100 mt-1 break-all tabular-nums">
                 {formatarMoeda(total)}
               </span>
+
             </div>
+
           </div>
 
           {!possuiPagamentos && (
             <div
               role="status"
-              className="flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-md p-3 text-sm text-gray-500"
+              className="flex items-center gap-2 bg-gray-50 dark:bg-slate-900/50 border border-gray-200 dark:border-slate-700 rounded-md p-3 text-sm text-gray-500 dark:text-slate-400"
             >
+
               <Info
                 size={18}
                 className="shrink-0"
               />
 
               Nenhum valor recebido no período.
+
             </div>
           )}
 
           <div className="space-y-5">
+
             {pagamentosComPercentual.map(
               (pagamento) => {
                 const Icone = pagamento.icone
@@ -315,7 +355,9 @@ function DashboardFormasPagamento({
                     key={pagamento.forma}
                     className="space-y-2"
                   >
+
                     <div className="flex items-center gap-3">
+
                       <div
                         className={`p-2.5 rounded-lg shrink-0 ${pagamento.corFundo} ${pagamento.corIcone}`}
                       >
@@ -323,29 +365,33 @@ function DashboardFormasPagamento({
                       </div>
 
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-slate-700">
+
+                        <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
                           {pagamento.nome}
                         </p>
 
-                        <p className="text-xs text-gray-500 mt-0.5">
+                        <p className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">
                           {formatarPercentual(
                             pagamento.percentual,
                           )}{' '}
                           do total
                         </p>
+
                       </div>
 
-                      <p className="text-sm font-semibold text-slate-800 text-right tabular-nums break-all">
+                      <p className="text-sm font-semibold text-slate-800 dark:text-slate-100 text-right tabular-nums break-all">
                         {formatarMoeda(
                           pagamento.valor,
                         )}
                       </p>
+
                     </div>
 
                     <div
                       aria-hidden="true"
-                      className="h-2 w-full rounded-full bg-gray-100 overflow-hidden"
+                      className="h-2 w-full rounded-full bg-gray-100 dark:bg-slate-700 overflow-hidden"
                     >
+
                       <div
                         className="h-full rounded-full transition-all duration-300"
                         style={{
@@ -362,26 +408,32 @@ function DashboardFormasPagamento({
                           }%`,
                         }}
                       />
+
                     </div>
+
                   </div>
                 )
               },
             )}
+
           </div>
 
-          <div className="border-t border-gray-200 pt-4 flex flex-wrap items-center justify-between gap-2">
-            <span className="text-sm font-semibold text-slate-700">
+          <div className="border-t border-gray-200 dark:border-slate-700 pt-4 flex flex-wrap items-center justify-between gap-2">
+
+            <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">
               Total dos pagamentos
             </span>
 
-            <span className="text-xl font-bold text-slate-800 tabular-nums">
+            <span className="text-xl font-bold text-slate-800 dark:text-slate-100 tabular-nums">
               {formatarMoeda(total)}
             </span>
+
           </div>
         </>
       )}
 
-      <div className="flex items-start gap-2 text-xs text-gray-500">
+      <div className="flex items-start gap-2 text-xs text-gray-500 dark:text-slate-400">
+
         <Info
           size={16}
           className="shrink-0 mt-0.5"
@@ -394,7 +446,9 @@ function DashboardFormasPagamento({
           registrados no sistema, não o saldo
           bancário ou o valor disponível em caixa.
         </p>
+
       </div>
+
     </section>
   )
 }

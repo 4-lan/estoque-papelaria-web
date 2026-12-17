@@ -61,6 +61,14 @@ const VALORES_RAPIDOS = [
     200
 ];
 
+const CLASSE_FOCO = `
+    transition-colors
+    focus-visible:outline-2
+    focus-visible:outline-offset-2
+    focus-visible:outline-blue-500
+    disabled:cursor-not-allowed
+`;
+
 function IconePagamento({
     formaPagamento,
     size = 20
@@ -183,26 +191,52 @@ export default function PagamentoVendaModal({
 
     return (
 
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div
+            className="
+                fixed inset-0 z-50 flex
+                items-center justify-center
+                bg-black/50 dark:bg-black/70
+                p-4
+            "
+        >
 
             <section
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="titulo-pagamento-venda"
-                className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl bg-white shadow-xl"
+                className="
+                    flex max-h-[92vh] w-full max-w-2xl
+                    flex-col overflow-hidden rounded-xl
+                    bg-white dark:bg-slate-800
+                    shadow-xl
+                "
             >
 
                 {/* Cabeçalho */}
 
-                <div className="flex items-center justify-between gap-3 border-b border-gray-200 p-5">
+                <div
+                    className="
+                        flex items-center justify-between gap-3
+                        border-b border-gray-200
+                        dark:border-slate-700 p-5
+                    "
+                >
 
                     <div className="flex items-center gap-3">
 
-                        <div className="rounded-lg bg-green-100 p-3">
+                        <div
+                            className="
+                                rounded-lg bg-green-100
+                                dark:bg-green-950/50 p-3
+                            "
+                        >
 
                             <Wallet
                                 size={24}
-                                className="text-green-700"
+                                className="
+                                    text-green-700
+                                    dark:text-green-400
+                                "
                             />
 
                         </div>
@@ -211,12 +245,21 @@ export default function PagamentoVendaModal({
 
                             <h2
                                 id="titulo-pagamento-venda"
-                                className="text-xl font-semibold text-gray-900"
+                                className="
+                                    text-xl font-semibold
+                                    text-gray-900
+                                    dark:text-slate-100
+                                "
                             >
                                 Pagamento da venda
                             </h2>
 
-                            <p className="text-sm text-gray-500">
+                            <p
+                                className="
+                                    text-sm text-gray-500
+                                    dark:text-slate-400
+                                "
+                            >
                                 Informe os valores recebidos.
                             </p>
 
@@ -229,7 +272,17 @@ export default function PagamentoVendaModal({
                         onClick={onClose}
                         disabled={operacaoBloqueada}
                         aria-label="Fechar pagamento"
-                        className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-700 disabled:opacity-40"
+                        className={`
+                            rounded-lg p-2
+                            text-gray-400
+                            dark:text-slate-400
+                            hover:bg-gray-100
+                            dark:hover:bg-slate-700
+                            hover:text-gray-700
+                            dark:hover:text-slate-100
+                            disabled:opacity-40
+                            ${CLASSE_FOCO}
+                        `}
                     >
 
                         <X size={23} />
@@ -248,15 +301,29 @@ export default function PagamentoVendaModal({
 
                         <div
                             role="alert"
-                            className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3"
+                            className="
+                                flex items-start gap-2
+                                rounded-lg border border-red-200
+                                dark:border-red-900
+                                bg-red-50 dark:bg-red-950/50
+                                p-3
+                            "
                         >
 
                             <AlertTriangle
                                 size={20}
-                                className="shrink-0 text-red-600"
+                                className="
+                                    shrink-0 text-red-600
+                                    dark:text-red-400
+                                "
                             />
 
-                            <p className="text-sm text-red-700">
+                            <p
+                                className="
+                                    text-sm text-red-700
+                                    dark:text-red-300
+                                "
+                            >
 
                                 {mensagemErro}
 
@@ -268,9 +335,22 @@ export default function PagamentoVendaModal({
 
                     {/* Resumo financeiro */}
 
-                    <div className="rounded-xl border border-green-200 bg-green-50 p-5">
+                    <div
+                        className="
+                            rounded-xl border border-green-200
+                            dark:border-green-900
+                            bg-green-50 dark:bg-green-950/50
+                            p-5
+                        "
+                    >
 
-                        <div className="flex justify-between text-sm text-green-800">
+                        <div
+                            className="
+                                flex justify-between
+                                text-sm text-green-800
+                                dark:text-green-300
+                            "
+                        >
 
                             <span>
                                 {totalUnidades} unidades
@@ -284,7 +364,13 @@ export default function PagamentoVendaModal({
 
                         {descontoCentavos > 0 && (
 
-                            <div className="mt-2 flex justify-between text-sm text-green-800">
+                            <div
+                                className="
+                                    mt-2 flex justify-between
+                                    text-sm text-green-800
+                                    dark:text-green-300
+                                "
+                            >
 
                                 <span>Desconto</span>
 
@@ -298,11 +384,23 @@ export default function PagamentoVendaModal({
 
                         <div className="mt-4 text-center">
 
-                            <p className="text-sm font-medium text-green-800">
+                            <p
+                                className="
+                                    text-sm font-medium
+                                    text-green-800
+                                    dark:text-green-300
+                                "
+                            >
                                 Total a pagar
                             </p>
 
-                            <p className="mt-1 break-words text-4xl font-bold text-green-700">
+                            <p
+                                className="
+                                    mt-1 break-words text-4xl
+                                    font-bold text-green-700
+                                    dark:text-green-400
+                                "
+                            >
 
                                 {formatarCentavos(
                                     totalVendaCentavos
@@ -318,7 +416,13 @@ export default function PagamentoVendaModal({
 
                     <div>
 
-                        <h3 className="mb-3 text-sm font-semibold text-gray-700">
+                        <h3
+                            className="
+                                mb-3 text-sm font-semibold
+                                text-gray-700
+                                dark:text-slate-200
+                            "
+                        >
                             Forma de pagamento
                         </h3>
 
@@ -342,11 +446,18 @@ export default function PagamentoVendaModal({
                                         }
                                         disabled={operacaoBloqueada}
                                         aria-pressed={selecionado}
-                                        className={`flex items-center gap-3 rounded-lg border p-4 text-left text-sm font-medium transition disabled:opacity-50 ${
-                                            selecionado
-                                                ? 'border-green-500 bg-green-50 text-green-700 ring-1 ring-green-500'
-                                                : 'border-gray-200 text-gray-600 hover:bg-gray-50'
-                                        }`}
+                                        className={`
+                                            flex items-center gap-3
+                                            rounded-lg border p-4
+                                            text-left text-sm font-medium
+                                            disabled:opacity-50
+                                            ${CLASSE_FOCO}
+                                            ${
+                                                selecionado
+                                                    ? 'border-green-500 bg-green-50 text-green-700 ring-1 ring-green-500 dark:border-green-500 dark:bg-green-950/50 dark:text-green-400'
+                                                    : 'border-gray-200 text-gray-600 hover:bg-gray-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-700'
+                                            }
+                                        `}
                                     >
 
                                         <IconePagamento
@@ -382,7 +493,11 @@ export default function PagamentoVendaModal({
 
                         <label
                             htmlFor="valor-pagamento"
-                            className="mb-2 block text-sm font-medium text-gray-700"
+                            className="
+                                mb-2 block text-sm font-medium
+                                text-gray-700
+                                dark:text-slate-200
+                            "
                         >
                             Valor recebido
                         </label>
@@ -391,7 +506,14 @@ export default function PagamentoVendaModal({
 
                             <div className="relative min-w-32 flex-1">
 
-                                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-500">
+                                <span
+                                    className="
+                                        absolute left-3 top-1/2
+                                        -translate-y-1/2
+                                        text-sm text-gray-500
+                                        dark:text-slate-400
+                                    "
+                                >
                                     R$
                                 </span>
 
@@ -421,11 +543,28 @@ export default function PagamentoVendaModal({
                                     aria-invalid={
                                         Boolean(pagamento.erroValor)
                                     }
-                                    className={`w-full rounded-lg border py-3 pl-10 pr-3 font-medium outline-none focus:ring-2 focus:ring-slate-200 disabled:bg-gray-100 ${
-                                        pagamento.erroValor
-                                            ? 'border-red-400'
-                                            : 'border-gray-300'
-                                    }`}
+                                    className={`
+                                        w-full rounded-lg border
+                                        bg-white dark:bg-slate-900
+                                        py-3 pl-10 pr-3 font-medium
+                                        text-gray-900
+                                        dark:text-slate-100
+                                        placeholder:text-gray-400
+                                        dark:placeholder:text-slate-400
+                                        outline-none transition-colors
+                                        focus:ring-2
+                                        focus:ring-slate-200
+                                        dark:focus:ring-blue-500/40
+                                        disabled:bg-gray-100
+                                        dark:disabled:bg-slate-700
+                                        disabled:cursor-not-allowed
+                                        disabled:opacity-60
+                                        ${
+                                            pagamento.erroValor
+                                                ? 'border-red-400 dark:border-red-500'
+                                                : 'border-gray-300 dark:border-slate-600 dark:focus:border-blue-500'
+                                        }
+                                    `}
                                 />
 
                             </div>
@@ -439,7 +578,18 @@ export default function PagamentoVendaModal({
                                     operacaoBloqueada ||
                                     resumo.restanteCentavos === 0
                                 }
-                                className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-40"
+                                className={`
+                                    rounded-lg border
+                                    border-gray-300
+                                    dark:border-slate-600
+                                    px-4 py-2 text-sm font-medium
+                                    text-gray-700
+                                    dark:text-slate-200
+                                    hover:bg-gray-100
+                                    dark:hover:bg-slate-700
+                                    disabled:opacity-40
+                                    ${CLASSE_FOCO}
+                                `}
                             >
 
                                 Valor restante
@@ -452,7 +602,10 @@ export default function PagamentoVendaModal({
 
                             <p
                                 role="alert"
-                                className="mt-2 text-xs text-red-600"
+                                className="
+                                    mt-2 text-xs text-red-600
+                                    dark:text-red-300
+                                "
                             >
 
                                 {pagamento.erroValor}
@@ -469,7 +622,13 @@ export default function PagamentoVendaModal({
 
                         <div>
 
-                            <p className="mb-2 text-xs font-medium text-gray-500">
+                            <p
+                                className="
+                                    mb-2 text-xs font-medium
+                                    text-gray-500
+                                    dark:text-slate-400
+                                "
+                            >
                                 Valores rápidos
                             </p>
 
@@ -486,7 +645,20 @@ export default function PagamentoVendaModal({
                                             )
                                         }
                                         disabled={operacaoBloqueada}
-                                        className="rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:border-green-400 hover:bg-green-50 disabled:opacity-40"
+                                        className={`
+                                            rounded-lg border
+                                            border-gray-300
+                                            dark:border-slate-600
+                                            px-3 py-2 text-sm font-medium
+                                            text-gray-700
+                                            dark:text-slate-200
+                                            hover:border-green-400
+                                            dark:hover:border-green-500
+                                            hover:bg-green-50
+                                            dark:hover:bg-green-950/50
+                                            disabled:opacity-40
+                                            ${CLASSE_FOCO}
+                                        `}
                                     >
 
                                         R$ {valor}
@@ -510,7 +682,19 @@ export default function PagamentoVendaModal({
                             operacaoBloqueada ||
                             !pagamento.podeAdicionar
                         }
-                        className="flex w-full items-center justify-center gap-2 rounded-lg border border-green-600 px-4 py-3 text-sm font-semibold text-green-700 transition hover:bg-green-50 disabled:cursor-not-allowed disabled:opacity-40"
+                        className={`
+                            flex w-full items-center
+                            justify-center gap-2
+                            rounded-lg border border-green-600
+                            dark:border-green-500
+                            px-4 py-3 text-sm font-semibold
+                            text-green-700
+                            dark:text-green-400
+                            hover:bg-green-50
+                            dark:hover:bg-green-950/50
+                            disabled:opacity-40
+                            ${CLASSE_FOCO}
+                        `}
                     >
 
                         <Plus size={19} />
@@ -521,11 +705,28 @@ export default function PagamentoVendaModal({
 
                     {/* Pagamentos informados */}
 
-                    <div className="rounded-lg border border-gray-200">
+                    <div
+                        className="
+                            rounded-lg border border-gray-200
+                            dark:border-slate-700
+                        "
+                    >
 
-                        <div className="flex items-center justify-between border-b border-gray-200 p-4">
+                        <div
+                            className="
+                                flex items-center justify-between
+                                border-b border-gray-200
+                                dark:border-slate-700 p-4
+                            "
+                        >
 
-                            <h3 className="text-sm font-semibold text-gray-800">
+                            <h3
+                                className="
+                                    text-sm font-semibold
+                                    text-gray-800
+                                    dark:text-slate-100
+                                "
+                            >
                                 Pagamentos informados
                             </h3>
 
@@ -536,7 +737,14 @@ export default function PagamentoVendaModal({
                                     operacaoBloqueada ||
                                     pagamento.pagamentos.length === 0
                                 }
-                                className="text-xs font-medium text-red-600 hover:underline disabled:opacity-40"
+                                className={`
+                                    rounded text-xs font-medium
+                                    text-red-600
+                                    dark:text-red-400
+                                    hover:underline
+                                    disabled:opacity-40
+                                    ${CLASSE_FOCO}
+                                `}
                             >
 
                                 Limpar
@@ -547,7 +755,13 @@ export default function PagamentoVendaModal({
 
                         {pagamento.pagamentos.length === 0 ? (
 
-                            <p className="p-5 text-center text-sm text-gray-500">
+                            <p
+                                className="
+                                    p-5 text-center text-sm
+                                    text-gray-500
+                                    dark:text-slate-400
+                                "
+                            >
 
                                 Nenhum pagamento informado.
 
@@ -555,7 +769,12 @@ export default function PagamentoVendaModal({
 
                         ) : (
 
-                            <div className="divide-y divide-gray-100">
+                            <div
+                                className="
+                                    divide-y divide-gray-100
+                                    dark:divide-slate-700
+                                "
+                            >
 
                                 {pagamento.pagamentos.map(item => (
 
@@ -564,7 +783,14 @@ export default function PagamentoVendaModal({
                                         className="flex items-center gap-3 p-4"
                                     >
 
-                                        <div className="rounded-lg bg-gray-100 p-2 text-gray-600">
+                                        <div
+                                            className="
+                                                rounded-lg bg-gray-100
+                                                dark:bg-slate-700
+                                                p-2 text-gray-600
+                                                dark:text-slate-300
+                                            "
+                                        >
 
                                             <IconePagamento
                                                 formaPagamento={
@@ -574,7 +800,13 @@ export default function PagamentoVendaModal({
 
                                         </div>
 
-                                        <span className="flex-1 text-sm font-medium text-gray-700">
+                                        <span
+                                            className="
+                                                flex-1 text-sm font-medium
+                                                text-gray-700
+                                                dark:text-slate-200
+                                            "
+                                        >
 
                                             {obterRotuloFormaPagamento(
                                                 item.formaPagamento
@@ -582,7 +814,13 @@ export default function PagamentoVendaModal({
 
                                         </span>
 
-                                        <span className="font-semibold text-gray-900">
+                                        <span
+                                            className="
+                                                font-semibold
+                                                text-gray-900
+                                                dark:text-slate-100
+                                            "
+                                        >
 
                                             {formatarCentavos(
                                                 item.valorCentavos
@@ -599,7 +837,15 @@ export default function PagamentoVendaModal({
                                             }
                                             disabled={operacaoBloqueada}
                                             aria-label={`Remover pagamento em ${obterRotuloFormaPagamento(item.formaPagamento)}`}
-                                            className="rounded-lg p-2 text-red-500 hover:bg-red-50 disabled:opacity-40"
+                                            className={`
+                                                rounded-lg p-2
+                                                text-red-500
+                                                dark:text-red-400
+                                                hover:bg-red-50
+                                                dark:hover:bg-red-950/50
+                                                disabled:opacity-40
+                                                ${CLASSE_FOCO}
+                                            `}
                                         >
 
                                             <Trash2 size={17} />
@@ -622,11 +868,23 @@ export default function PagamentoVendaModal({
 
                         <div className="flex items-center justify-between">
 
-                            <span className="text-sm font-medium text-gray-700">
+                            <span
+                                className="
+                                    text-sm font-medium
+                                    text-gray-700
+                                    dark:text-slate-200
+                                "
+                            >
                                 Total recebido
                             </span>
 
-                            <span className="text-lg font-bold text-gray-900">
+                            <span
+                                className="
+                                    text-lg font-bold
+                                    text-gray-900
+                                    dark:text-slate-100
+                                "
+                            >
 
                                 {formatarCentavos(
                                     resumo.totalRecebidoCentavos
@@ -638,11 +896,22 @@ export default function PagamentoVendaModal({
 
                         <div className="flex items-center justify-between">
 
-                            <span className="text-sm text-gray-600">
+                            <span
+                                className="
+                                    text-sm text-gray-600
+                                    dark:text-slate-300
+                                "
+                            >
                                 Recebido em dinheiro
                             </span>
 
-                            <span className="text-sm font-medium text-gray-900">
+                            <span
+                                className="
+                                    text-sm font-medium
+                                    text-gray-900
+                                    dark:text-slate-100
+                                "
+                            >
 
                                 {formatarCentavos(
                                     resumo.totalDinheiroCentavos
@@ -654,21 +923,38 @@ export default function PagamentoVendaModal({
 
                         <div className="grid grid-cols-2 gap-3">
 
-                            <div className={`rounded-lg border p-4 ${
-                                resumo.restanteCentavos > 0
-                                    ? 'border-red-200 bg-red-50'
-                                    : 'border-gray-200 bg-gray-50'
-                            }`}>
+                            <div
+                                className={`
+                                    rounded-lg border p-4
+                                    ${
+                                        resumo.restanteCentavos > 0
+                                            ? 'border-red-200 bg-red-50 dark:border-red-900 dark:bg-red-950/50'
+                                            : 'border-gray-200 bg-gray-50 dark:border-slate-700 dark:bg-slate-900/50'
+                                    }
+                                `}
+                            >
 
-                                <p className="text-xs font-medium text-gray-600">
+                                <p
+                                    className="
+                                        text-xs font-medium
+                                        text-gray-600
+                                        dark:text-slate-300
+                                    "
+                                >
                                     Restante a receber
                                 </p>
 
-                                <p className={`mt-1 break-words text-xl font-bold ${
-                                    resumo.restanteCentavos > 0
-                                        ? 'text-red-600'
-                                        : 'text-gray-700'
-                                }`}>
+                                <p
+                                    className={`
+                                        mt-1 break-words
+                                        text-xl font-bold
+                                        ${
+                                            resumo.restanteCentavos > 0
+                                                ? 'text-red-600 dark:text-red-300'
+                                                : 'text-gray-700 dark:text-slate-200'
+                                        }
+                                    `}
+                                >
 
                                     {formatarCentavos(
                                         resumo.restanteCentavos
@@ -678,23 +964,40 @@ export default function PagamentoVendaModal({
 
                             </div>
 
-                            <div className={`rounded-lg border p-4 ${
-                                resumo.trocoCentavos >
-                                resumo.totalDinheiroCentavos
-                                    ? 'border-red-200 bg-red-50'
-                                    : 'border-green-200 bg-green-50'
-                            }`}>
+                            <div
+                                className={`
+                                    rounded-lg border p-4
+                                    ${
+                                        resumo.trocoCentavos >
+                                        resumo.totalDinheiroCentavos
+                                            ? 'border-red-200 bg-red-50 dark:border-red-900 dark:bg-red-950/50'
+                                            : 'border-green-200 bg-green-50 dark:border-green-900 dark:bg-green-950/50'
+                                    }
+                                `}
+                            >
 
-                                <p className="text-xs font-medium text-gray-600">
+                                <p
+                                    className="
+                                        text-xs font-medium
+                                        text-gray-600
+                                        dark:text-slate-300
+                                    "
+                                >
                                     Troco
                                 </p>
 
-                                <p className={`mt-1 break-words text-xl font-bold ${
-                                    resumo.trocoCentavos >
-                                    resumo.totalDinheiroCentavos
-                                        ? 'text-red-600'
-                                        : 'text-green-700'
-                                }`}>
+                                <p
+                                    className={`
+                                        mt-1 break-words
+                                        text-xl font-bold
+                                        ${
+                                            resumo.trocoCentavos >
+                                            resumo.totalDinheiroCentavos
+                                                ? 'text-red-600 dark:text-red-300'
+                                                : 'text-green-700 dark:text-green-400'
+                                        }
+                                    `}
+                                >
 
                                     {formatarCentavos(
                                         resumo.trocoCentavos
@@ -712,7 +1015,15 @@ export default function PagamentoVendaModal({
 
                     {resumo.pagamentoValido ? (
 
-                        <div className="flex items-center gap-2 rounded-lg bg-green-50 p-3 text-sm text-green-700">
+                        <div
+                            className="
+                                flex items-center gap-2
+                                rounded-lg bg-green-50
+                                dark:bg-green-950/50
+                                p-3 text-sm text-green-700
+                                dark:text-green-300
+                            "
+                        >
 
                             <CheckCircle2
                                 size={20}
@@ -727,7 +1038,13 @@ export default function PagamentoVendaModal({
 
                         <div
                             role="alert"
-                            className="flex items-start gap-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-800"
+                            className="
+                                flex items-start gap-2
+                                rounded-lg bg-amber-50
+                                dark:bg-amber-950/50
+                                p-3 text-sm text-amber-800
+                                dark:text-amber-300
+                            "
                         >
 
                             <AlertTriangle
@@ -743,7 +1060,13 @@ export default function PagamentoVendaModal({
 
                     {possuiValorPendente && (
 
-                        <p className="text-xs font-medium text-amber-700">
+                        <p
+                            className="
+                                text-xs font-medium
+                                text-amber-700
+                                dark:text-amber-300
+                            "
+                        >
 
                             Existe um valor digitado que ainda não
                             foi adicionado aos pagamentos.
@@ -755,14 +1078,31 @@ export default function PagamentoVendaModal({
 
                     {/* Aviso sobre pagamentos externos */}
 
-                    <div className="flex items-start gap-2 rounded-lg border border-blue-100 bg-blue-50 p-3">
+                    <div
+                        className="
+                            flex items-start gap-2
+                            rounded-lg border border-blue-100
+                            dark:border-blue-900
+                            bg-blue-50 dark:bg-blue-950/50
+                            p-3
+                        "
+                    >
 
                         <Info
                             size={18}
-                            className="shrink-0 text-blue-600"
+                            className="
+                                shrink-0 text-blue-600
+                                dark:text-blue-400
+                            "
                         />
 
-                        <p className="text-xs leading-relaxed text-blue-800">
+                        <p
+                            className="
+                                text-xs leading-relaxed
+                                text-blue-800
+                                dark:text-blue-300
+                            "
+                        >
 
                             O sistema apenas registra os pagamentos.
                             Confirme o recebimento do dinheiro,
@@ -774,7 +1114,14 @@ export default function PagamentoVendaModal({
 
                     {/* Confirmação do recebimento */}
 
-                    <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-gray-200 p-4">
+                    <label
+                        className="
+                            flex cursor-pointer items-start gap-3
+                            rounded-lg border border-gray-200
+                            dark:border-slate-700 p-4
+                            has-[:disabled]:cursor-not-allowed
+                        "
+                    >
 
                         <input
                             type="checkbox"
@@ -789,10 +1136,25 @@ export default function PagamentoVendaModal({
                                 !resumo.pagamentoValido ||
                                 possuiValorPendente
                             }
-                            className="mt-0.5 h-4 w-4 accent-green-600"
+                            className="
+                                mt-0.5 h-4 w-4
+                                accent-green-600
+                                dark:accent-green-500
+                                disabled:cursor-not-allowed
+                                disabled:opacity-50
+                                focus-visible:outline-2
+                                focus-visible:outline-offset-2
+                                focus-visible:outline-blue-500
+                            "
                         />
 
-                        <span className="text-sm font-medium text-gray-700">
+                        <span
+                            className="
+                                text-sm font-medium
+                                text-gray-700
+                                dark:text-slate-200
+                            "
+                        >
 
                             Confirmo que todos os pagamentos
                             informados foram recebidos.
@@ -805,13 +1167,31 @@ export default function PagamentoVendaModal({
 
                 {/* Rodapé */}
 
-                <div className="flex flex-wrap justify-end gap-3 border-t border-gray-200 bg-gray-50 p-5">
+                <div
+                    className="
+                        flex flex-wrap justify-end gap-3
+                        border-t border-gray-200
+                        dark:border-slate-700
+                        bg-gray-50 dark:bg-slate-900/50
+                        p-5
+                    "
+                >
 
                     <button
                         type="button"
                         onClick={onClose}
                         disabled={operacaoBloqueada}
-                        className="rounded-lg border border-gray-300 px-5 py-3 text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-40"
+                        className={`
+                            rounded-lg border border-gray-300
+                            dark:border-slate-600
+                            px-5 py-3 text-sm font-medium
+                            text-gray-700
+                            dark:text-slate-200
+                            hover:bg-gray-100
+                            dark:hover:bg-slate-700
+                            disabled:opacity-40
+                            ${CLASSE_FOCO}
+                        `}
                     >
 
                         Voltar
@@ -822,7 +1202,20 @@ export default function PagamentoVendaModal({
                         type="button"
                         onClick={confirmarVenda}
                         disabled={!podeFinalizar}
-                        className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-green-600 px-5 py-3 font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-400"
+                        className={`
+                            flex flex-1 items-center
+                            justify-center gap-2
+                            rounded-lg bg-green-600
+                            dark:bg-green-700
+                            px-5 py-3 font-semibold text-white
+                            hover:bg-green-700
+                            dark:hover:bg-green-800
+                            disabled:bg-gray-200
+                            dark:disabled:bg-slate-700
+                            disabled:text-gray-400
+                            dark:disabled:text-slate-400
+                            ${CLASSE_FOCO}
+                        `}
                     >
 
                         {salvando ? (

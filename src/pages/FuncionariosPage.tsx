@@ -79,6 +79,13 @@ type OperacaoPendente =
       ativo: boolean;
     };
 
+const CLASSE_FOCO = `
+  transition-colors
+  focus-visible:outline-2
+  focus-visible:outline-offset-2
+  focus-visible:outline-blue-500
+`;
+
 function rejeicaoConfirmada(
   erro: unknown,
 ): boolean {
@@ -685,16 +692,34 @@ export default function FuncionariosPage() {
 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600">
+          <div
+            className="
+              flex h-12 w-12 shrink-0
+              items-center justify-center
+              rounded-xl bg-blue-100
+              dark:bg-blue-950/50
+              text-blue-600 dark:text-blue-400
+            "
+          >
             <Users size={26} />
           </div>
 
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">
+            <h1
+              className="
+                text-2xl font-bold
+                text-slate-900 dark:text-slate-100
+              "
+            >
               Funcionários
             </h1>
 
-            <p className="mt-1 text-sm text-slate-500">
+            <p
+              className="
+                mt-1 text-sm
+                text-slate-500 dark:text-slate-400
+              "
+            >
               Gerencie os funcionários e seus
               acessos ao sistema.
             </p>
@@ -705,7 +730,15 @@ export default function FuncionariosPage() {
           type="button"
           onClick={abrirCadastro}
           disabled={alteracoesBloqueadas}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+          className={`
+            inline-flex items-center justify-center
+            gap-2 rounded-lg bg-blue-600
+            px-4 py-2.5 text-sm font-medium
+            text-white enabled:hover:bg-blue-700
+            disabled:cursor-not-allowed
+            disabled:opacity-50
+            ${CLASSE_FOCO}
+          `}
         >
           <UserPlus size={18} />
           Novo funcionário
@@ -717,11 +750,21 @@ export default function FuncionariosPage() {
       {mensagemSucesso && (
         <div
           role="status"
-          className="flex items-start gap-3 rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800"
+          className="
+            flex items-start gap-3 rounded-lg
+            border border-green-200
+            dark:border-green-900
+            bg-green-50 dark:bg-green-950/50
+            p-4 text-sm text-green-800
+            dark:text-green-300
+          "
         >
           <CheckCircle2
             size={20}
-            className="shrink-0"
+            className="
+              shrink-0 text-green-700
+              dark:text-green-400
+            "
           />
 
           <p className="flex-1">
@@ -734,7 +777,13 @@ export default function FuncionariosPage() {
               setMensagemSucesso('')
             }
             aria-label="Fechar mensagem"
-            className="text-green-700 hover:text-green-900"
+            className={`
+              shrink-0 rounded
+              text-green-700 hover:text-green-900
+              dark:text-green-400
+              dark:hover:text-green-200
+              ${CLASSE_FOCO}
+            `}
           >
             <X size={18} />
           </button>
@@ -746,11 +795,21 @@ export default function FuncionariosPage() {
       {erroPagina && (
         <div
           role="alert"
-          className="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800"
+          className="
+            flex items-start gap-3 rounded-lg
+            border border-red-200
+            dark:border-red-900
+            bg-red-50 dark:bg-red-950/50
+            p-4 text-sm text-red-800
+            dark:text-red-300
+          "
         >
           <AlertCircle
             size={20}
-            className="shrink-0"
+            className="
+              shrink-0 text-red-700
+              dark:text-red-400
+            "
           />
 
           <p className="flex-1">
@@ -763,7 +822,13 @@ export default function FuncionariosPage() {
               setErroPagina('')
             }
             aria-label="Fechar mensagem"
-            className="text-red-700 hover:text-red-900"
+            className={`
+              shrink-0 rounded
+              text-red-700 hover:text-red-900
+              dark:text-red-400
+              dark:hover:text-red-200
+              ${CLASSE_FOCO}
+            `}
           >
             <X size={18} />
           </button>
@@ -775,16 +840,30 @@ export default function FuncionariosPage() {
       {operacaoPendente && (
         <div
           role="alert"
-          className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-800"
+          className="
+            rounded-xl border border-amber-200
+            dark:border-amber-900
+            bg-amber-50 dark:bg-amber-950/50
+            p-4 text-amber-800
+            dark:text-amber-300
+          "
         >
           <div className="flex items-start gap-3">
             <AlertTriangle
               size={22}
-              className="shrink-0"
+              className="
+                shrink-0 text-amber-700
+                dark:text-amber-400
+              "
             />
 
             <div className="flex-1">
-              <h2 className="font-semibold">
+              <h2
+                className="
+                  font-semibold
+                  dark:text-amber-200
+                "
+              >
                 Operação pendente de verificação
               </h2>
 
@@ -816,7 +895,21 @@ export default function FuncionariosPage() {
                     interfaceBloqueada ||
                     carregando
                   }
-                  className="mt-3 inline-flex items-center gap-2 rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm font-medium transition hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-50"
+                  className={`
+                    mt-3 inline-flex items-center
+                    gap-2 rounded-lg border
+                    border-amber-300
+                    dark:border-amber-800
+                    bg-white dark:bg-amber-950
+                    px-3 py-2 text-sm font-medium
+                    text-amber-800
+                    dark:text-amber-200
+                    enabled:hover:bg-amber-100
+                    dark:enabled:hover:bg-amber-900/70
+                    disabled:cursor-not-allowed
+                    disabled:opacity-50
+                    ${CLASSE_FOCO}
+                  `}
                 >
                   <RefreshCw
                     size={16}
@@ -840,7 +933,16 @@ export default function FuncionariosPage() {
       {/* Indicadores */}
 
       {erroListagem ? (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+        <div
+          role="alert"
+          className="
+            rounded-lg border border-amber-200
+            dark:border-amber-900
+            bg-amber-50 dark:bg-amber-950/50
+            p-4 text-sm text-amber-800
+            dark:text-amber-300
+          "
+        >
           Os indicadores estão indisponíveis
           até que a listagem seja atualizada
           com sucesso.

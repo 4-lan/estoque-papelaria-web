@@ -37,6 +37,48 @@ interface FuncionarioStatusModalProps {
   ) => Promise<void>;
 }
 
+const CLASSE_FOCO = `
+  transition-colors
+  focus-visible:outline-2
+  focus-visible:outline-offset-2
+  focus-visible:outline-blue-500
+`;
+
+const CLASSE_STATUS_ATIVO = `
+  bg-green-100 text-green-700
+  dark:bg-green-950/50
+  dark:text-green-300
+`;
+
+const CLASSE_STATUS_INATIVO = `
+  bg-red-100 text-red-700
+  dark:bg-red-950/50
+  dark:text-red-300
+`;
+
+const CLASSE_ALERTA_ERRO = `
+  flex items-start gap-2 rounded-lg
+  border border-red-200
+  dark:border-red-900
+  bg-red-50 dark:bg-red-950/50
+  p-3 text-sm
+  text-red-700 dark:text-red-300
+`;
+
+const CLASSE_ALERTA_AVISO = `
+  border-amber-200
+  dark:border-amber-900
+  bg-amber-50 dark:bg-amber-950/50
+  text-amber-800 dark:text-amber-300
+`;
+
+const CLASSE_ALERTA_SUCESSO = `
+  border-green-200
+  dark:border-green-900
+  bg-green-50 dark:bg-green-950/50
+  text-green-800 dark:text-green-300
+`;
+
 export default function FuncionarioStatusModal({
   funcionario,
   salvando,
@@ -152,23 +194,55 @@ export default function FuncionarioStatusModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+    <div
+      className="
+        fixed inset-0 z-50 flex
+        items-center justify-center
+        bg-slate-900/50 dark:bg-black/70
+        p-4
+      "
+    >
       <section
         role="dialog"
         aria-modal="true"
         aria-labelledby="funcionario-status-titulo"
-        className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-xl bg-white shadow-xl"
+        aria-busy={processando}
+        className="
+          flex max-h-[90vh] w-full max-w-lg
+          flex-col overflow-hidden rounded-xl
+          bg-white dark:bg-slate-800
+          shadow-xl
+        "
       >
         {/* Cabeçalho */}
 
-        <div className="flex items-start justify-between gap-4 border-b border-slate-200 p-5">
+        <div
+          className="
+            flex items-start justify-between
+            gap-4 border-b border-slate-200
+            dark:border-slate-700 p-5
+          "
+        >
           <div className="flex items-center gap-3">
             <div
-              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
-                desativando
-                  ? 'bg-red-100 text-red-600'
-                  : 'bg-green-100 text-green-600'
-              }`}
+              className={`
+                flex h-11 w-11 shrink-0
+                items-center justify-center
+                rounded-xl
+                ${
+                  desativando
+                    ? `
+                      bg-red-100 text-red-600
+                      dark:bg-red-950/50
+                      dark:text-red-400
+                    `
+                    : `
+                      bg-green-100 text-green-600
+                      dark:bg-green-950/50
+                      dark:text-green-400
+                    `
+                }
+              `}
             >
               <IconeTitulo size={23} />
             </div>
@@ -176,12 +250,20 @@ export default function FuncionarioStatusModal({
             <div>
               <h2
                 id="funcionario-status-titulo"
-                className="text-lg font-semibold text-slate-900"
+                className="
+                  text-lg font-semibold
+                  text-slate-900 dark:text-slate-100
+                "
               >
                 {titulo}
               </h2>
 
-              <p className="mt-1 text-sm text-slate-500">
+              <p
+                className="
+                  mt-1 text-sm
+                  text-slate-500 dark:text-slate-400
+                "
+              >
                 {desativando
                   ? 'Bloqueie o acesso deste funcionário.'
                   : 'Restabeleça o acesso deste funcionário.'}
@@ -194,7 +276,16 @@ export default function FuncionarioStatusModal({
             onClick={fecharModal}
             disabled={processando}
             aria-label="Fechar modal"
-            className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className={`
+              rounded-lg p-2 text-slate-400
+              enabled:hover:bg-slate-100
+              enabled:hover:text-slate-700
+              dark:enabled:hover:bg-slate-700
+              dark:enabled:hover:text-slate-200
+              disabled:cursor-not-allowed
+              disabled:opacity-50
+              ${CLASSE_FOCO}
+            `}
           >
             <X size={20} />
           </button>
@@ -208,19 +299,47 @@ export default function FuncionarioStatusModal({
 
             {/* Funcionário selecionado */}
 
-            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 p-4">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-100 font-semibold text-blue-700">
+            <div
+              className="
+                flex flex-wrap items-center
+                gap-3 rounded-lg
+                border border-slate-200
+                dark:border-slate-700
+                bg-slate-50 dark:bg-slate-900/50
+                p-4
+              "
+            >
+              <div
+                className="
+                  flex h-11 w-11 shrink-0
+                  items-center justify-center
+                  rounded-full bg-blue-100
+                  dark:bg-blue-950/50
+                  font-semibold text-blue-700
+                  dark:text-blue-300
+                "
+              >
                 {obterIniciaisFuncionario(
                   funcionario.nome,
                 )}
               </div>
 
               <div className="min-w-0 flex-1">
-                <p className="break-words font-semibold text-slate-900">
+                <p
+                  className="
+                    break-words font-semibold
+                    text-slate-900 dark:text-slate-100
+                  "
+                >
                   {funcionario.nome}
                 </p>
 
-                <p className="break-all text-sm text-slate-500">
+                <p
+                  className="
+                    break-all text-sm
+                    text-slate-500 dark:text-slate-400
+                  "
+                >
                   {funcionario.username}
                   {' · #'}
                   {funcionario.id}
@@ -228,11 +347,15 @@ export default function FuncionarioStatusModal({
               </div>
 
               <span
-                className={`rounded-full px-2.5 py-1 text-xs font-medium ${
-                  funcionario.ativo
-                    ? 'bg-green-100 text-green-700'
-                    : 'bg-red-100 text-red-700'
-                }`}
+                className={`
+                  rounded-full px-2.5 py-1
+                  text-xs font-medium
+                  ${
+                    funcionario.ativo
+                      ? CLASSE_STATUS_ATIVO
+                      : CLASSE_STATUS_INATIVO
+                  }
+                `}
               >
                 {funcionario.ativo
                   ? 'Ativo'
@@ -245,7 +368,7 @@ export default function FuncionarioStatusModal({
             {administradorProtegido && (
               <div
                 role="alert"
-                className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+                className={CLASSE_ALERTA_ERRO}
               >
                 <AlertCircle
                   size={18}
@@ -260,23 +383,44 @@ export default function FuncionarioStatusModal({
 
             {/* Transição de situação */}
 
-            <div className="rounded-lg border border-slate-200 p-4">
-              <p className="mb-3 text-sm font-semibold text-slate-700">
+            <div
+              className="
+                rounded-lg border border-slate-200
+                dark:border-slate-700
+                bg-white dark:bg-slate-900/50
+                p-4
+              "
+            >
+              <p
+                className="
+                  mb-3 text-sm font-semibold
+                  text-slate-700 dark:text-slate-200
+                "
+              >
                 Alteração de situação
               </p>
 
               <div className="flex items-center justify-center gap-5">
                 <div className="text-center">
-                  <p className="mb-2 text-xs text-slate-500">
+                  <p
+                    className="
+                      mb-2 text-xs
+                      text-slate-500 dark:text-slate-400
+                    "
+                  >
                     Situação atual
                   </p>
 
                   <span
-                    className={`inline-flex rounded-full px-4 py-1.5 text-sm font-medium ${
-                      funcionario.ativo
-                        ? 'bg-green-100 text-green-700'
-                        : 'bg-red-100 text-red-700'
-                    }`}
+                    className={`
+                      inline-flex rounded-full
+                      px-4 py-1.5 text-sm font-medium
+                      ${
+                        funcionario.ativo
+                          ? CLASSE_STATUS_ATIVO
+                          : CLASSE_STATUS_INATIVO
+                      }
+                    `}
                   >
                     {funcionario.ativo
                       ? 'Ativo'
@@ -290,16 +434,25 @@ export default function FuncionarioStatusModal({
                 />
 
                 <div className="text-center">
-                  <p className="mb-2 text-xs text-slate-500">
+                  <p
+                    className="
+                      mb-2 text-xs
+                      text-slate-500 dark:text-slate-400
+                    "
+                  >
                     Nova situação
                   </p>
 
                   <span
-                    className={`inline-flex rounded-full px-4 py-1.5 text-sm font-medium ${
-                      novoStatus
-                        ? 'bg-green-100 text-green-700'
-                        : 'bg-red-100 text-red-700'
-                    }`}
+                    className={`
+                      inline-flex rounded-full
+                      px-4 py-1.5 text-sm font-medium
+                      ${
+                        novoStatus
+                          ? CLASSE_STATUS_ATIVO
+                          : CLASSE_STATUS_INATIVO
+                      }
+                    `}
                   >
                     {novoStatus
                       ? 'Ativo'
@@ -312,20 +465,38 @@ export default function FuncionarioStatusModal({
             {/* Consequências da operação */}
 
             <div
-              className={`rounded-lg border p-4 ${
-                desativando
-                  ? 'border-amber-200 bg-amber-50 text-amber-800'
-                  : 'border-green-200 bg-green-50 text-green-800'
-              }`}
+              className={`
+                rounded-lg border p-4
+                ${
+                  desativando
+                    ? CLASSE_ALERTA_AVISO
+                    : CLASSE_ALERTA_SUCESSO
+                }
+              `}
             >
               <div className="mb-3 flex items-center gap-2">
                 {desativando ? (
-                  <AlertTriangle size={20} />
+                  <AlertTriangle
+                    size={20}
+                    className="shrink-0 dark:text-amber-400"
+                  />
                 ) : (
-                  <CheckCircle2 size={20} />
+                  <CheckCircle2
+                    size={20}
+                    className="shrink-0 dark:text-green-400"
+                  />
                 )}
 
-                <p className="text-sm font-semibold">
+                <p
+                  className={`
+                    text-sm font-semibold
+                    ${
+                      desativando
+                        ? 'dark:text-amber-200'
+                        : 'dark:text-green-200'
+                    }
+                  `}
+                >
                   {desativando
                     ? 'Consequências da desativação'
                     : 'Consequências da reativação'}
@@ -345,7 +516,24 @@ export default function FuncionarioStatusModal({
 
             {/* Confirmação */}
 
-            <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3">
+            <label
+              className={`
+                flex items-start gap-3
+                rounded-lg border border-slate-200
+                dark:border-slate-700
+                bg-white dark:bg-slate-900/50
+                p-3 transition-colors
+                ${
+                  bloqueado
+                    ? 'cursor-not-allowed opacity-60'
+                    : `
+                      cursor-pointer
+                      hover:bg-slate-50
+                      dark:hover:bg-slate-700/50
+                    `
+                }
+              `}
+            >
               <input
                 type="checkbox"
                 checked={confirmado}
@@ -357,14 +545,24 @@ export default function FuncionarioStatusModal({
                   setErroLocal('');
                 }}
                 disabled={bloqueado}
-                className={`mt-0.5 h-4 w-4 shrink-0 disabled:cursor-not-allowed ${
-                  desativando
-                    ? 'accent-red-600'
-                    : 'accent-green-600'
-                }`}
+                className={`
+                  mt-0.5 h-4 w-4 shrink-0
+                  disabled:cursor-not-allowed
+                  ${CLASSE_FOCO}
+                  ${
+                    desativando
+                      ? 'accent-red-600 dark:accent-red-500'
+                      : 'accent-green-600 dark:accent-green-500'
+                  }
+                `}
               />
 
-              <span className="text-sm text-slate-700">
+              <span
+                className="
+                  text-sm text-slate-700
+                  dark:text-slate-200
+                "
+              >
                 {desativando
                   ? 'Confirmo a desativação deste funcionário.'
                   : 'Confirmo a reativação deste funcionário.'}
@@ -376,7 +574,7 @@ export default function FuncionarioStatusModal({
             {(erroLocal || erro) && (
               <div
                 role="alert"
-                className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+                className={CLASSE_ALERTA_ERRO}
               >
                 <AlertCircle
                   size={18}
@@ -392,9 +590,17 @@ export default function FuncionarioStatusModal({
             {operacaoIncerta && (
               <div
                 role="alert"
-                className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800"
+                className={`
+                  rounded-lg border p-4 text-sm
+                  ${CLASSE_ALERTA_AVISO}
+                `}
               >
-                <p className="font-semibold">
+                <p
+                  className="
+                    font-semibold
+                    dark:text-amber-200
+                  "
+                >
                   Resultado da operação incerto
                 </p>
 
@@ -411,12 +617,31 @@ export default function FuncionarioStatusModal({
 
           {/* Rodapé */}
 
-          <div className="flex flex-wrap justify-end gap-3 border-t border-slate-200 bg-slate-50 p-5">
+          <div
+            className="
+              flex flex-wrap justify-end gap-3
+              border-t border-slate-200
+              dark:border-slate-700
+              bg-slate-50 dark:bg-slate-900/50
+              p-5
+            "
+          >
             <button
               type="button"
               onClick={fecharModal}
               disabled={processando}
-              className="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+              className={`
+                rounded-lg border border-slate-300
+                dark:border-slate-600
+                bg-white dark:bg-slate-800
+                px-4 py-2.5 text-sm font-medium
+                text-slate-700 dark:text-slate-200
+                enabled:hover:bg-slate-100
+                dark:enabled:hover:bg-slate-700
+                disabled:cursor-not-allowed
+                disabled:opacity-50
+                ${CLASSE_FOCO}
+              `}
             >
               {operacaoIncerta
                 ? 'Fechar'
@@ -426,11 +651,20 @@ export default function FuncionarioStatusModal({
             <button
               type="submit"
               disabled={!podeConfirmar}
-              className={`inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium text-white transition disabled:cursor-not-allowed disabled:opacity-50 ${
-                desativando
-                  ? 'bg-red-600 hover:bg-red-700'
-                  : 'bg-green-600 hover:bg-green-700'
-              }`}
+              className={`
+                inline-flex items-center
+                justify-center gap-2 rounded-lg
+                px-4 py-2.5 text-sm font-medium
+                text-white
+                disabled:cursor-not-allowed
+                disabled:opacity-50
+                ${CLASSE_FOCO}
+                ${
+                  desativando
+                    ? 'bg-red-700 enabled:hover:bg-red-800'
+                    : 'bg-green-700 enabled:hover:bg-green-800'
+                }
+              `}
             >
               {processando ? (
                 <LoaderCircle

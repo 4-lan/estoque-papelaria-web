@@ -374,24 +374,44 @@ export default function VendasPage() {
 
                 <div className="flex items-center gap-3">
 
-                    <div className="rounded-xl bg-green-100 p-3">
+                    <div
+                        className="
+                            rounded-xl bg-green-100
+                            dark:bg-green-950/50 p-3
+                        "
+                    >
 
                         <ShoppingCart
                             size={27}
-                            className="text-green-700"
+                            className="
+                                text-green-700
+                                dark:text-green-400
+                            "
                         />
 
                     </div>
 
                     <div>
 
-                        <h1 className="text-2xl font-bold text-gray-900">
+                        <h1
+                            className="
+                                text-2xl font-bold
+                                text-gray-900
+                                dark:text-slate-100
+                            "
+                        >
 
                             Nova venda
 
                         </h1>
 
-                        <p className="mt-1 text-sm text-gray-500">
+                        <p
+                            className="
+                                mt-1 text-sm
+                                text-gray-500
+                                dark:text-slate-400
+                            "
+                        >
 
                             Registre uma nova venda na papelaria.
 
@@ -409,7 +429,22 @@ export default function VendasPage() {
                         modalPagamentoAberto ||
                         carregandoProdutos
                     }
-                    className="flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="
+                        flex items-center gap-2
+                        rounded-lg border border-gray-300
+                        dark:border-slate-600
+                        bg-white dark:bg-slate-800
+                        px-4 py-2.5 text-sm font-medium
+                        text-gray-700 dark:text-slate-300
+                        transition-colors
+                        hover:bg-gray-50
+                        dark:hover:bg-slate-700
+                        disabled:cursor-not-allowed
+                        disabled:opacity-40
+                        focus-visible:outline-2
+                        focus-visible:outline-offset-2
+                        focus-visible:outline-blue-500
+                    "
                 >
 
                     <RefreshCw
@@ -429,13 +464,33 @@ export default function VendasPage() {
 
             {/* Identificação do atendente */}
 
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gray-200 bg-white px-4 py-3">
+            <div
+                className="
+                    flex flex-wrap items-center
+                    justify-between gap-3
+                    rounded-lg border border-gray-200
+                    dark:border-slate-700
+                    bg-white dark:bg-slate-800
+                    px-4 py-3
+                "
+            >
 
-                <div className="text-sm text-gray-600">
+                <div
+                    className="
+                        text-sm text-gray-600
+                        dark:text-slate-300
+                    "
+                >
 
                     Atendente:
 
-                    <span className="ml-2 font-semibold text-gray-900">
+                    <span
+                        className="
+                            ml-2 font-semibold
+                            text-gray-900
+                            dark:text-slate-100
+                        "
+                    >
 
                         {usuario?.nome}
 
@@ -443,7 +498,15 @@ export default function VendasPage() {
 
                 </div>
 
-                <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">
+                <span
+                    className="
+                        rounded-full bg-slate-100
+                        dark:bg-slate-700
+                        px-3 py-1 text-xs font-medium
+                        text-slate-700
+                        dark:text-slate-200
+                    "
+                >
 
                     {podeConcederDesconto
                         ? 'Administrador'
@@ -459,15 +522,29 @@ export default function VendasPage() {
 
                 <div
                     role="alert"
-                    className="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-4"
+                    className="
+                        flex items-start gap-3
+                        rounded-lg border border-red-200
+                        dark:border-red-900
+                        bg-red-50 dark:bg-red-950/50
+                        p-4
+                    "
                 >
 
                     <AlertTriangle
                         size={20}
-                        className="shrink-0 text-red-600"
+                        className="
+                            shrink-0 text-red-600
+                            dark:text-red-400
+                        "
                     />
 
-                    <p className="text-sm text-red-700">
+                    <p
+                        className="
+                            text-sm text-red-700
+                            dark:text-red-300
+                        "
+                    >
 
                         {erroPagina}
 
@@ -483,31 +560,57 @@ export default function VendasPage() {
 
                 <div
                     role="alert"
-                    className="rounded-lg border border-amber-300 bg-amber-50 p-4"
+                    className="
+                        rounded-lg border border-amber-300
+                        dark:border-amber-900
+                        bg-amber-50 dark:bg-amber-950/50
+                        p-4
+                    "
                 >
 
                     <div className="flex items-start gap-3">
 
                         <AlertTriangle
                             size={23}
-                            className="shrink-0 text-amber-700"
+                            className="
+                                shrink-0 text-amber-700
+                                dark:text-amber-400
+                            "
                         />
 
                         <div>
 
-                            <h2 className="font-semibold text-amber-900">
+                            <h2
+                                className="
+                                    font-semibold
+                                    text-amber-900
+                                    dark:text-amber-200
+                                "
+                            >
 
                                 Resultado da venda não confirmado
 
                             </h2>
 
-                            <p className="mt-2 text-sm text-amber-800">
+                            <p
+                                className="
+                                    mt-2 text-sm
+                                    text-amber-800
+                                    dark:text-amber-300
+                                "
+                            >
 
                                 {finalizacao.erro}
 
                             </p>
 
-                            <p className="mt-2 text-sm font-medium text-amber-900">
+                            <p
+                                className="
+                                    mt-2 text-sm font-medium
+                                    text-amber-900
+                                    dark:text-amber-200
+                                "
+                            >
 
                                 Não registre novamente esta venda
                                 antes da conferência administrativa.
@@ -586,14 +689,31 @@ export default function VendasPage() {
 
             {/* Orientação */}
 
-            <div className="flex items-start gap-3 rounded-lg border border-blue-100 bg-blue-50 p-4">
+            <div
+                className="
+                    flex items-start gap-3
+                    rounded-lg border border-blue-100
+                    dark:border-blue-900
+                    bg-blue-50 dark:bg-blue-950/50
+                    p-4
+                "
+            >
 
                 <Info
                     size={20}
-                    className="shrink-0 text-blue-600"
+                    className="
+                        shrink-0 text-blue-600
+                        dark:text-blue-400
+                    "
                 />
 
-                <p className="text-sm leading-relaxed text-blue-800">
+                <p
+                    className="
+                        text-sm leading-relaxed
+                        text-blue-800
+                        dark:text-blue-300
+                    "
+                >
 
                     O estoque será atualizado automaticamente
                     após a confirmação da venda pelo servidor.

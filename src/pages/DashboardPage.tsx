@@ -110,18 +110,18 @@ function DashboardPage() {
         setFiltrosAplicados(consulta.filtros)
         setErro('')
       } catch {
-  if (ativo) {
-    if (consulta.tipo === 'COMPLETA') {
-      setDados(null)
-    }
+        if (ativo) {
+          if (consulta.tipo === 'COMPLETA') {
+            setDados(null)
+          }
 
-    setErro(
-      consulta.tipo === 'COMPLETA'
-        ? 'Não foi possível carregar o dashboard. Tente novamente.'
-        : 'Não foi possível atualizar os indicadores financeiros. Tente novamente.',
-    )
-  }
-} finally {
+          setErro(
+            consulta.tipo === 'COMPLETA'
+              ? 'Não foi possível carregar o dashboard. Tente novamente.'
+              : 'Não foi possível atualizar os indicadores financeiros. Tente novamente.',
+          )
+        }
+      } finally {
         if (ativo) {
           consultaEmAndamento.current = false
           setCarregando(false)
@@ -234,22 +234,26 @@ function DashboardPage() {
 
   return (
     <div className="space-y-6">
+
       <div className="flex flex-wrap items-center justify-between gap-4">
+
         <div>
-          <h1 className="text-2xl font-bold text-slate-800">
+
+          <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100">
             Dashboard
           </h1>
 
-          <p className="text-sm text-gray-500 mt-1">
+          <p className="text-sm text-gray-500 dark:text-slate-400 mt-1">
             Visão geral da Papelaria Papel e Carinho
           </p>
+
         </div>
 
         <button
           type="button"
           disabled={carregando}
           onClick={atualizarDashboard}
-          className="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md px-4 py-2 text-sm font-medium cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          className="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md px-4 py-2 text-sm font-medium cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
         >
           <RefreshCw
             size={18}
@@ -262,6 +266,7 @@ function DashboardPage() {
             ? 'Atualizando...'
             : 'Atualizar dashboard'}
         </button>
+
       </div>
 
       <DashboardFiltros
@@ -275,14 +280,14 @@ function DashboardPage() {
       {carregandoCompleto && (
         <div
           role="status"
-          className="bg-white border border-gray-200 rounded-lg p-10 flex flex-col items-center justify-center gap-3 shadow-sm"
+          className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg p-10 flex flex-col items-center justify-center gap-3 shadow-sm"
         >
           <LoaderCircle
             size={32}
-            className="animate-spin text-blue-600"
+            className="animate-spin text-blue-600 dark:text-blue-400"
           />
 
-          <p className="text-sm font-medium text-slate-600">
+          <p className="text-sm font-medium text-slate-600 dark:text-slate-300">
             Carregando informações do dashboard...
           </p>
         </div>
@@ -291,18 +296,18 @@ function DashboardPage() {
       {carregandoFinanceiro && (
         <div
           role="status"
-          className="bg-white border border-gray-200 rounded-lg p-8 flex flex-col items-center justify-center gap-3 shadow-sm"
+          className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg p-8 flex flex-col items-center justify-center gap-3 shadow-sm"
         >
           <LoaderCircle
             size={28}
-            className="animate-spin text-blue-600"
+            className="animate-spin text-blue-600 dark:text-blue-400"
           />
 
-          <p className="text-sm font-medium text-slate-600">
+          <p className="text-sm font-medium text-slate-600 dark:text-slate-300">
             Atualizando indicadores financeiros...
           </p>
 
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-gray-500 dark:text-slate-400">
             {formatarPeriodoDashboard(
               consulta.filtros,
             )}
@@ -313,41 +318,46 @@ function DashboardPage() {
       {erro && !carregando && (
         <div
           role="alert"
-          className="bg-red-50 border border-red-200 rounded-lg p-4 flex flex-wrap items-center justify-between gap-4"
+          className="bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-900 rounded-lg p-4 flex flex-wrap items-center justify-between gap-4"
         >
           <div className="flex items-start gap-3">
+
             <AlertCircle
               size={22}
-              className="text-red-600 shrink-0"
+              className="text-red-600 dark:text-red-400 shrink-0"
             />
 
             <div>
-              <p className="text-sm font-semibold text-red-800">
+
+              <p className="text-sm font-semibold text-red-800 dark:text-red-200">
                 Erro ao carregar informações
               </p>
 
-              <p className="text-sm text-red-700 mt-1">
+              <p className="text-sm text-red-700 dark:text-red-300 mt-1">
                 {erro}
               </p>
 
-              <p className="text-xs text-red-700 mt-1">
+              <p className="text-xs text-red-700 dark:text-red-300 mt-1">
                 Período solicitado:{' '}
                 {formatarPeriodoDashboard(
                   consulta.filtros,
                 )}
               </p>
+
             </div>
+
           </div>
 
           <button
             type="button"
             onClick={tentarNovamente}
-            className="inline-flex items-center gap-2 bg-white border border-red-300 rounded-md px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-100 cursor-pointer"
+            className="inline-flex items-center gap-2 bg-white dark:bg-red-950 border border-red-300 dark:border-red-800 rounded-md px-4 py-2 text-sm font-medium text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-900 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500"
           >
             <RefreshCw size={16} />
 
             Tentar novamente
           </button>
+
         </div>
       )}
 
@@ -358,6 +368,7 @@ function DashboardPage() {
           />
 
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
+
             <DashboardComposicaoFaturamento
               resumo={dados.vendas}
             />
@@ -365,6 +376,7 @@ function DashboardPage() {
             <DashboardFormasPagamento
               resumo={dados.vendas}
             />
+
           </div>
         </>
       )}
@@ -380,6 +392,7 @@ function DashboardPage() {
           />
         </>
       )}
+
     </div>
   )
 }

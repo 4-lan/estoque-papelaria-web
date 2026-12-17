@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 
@@ -34,6 +33,13 @@ interface HistoricoVendaFiltrosProps {
   onAplicar: (filtros: VendaFiltros) => void;
   onLimpar: () => void;
 }
+
+const CLASSE_FOCO = `
+  transition-colors
+  focus-visible:outline-2
+  focus-visible:outline-offset-2
+  focus-visible:outline-blue-500
+`;
 
 export default function HistoricoVendaFiltros({
   atendentes,
@@ -102,28 +108,58 @@ export default function HistoricoVendaFiltros({
 
   const classeCampo = `
     w-full rounded-lg border border-slate-300
-    bg-white px-3 py-2.5 text-sm text-slate-700
-    outline-none transition
+    dark:border-slate-600
+    bg-white dark:bg-slate-900
+    px-3 py-2.5 text-sm
+    text-slate-700 dark:text-slate-100
+    outline-none transition-colors
     focus:border-blue-500 focus:ring-2
     focus:ring-blue-100
+    dark:focus:ring-blue-500/40
     disabled:cursor-not-allowed
     disabled:bg-slate-100
+    dark:disabled:bg-slate-700
     disabled:text-slate-400
+    dark:disabled:text-slate-400
   `;
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <section
+      className="
+        rounded-xl border border-slate-200
+        dark:border-slate-700
+        bg-white dark:bg-slate-800
+        p-5 shadow-sm
+      "
+    >
       <div className="mb-5 flex items-start gap-3">
-        <div className="rounded-lg bg-blue-50 p-2.5 text-blue-600">
+        <div
+          className="
+            rounded-lg bg-blue-50
+            dark:bg-blue-950/50
+            p-2.5 text-blue-600
+            dark:text-blue-400
+          "
+        >
           <ListFilter size={21} />
         </div>
 
         <div>
-          <h2 className="text-lg font-semibold text-slate-800">
+          <h2
+            className="
+              text-lg font-semibold
+              text-slate-800 dark:text-slate-100
+            "
+          >
             Filtros de vendas
           </h2>
 
-          <p className="mt-1 text-sm text-slate-500">
+          <p
+            className="
+              mt-1 text-sm text-slate-500
+              dark:text-slate-400
+            "
+          >
             Encontre vendas por período, atendente e status.
           </p>
         </div>
@@ -134,7 +170,10 @@ export default function HistoricoVendaFiltros({
           <div>
             <label
               htmlFor="historico-data-inicial"
-              className="mb-1.5 block text-sm font-medium text-slate-700"
+              className="
+                mb-1.5 block text-sm font-medium
+                text-slate-700 dark:text-slate-200
+              "
             >
               Data inicial
             </label>
@@ -157,7 +196,10 @@ export default function HistoricoVendaFiltros({
           <div>
             <label
               htmlFor="historico-data-final"
-              className="mb-1.5 block text-sm font-medium text-slate-700"
+              className="
+                mb-1.5 block text-sm font-medium
+                text-slate-700 dark:text-slate-200
+              "
             >
               Data final
             </label>
@@ -180,7 +222,10 @@ export default function HistoricoVendaFiltros({
           <div>
             <label
               htmlFor="historico-atendente"
-              className="mb-1.5 block text-sm font-medium text-slate-700"
+              className="
+                mb-1.5 block text-sm font-medium
+                text-slate-700 dark:text-slate-200
+              "
             >
               Atendente
             </label>
@@ -222,7 +267,10 @@ export default function HistoricoVendaFiltros({
           <div>
             <label
               htmlFor="historico-status"
-              className="mb-1.5 block text-sm font-medium text-slate-700"
+              className="
+                mb-1.5 block text-sm font-medium
+                text-slate-700 dark:text-slate-200
+              "
             >
               Status
             </label>
@@ -257,9 +305,19 @@ export default function HistoricoVendaFiltros({
         {erroAtendentes && (
           <div
             role="alert"
-            className="mt-4 flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-700"
+            className="
+              mt-4 flex items-center gap-2
+              rounded-lg border border-amber-200
+              dark:border-amber-900
+              bg-amber-50 dark:bg-amber-950/50
+              p-3 text-sm text-amber-700
+              dark:text-amber-300
+            "
           >
-            <AlertCircle size={18} className="shrink-0" />
+            <AlertCircle
+              size={18}
+              className="shrink-0"
+            />
 
             <span>{erroAtendentes}</span>
           </div>
@@ -268,16 +326,39 @@ export default function HistoricoVendaFiltros({
         {erro && (
           <div
             role="alert"
-            className="mt-4 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+            className="
+              mt-4 flex items-center gap-2
+              rounded-lg border border-red-200
+              dark:border-red-900
+              bg-red-50 dark:bg-red-950/50
+              p-3 text-sm text-red-700
+              dark:text-red-300
+            "
           >
-            <AlertCircle size={18} className="shrink-0" />
+            <AlertCircle
+              size={18}
+              className="shrink-0"
+            />
 
             <span>{erro}</span>
           </div>
         )}
 
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
-          <span className="text-xs text-slate-500">
+        <div
+          className="
+            mt-5 flex flex-wrap items-center
+            justify-between gap-3
+            border-t border-slate-100
+            dark:border-slate-700
+            pt-4
+          "
+        >
+          <span
+            className="
+              text-xs text-slate-500
+              dark:text-slate-400
+            "
+          >
             {possuiFiltros
               ? 'Existem filtros preenchidos.'
               : 'Nenhum filtro preenchido.'}
@@ -288,7 +369,19 @@ export default function HistoricoVendaFiltros({
               type="button"
               onClick={limparFiltros}
               disabled={carregando}
-              className="flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+              className={`
+                flex items-center gap-2 rounded-lg
+                border border-slate-300
+                dark:border-slate-600
+                bg-white dark:bg-slate-800
+                px-4 py-2.5 text-sm font-medium
+                text-slate-700 dark:text-slate-200
+                hover:bg-slate-50
+                dark:hover:bg-slate-700
+                disabled:cursor-not-allowed
+                disabled:opacity-50
+                ${CLASSE_FOCO}
+              `}
             >
               <X size={16} />
 
@@ -307,7 +400,16 @@ export default function HistoricoVendaFiltros({
                   )
                 )
               }
-              className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className={`
+                flex items-center gap-2 rounded-lg
+                bg-blue-600 px-4 py-2.5
+                text-sm font-medium text-white
+                hover:bg-blue-700
+                dark:hover:bg-blue-700
+                disabled:cursor-not-allowed
+                disabled:opacity-50
+                ${CLASSE_FOCO}
+              `}
             >
               {carregando ? (
                 <LoaderCircle

@@ -178,12 +178,13 @@ export default function CategoriasPage() {
                         className="
                             text-2xl font-bold
                             text-gray-900
+                            dark:text-slate-100
                         "
                     >
                         Categorias
                     </h1>
 
-                    <p className="mt-1 text-sm text-gray-500">
+                    <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">
                         Gerencie as categorias dos produtos
                         da papelaria.
                     </p>
@@ -202,6 +203,7 @@ export default function CategoriasPage() {
                             text-sm font-medium text-gray-700
                             hover:bg-gray-50
                             disabled:opacity-50
+                            dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 transition-colors
                         "
                     >
                         <RefreshCw
@@ -225,6 +227,7 @@ export default function CategoriasPage() {
                             rounded-lg bg-slate-800
                             px-4 py-2 text-sm font-medium
                             text-white hover:bg-slate-700
+                            dark:bg-blue-600 dark:hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 transition-colors
                         "
                     >
                         <Plus size={18} />
@@ -244,6 +247,7 @@ export default function CategoriasPage() {
                         gap-3 rounded-lg border
                         border-green-200 bg-green-50
                         p-4 text-sm text-green-700
+                        dark:border-green-900 dark:bg-green-950/50 dark:text-green-300
                     "
                 >
                     <div className="flex items-center gap-2">
@@ -263,6 +267,7 @@ export default function CategoriasPage() {
                         className="
                             rounded p-1
                             hover:bg-green-100
+                            dark:hover:bg-green-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 transition-colors
                         "
                     >
                         <X size={18} />
@@ -276,6 +281,7 @@ export default function CategoriasPage() {
                 className="
                     rounded-xl border border-gray-200
                     bg-white p-5 shadow-sm
+                    dark:border-slate-700 dark:bg-slate-800
                 "
             >
                 <label
@@ -283,6 +289,7 @@ export default function CategoriasPage() {
                     className="
                         mb-2 block text-sm
                         font-medium text-gray-700
+                        dark:text-slate-300
                     "
                 >
                     Buscar categoria
@@ -298,6 +305,7 @@ export default function CategoriasPage() {
                                 absolute left-3 top-1/2
                                 -translate-y-1/2
                                 text-gray-400
+                                dark:text-slate-400
                             "
                         />
 
@@ -315,6 +323,7 @@ export default function CategoriasPage() {
                                 pl-10 pr-3 text-sm
                                 outline-none
                                 focus:border-slate-500
+                                dark:border-slate-600 dark:focus:border-blue-500 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500/50
                             "
                         />
                     </div>
@@ -326,6 +335,7 @@ export default function CategoriasPage() {
                             rounded-lg border border-gray-300
                             px-5 py-2.5 text-sm font-medium
                             text-gray-700 hover:bg-gray-50
+                            dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 transition-colors
                         "
                     >
                         Limpar busca
@@ -343,16 +353,18 @@ export default function CategoriasPage() {
                         justify-center gap-3 rounded-xl
                         border border-gray-200
                         bg-white p-12
+                        dark:border-slate-700 dark:bg-slate-800
                     "
                 >
                     <LoaderCircle
                         size={32}
                         className="
                             animate-spin text-slate-600
+                            dark:text-slate-300
                         "
                     />
 
-                    <p className="text-sm text-gray-500">
+                    <p className="text-sm text-gray-500 dark:text-slate-400">
                         Carregando categorias...
                     </p>
                 </div>
@@ -366,12 +378,14 @@ export default function CategoriasPage() {
                     className="
                         rounded-xl border border-red-200
                         bg-red-50 p-5
+                        dark:border-red-900 dark:bg-red-950/50
                     "
                 >
                     <div
                         className="
                             flex items-center gap-2
                             text-sm text-red-700
+                            dark:text-red-300
                         "
                     >
                         <AlertTriangle
@@ -391,6 +405,7 @@ export default function CategoriasPage() {
                             px-4 py-2 text-sm
                             font-medium text-red-700
                             hover:bg-red-100
+                            dark:border-red-900 dark:text-red-300 dark:hover:bg-red-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 transition-colors dark:bg-red-950
                         "
                     >
                         Tentar novamente
@@ -406,6 +421,7 @@ export default function CategoriasPage() {
                         overflow-hidden rounded-xl
                         border border-gray-200
                         bg-white shadow-sm
+                        dark:border-slate-700 dark:bg-slate-800
                     "
                 >
 
@@ -416,12 +432,14 @@ export default function CategoriasPage() {
                             flex items-center
                             justify-between
                             border-b border-gray-200 p-5
+                            dark:border-slate-700
                         "
                     >
                         <div>
                             <h2
                                 className="
                                     font-semibold text-gray-900
+                                    dark:text-slate-100
                                 "
                             >
                                 Categorias cadastradas
@@ -430,6 +448,7 @@ export default function CategoriasPage() {
                             <p
                                 className="
                                     mt-1 text-sm text-gray-500
+                                    dark:text-slate-400
                                 "
                             >
                                 {categoriasFiltradas.length}
@@ -439,7 +458,7 @@ export default function CategoriasPage() {
 
                         <Tags
                             size={22}
-                            className="text-gray-400"
+                            className="text-gray-400 dark:text-slate-400"
                         />
                     </div>
 
@@ -456,12 +475,13 @@ export default function CategoriasPage() {
                         >
                             <Tags
                                 size={40}
-                                className="text-gray-300"
+                                className="text-gray-300 dark:text-slate-500"
                             />
 
                             <h3
                                 className="
                                     font-medium text-gray-700
+                                    dark:text-slate-300
                                 "
                             >
                                 {categorias.length === 0
@@ -469,7 +489,7 @@ export default function CategoriasPage() {
                                     : 'Nenhuma categoria encontrada'}
                             </h3>
 
-                            <p className="text-sm text-gray-500">
+                            <p className="text-sm text-gray-500 dark:text-slate-400">
                                 {categorias.length === 0
                                     ? 'Cadastre uma categoria para começar.'
                                     : 'Tente utilizar outro termo na busca.'}
@@ -491,6 +511,7 @@ export default function CategoriasPage() {
                                     text-sm font-medium
                                     text-gray-700
                                     hover:bg-gray-50
+                                    dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 transition-colors
                                 "
                             >
                                 {categorias.length === 0
@@ -511,6 +532,7 @@ export default function CategoriasPage() {
                                     className="
                                         bg-gray-50 text-xs
                                         font-medium text-gray-600
+                                        dark:bg-slate-900/50 dark:text-slate-300
                                     "
                                 >
                                     <tr>
@@ -540,6 +562,7 @@ export default function CategoriasPage() {
                                 <tbody
                                     className="
                                         divide-y divide-gray-200
+                                        dark:divide-slate-700
                                     "
                                 >
                                     {categoriasFiltradas.map(
@@ -548,6 +571,7 @@ export default function CategoriasPage() {
                                                 key={categoria.id}
                                                 className="
                                                     hover:bg-gray-50
+                                                    dark:hover:bg-slate-700/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 transition-colors
                                                 "
                                             >
                                                 <td
@@ -555,6 +579,7 @@ export default function CategoriasPage() {
                                                         px-5 py-4
                                                         text-sm
                                                         text-gray-500
+                                                        dark:text-slate-400
                                                     "
                                                 >
                                                     #{categoria.id}
@@ -576,6 +601,7 @@ export default function CategoriasPage() {
                                                                 shrink-0 rounded-lg
                                                                 bg-slate-100 p-2
                                                                 text-slate-600
+                                                                dark:bg-slate-700 dark:text-slate-300
                                                             "
                                                         >
                                                             <Tags size={18} />
@@ -586,6 +612,7 @@ export default function CategoriasPage() {
                                                                 break-words
                                                                 text-sm font-medium
                                                                 text-gray-900
+                                                                dark:text-slate-100
                                                             "
                                                         >
                                                             {categoria.nome}
@@ -598,6 +625,7 @@ export default function CategoriasPage() {
                                                         max-w-md break-words
                                                         px-5 py-4 text-sm
                                                         text-gray-600
+                                                        dark:text-slate-300
                                                     "
                                                 >
                                                     {categoria.descricao || '—'}
@@ -625,6 +653,7 @@ export default function CategoriasPage() {
                                                             rounded-lg p-2
                                                             text-red-600
                                                             hover:bg-red-50
+                                                            dark:text-red-400 dark:hover:bg-red-950/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 transition-colors
                                                         "
                                                     >
                                                         <Trash2 size={18} />
@@ -645,6 +674,7 @@ export default function CategoriasPage() {
                             border-t border-gray-200
                             px-5 py-4 text-sm
                             text-gray-500
+                            dark:border-slate-700 dark:text-slate-400
                         "
                     >
                         Exibindo {categoriasFiltradas.length}

@@ -1,4 +1,3 @@
-
 import {
   Receipt,
   Eye,
@@ -33,6 +32,13 @@ interface HistoricoVendaTableProps {
   onCancelar: (venda: VendaResponse) => void;
 }
 
+const CLASSE_FOCO = `
+  transition-colors
+  focus-visible:outline-2
+  focus-visible:outline-offset-2
+  focus-visible:outline-blue-500
+`;
+
 export default function HistoricoVendaTable({
   vendas,
   carregando,
@@ -43,34 +49,72 @@ export default function HistoricoVendaTable({
   onReimprimir,
   onCancelar,
 }: HistoricoVendaTableProps) {
-  const classeCabecalho =
-    'px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500';
+  const classeCabecalho = `
+    px-4 py-3 text-left text-xs font-semibold
+    uppercase tracking-wide
+    text-slate-500 dark:text-slate-400
+  `;
 
-  const classeCelula =
-    'px-4 py-4 text-sm text-slate-700';
+  const classeCelula = `
+    px-4 py-4 text-sm
+    text-slate-700 dark:text-slate-200
+  `;
 
   const classeAcao = `
-    rounded-lg border border-slate-200 p-2
-    transition disabled:cursor-not-allowed
+    rounded-lg border border-slate-200
+    dark:border-slate-600
+    p-2
+    disabled:cursor-not-allowed
     disabled:opacity-40
+    ${CLASSE_FOCO}
   `;
 
   return (
     <section
       aria-busy={carregando}
-      className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+      className="
+        overflow-hidden rounded-xl
+        border border-slate-200
+        dark:border-slate-700
+        bg-white dark:bg-slate-800
+        shadow-sm
+      "
     >
-      <div className="flex items-center gap-3 border-b border-slate-200 p-5">
-        <div className="rounded-lg bg-blue-50 p-2.5 text-blue-600">
+      <div
+        className="
+          flex items-center gap-3
+          border-b border-slate-200
+          dark:border-slate-700
+          p-5
+        "
+      >
+        <div
+          className="
+            rounded-lg bg-blue-50
+            dark:bg-blue-950/50
+            p-2.5 text-blue-600
+            dark:text-blue-400
+          "
+        >
           <Receipt size={21} />
         </div>
 
         <div>
-          <h2 className="text-lg font-semibold text-slate-800">
+          <h2
+            className="
+              text-lg font-semibold
+              text-slate-800 dark:text-slate-100
+            "
+          >
             Histórico de vendas
           </h2>
 
-          <p className="mt-1 text-sm text-slate-500">
+          <p
+            className="
+              mt-1 text-sm text-slate-500
+              dark:text-slate-400
+            "
+          >
             Consulte os registros e detalhes das vendas.
           </p>
         </div>
@@ -79,32 +123,58 @@ export default function HistoricoVendaTable({
       {carregando ? (
         <div
           role="status"
-          className="flex min-h-64 flex-col items-center justify-center gap-3 p-6"
+          className="
+            flex min-h-64 flex-col items-center
+            justify-center gap-3 p-6
+          "
         >
           <LoaderCircle
             size={32}
-            className="animate-spin text-blue-600"
+            className="
+              animate-spin text-blue-600
+              dark:text-blue-400
+            "
           />
 
-          <p className="text-sm text-slate-500">
+          <p
+            className="
+              text-sm text-slate-500
+              dark:text-slate-400
+            "
+          >
             Carregando vendas...
           </p>
         </div>
       ) : erro ? (
         <div
           role="alert"
-          className="flex min-h-64 flex-col items-center justify-center gap-3 p-6 text-center"
+          className="
+            flex min-h-64 flex-col items-center
+            justify-center gap-3 p-6 text-center
+          "
         >
           <AlertCircle
             size={36}
-            className="text-red-500"
+            className="
+              text-red-500 dark:text-red-400
+            "
           />
 
-          <h3 className="font-semibold text-slate-800">
+          <h3
+            className="
+              font-semibold text-slate-800
+              dark:text-slate-100
+            "
+          >
             Não foi possível carregar as vendas
           </h3>
 
-          <p className="text-sm text-slate-500">
+          <p
+            className="
+              text-sm text-slate-500
+              dark:text-slate-400
+            "
+          >
             {erro}
           </p>
 
@@ -112,33 +182,69 @@ export default function HistoricoVendaTable({
             type="button"
             onClick={onRetry}
             disabled={bloqueado}
-            className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+            className={`
+              flex items-center gap-2 rounded-lg
+              bg-blue-600 px-4 py-2
+              text-sm font-medium text-white
+              hover:bg-blue-700
+              disabled:cursor-not-allowed
+              disabled:opacity-50
+              ${CLASSE_FOCO}
+            `}
           >
             <RefreshCw size={16} />
             Tentar novamente
           </button>
         </div>
       ) : vendas.length === 0 ? (
-        <div className="flex min-h-64 flex-col items-center justify-center gap-3 p-6 text-center">
-          <div className="rounded-full bg-slate-100 p-4">
+        <div
+          className="
+            flex min-h-64 flex-col items-center
+            justify-center gap-3 p-6 text-center
+          "
+        >
+          <div
+            className="
+              rounded-full bg-slate-100
+              dark:bg-slate-700 p-4
+            "
+          >
             <Inbox
               size={32}
-              className="text-slate-400"
+              className="
+                text-slate-400 dark:text-slate-300
+              "
             />
           </div>
 
-          <h3 className="font-semibold text-slate-800">
+          <h3
+            className="
+              font-semibold text-slate-800
+              dark:text-slate-100
+            "
+          >
             Nenhuma venda encontrada
           </h3>
 
-          <p className="text-sm text-slate-500">
+          <p
+            className="
+              text-sm text-slate-500
+              dark:text-slate-400
+            "
+          >
             Não existem vendas para os filtros selecionados.
           </p>
         </div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[1000px]">
-            <thead className="border-b border-slate-200 bg-slate-50">
+            <thead
+              className="
+                border-b border-slate-200
+                dark:border-slate-700
+                bg-slate-50 dark:bg-slate-900/50
+              "
+            >
               <tr>
                 <th scope="col" className={classeCabecalho}>
                   Venda
@@ -174,7 +280,12 @@ export default function HistoricoVendaTable({
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-slate-100">
+            <tbody
+              className="
+                divide-y divide-slate-100
+                dark:divide-slate-700
+              "
+            >
               {vendas.map((venda) => {
                 const cancelada =
                   venda.status === 'CANCELADA';
@@ -191,10 +302,19 @@ export default function HistoricoVendaTable({
                 return (
                   <tr
                     key={venda.id}
-                    className="transition hover:bg-slate-50"
+                    className="
+                      transition-colors
+                      hover:bg-slate-50
+                      dark:hover:bg-slate-700/50
+                    "
                   >
                     <td className={classeCelula}>
-                      <span className="font-semibold text-slate-800">
+                      <span
+                        className="
+                          font-semibold text-slate-800
+                          dark:text-slate-100
+                        "
+                      >
                         {numeroVenda}
                       </span>
                     </td>
@@ -217,8 +337,8 @@ export default function HistoricoVendaTable({
                       <span
                         className={
                           venda.desconto > 0
-                            ? 'font-medium text-amber-600'
-                            : 'text-slate-400'
+                            ? 'font-medium text-amber-600 dark:text-amber-400'
+                            : 'text-slate-400 dark:text-slate-400'
                         }
                       >
                         {formatarMoedaComprovante(
@@ -228,7 +348,12 @@ export default function HistoricoVendaTable({
                     </td>
 
                     <td className={classeCelula}>
-                      <span className="whitespace-nowrap font-semibold text-slate-800">
+                      <span
+                        className="
+                          whitespace-nowrap font-semibold
+                          text-slate-800 dark:text-slate-100
+                        "
+                      >
                         {formatarMoedaComprovante(
                           venda.valorTotal,
                         )}
@@ -237,11 +362,15 @@ export default function HistoricoVendaTable({
 
                     <td className={classeCelula}>
                       <span
-                        className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
-                          cancelada
-                            ? 'bg-red-100 text-red-700'
-                            : 'bg-emerald-100 text-emerald-700'
-                        }`}
+                        className={`
+                          inline-flex rounded-full
+                          px-2.5 py-1 text-xs font-medium
+                          ${
+                            cancelada
+                              ? 'bg-red-100 text-red-700 dark:bg-red-950/50 dark:text-red-300'
+                              : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'
+                          }
+                        `}
                       >
                         {obterRotuloStatusVenda(
                           venda.status,
@@ -257,7 +386,13 @@ export default function HistoricoVendaTable({
                           aria-label={`Visualizar venda ${numeroVenda}`}
                           disabled={bloqueado}
                           onClick={() => onDetalhes(venda)}
-                          className={`${classeAcao} text-blue-600 hover:bg-blue-50`}
+                          className={`
+                            ${classeAcao}
+                            text-blue-600
+                            dark:text-blue-400
+                            enabled:hover:bg-blue-50
+                            dark:enabled:hover:bg-blue-950/50
+                          `}
                         >
                           <Eye size={17} />
                         </button>
@@ -268,7 +403,13 @@ export default function HistoricoVendaTable({
                           aria-label={`Reimprimir venda ${numeroVenda}`}
                           disabled={bloqueado}
                           onClick={() => onReimprimir(venda)}
-                          className={`${classeAcao} text-slate-600 hover:bg-slate-100`}
+                          className={`
+                            ${classeAcao}
+                            text-slate-600
+                            dark:text-slate-300
+                            enabled:hover:bg-slate-100
+                            dark:enabled:hover:bg-slate-700
+                          `}
                         >
                           <Printer size={17} />
                         </button>
@@ -286,7 +427,13 @@ export default function HistoricoVendaTable({
                             venda.status !== 'CONCLUIDA'
                           }
                           onClick={() => onCancelar(venda)}
-                          className={`${classeAcao} text-red-600 hover:bg-red-50`}
+                          className={`
+                            ${classeAcao}
+                            text-red-600
+                            dark:text-red-400
+                            enabled:hover:bg-red-50
+                            dark:enabled:hover:bg-red-950/50
+                          `}
                         >
                           <Ban size={17} />
                         </button>

@@ -103,17 +103,27 @@ export default function MovimentacoesFiltros({
 
     const classeCampo = `
         w-full rounded-lg border border-gray-300
-        bg-white px-3 py-2.5 text-sm
-        text-gray-700 outline-none
+        dark:border-slate-600
+        bg-white dark:bg-slate-900
+        px-3 py-2.5 text-sm
+        text-gray-700 dark:text-slate-100
+        outline-none
         focus:border-slate-500
+        dark:focus:border-blue-500
+        focus:ring-2 focus:ring-blue-500/40
         disabled:bg-gray-100
+        dark:disabled:bg-slate-700
+        disabled:opacity-60
+        disabled:cursor-not-allowed
     `;
 
     return (
         <section
             className="
                 rounded-xl border border-gray-200
-                bg-white p-5 shadow-sm
+                dark:border-slate-700
+                bg-white dark:bg-slate-800
+                p-5 shadow-sm
             "
         >
 
@@ -123,13 +133,15 @@ export default function MovimentacoesFiltros({
 
                 <ListFilter
                     size={20}
-                    className="text-gray-500"
+                    className="
+                        text-gray-500 dark:text-slate-400
+                    "
                 />
 
                 <h2
                     className="
                         text-base font-semibold
-                        text-gray-900
+                        text-gray-900 dark:text-slate-100
                     "
                 >
                     Filtros de movimentações
@@ -153,6 +165,7 @@ export default function MovimentacoesFiltros({
                             className="
                                 mb-1 block text-sm
                                 font-medium text-gray-700
+                                dark:text-slate-300
                             "
                         >
                             Produto
@@ -198,6 +211,7 @@ export default function MovimentacoesFiltros({
                             className="
                                 mb-1 block text-sm
                                 font-medium text-gray-700
+                                dark:text-slate-300
                             "
                         >
                             Tipo de movimentação
@@ -237,6 +251,7 @@ export default function MovimentacoesFiltros({
                             className="
                                 mb-1 block text-sm
                                 font-medium text-gray-700
+                                dark:text-slate-300
                             "
                         >
                             Data inicial
@@ -262,6 +277,7 @@ export default function MovimentacoesFiltros({
                             className="
                                 mb-1 block text-sm
                                 font-medium text-gray-700
+                                dark:text-slate-300
                             "
                         >
                             Data final
@@ -288,7 +304,10 @@ export default function MovimentacoesFiltros({
                         className="
                             mt-4 flex items-center gap-2
                             rounded-lg border border-red-200
-                            bg-red-50 p-3 text-sm text-red-700
+                            dark:border-red-900
+                            bg-red-50 dark:bg-red-950/50
+                            p-3 text-sm
+                            text-red-700 dark:text-red-300
                         "
                     >
                         <AlertTriangle
@@ -306,7 +325,8 @@ export default function MovimentacoesFiltros({
                     className="
                         mt-5 flex flex-wrap items-center
                         justify-end gap-3
-                        border-t border-gray-100 pt-4
+                        border-t border-gray-100
+                        dark:border-slate-700 pt-4
                     "
                 >
                     <button
@@ -316,10 +336,17 @@ export default function MovimentacoesFiltros({
                         className="
                             flex items-center gap-2
                             rounded-lg border border-gray-300
+                            dark:border-slate-600
                             px-4 py-2.5 text-sm font-medium
-                            text-gray-700 hover:bg-gray-50
+                            text-gray-700 dark:text-slate-300
+                            hover:bg-gray-50
+                            dark:hover:bg-slate-700/50
                             disabled:cursor-not-allowed
                             disabled:opacity-50
+                            transition-colors
+                            focus-visible:outline-2
+                            focus-visible:outline-offset-2
+                            focus-visible:outline-blue-500
                         "
                     >
                         <X size={16} />
@@ -333,10 +360,16 @@ export default function MovimentacoesFiltros({
                         className="
                             flex items-center gap-2
                             rounded-lg bg-slate-800
+                            dark:bg-blue-600
                             px-4 py-2.5 text-sm font-medium
                             text-white hover:bg-slate-700
+                            dark:hover:bg-blue-700
                             disabled:cursor-not-allowed
                             disabled:opacity-50
+                            transition-colors
+                            focus-visible:outline-2
+                            focus-visible:outline-offset-2
+                            focus-visible:outline-blue-500
                         "
                     >
                         <Search size={16} />
@@ -348,7 +381,12 @@ export default function MovimentacoesFiltros({
                 </div>
 
                 {possuiFiltros && (
-                    <p className="mt-3 text-xs text-gray-500">
+                    <p
+                        className="
+                            mt-3 text-xs text-gray-500
+                            dark:text-slate-400
+                        "
+                    >
                         Clique em Aplicar filtros para atualizar
                         os resultados com os critérios selecionados.
                     </p>

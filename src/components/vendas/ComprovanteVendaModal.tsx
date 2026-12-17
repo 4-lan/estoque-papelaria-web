@@ -31,6 +31,13 @@ type ComprovanteVendaModalProps = { venda: VendaResponse } & (
     | { modo: 'HISTORICO'; onClose: () => void; onNovaVenda?: never }
 );
 
+const CLASSE_FOCO = `
+    transition-colors
+    focus-visible:outline-2
+    focus-visible:outline-offset-2
+    focus-visible:outline-blue-500
+`;
+
 export default function ComprovanteVendaModal({
     venda,
     modo = 'PDV',
@@ -71,39 +78,80 @@ export default function ComprovanteVendaModal({
 
     return (
 
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div
+            className="
+                fixed inset-0 z-50 flex
+                items-center justify-center
+                bg-black/50 dark:bg-black/70
+                p-4
+            "
+        >
 
             <section
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="titulo-comprovante"
-                className="flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-xl bg-white shadow-xl"
+                className="
+                    flex max-h-[92vh] w-full max-w-xl
+                    flex-col overflow-hidden rounded-xl
+                    bg-white dark:bg-slate-800
+                    shadow-xl
+                "
             >
 
                 {/* Cabeçalho */}
 
-                <div className="border-b border-gray-200 p-6 text-center">
+                <div
+                    className="
+                        shrink-0 border-b border-gray-200
+                        dark:border-slate-700
+                        p-6 text-center
+                    "
+                >
 
-                    <div className={`mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full ${
-                        vendaCancelada
-                            ? 'bg-red-100'
-                            : historico ? 'bg-blue-100' : 'bg-green-100'
-                    }`}>
+                    <div
+                        className={`
+                            mx-auto mb-3 flex h-16 w-16
+                            items-center justify-center
+                            rounded-full
+                            ${
+                                vendaCancelada
+                                    ? 'bg-red-100 dark:bg-red-950/50'
+                                    : historico
+                                        ? 'bg-blue-100 dark:bg-blue-950/50'
+                                        : 'bg-green-100 dark:bg-green-950/50'
+                            }
+                        `}
+                    >
 
                         {vendaCancelada ? (
 
                             <AlertTriangle
                                 size={36}
-                                className="text-red-600"
+                                className="
+                                    text-red-600
+                                    dark:text-red-400
+                                "
                             />
 
                         ) : historico ? (
-                            <Receipt size={36} className="text-blue-600" />
+
+                            <Receipt
+                                size={36}
+                                className="
+                                    text-blue-600
+                                    dark:text-blue-400
+                                "
+                            />
+
                         ) : (
 
                             <CheckCircle2
                                 size={36}
-                                className="text-green-600"
+                                className="
+                                    text-green-600
+                                    dark:text-green-400
+                                "
                             />
 
                         )}
@@ -112,28 +160,49 @@ export default function ComprovanteVendaModal({
 
                     <h2
                         id="titulo-comprovante"
-                        className={`text-2xl font-bold ${
-                            vendaCancelada
-                                ? 'text-red-700'
-                                : historico ? 'text-blue-700' : 'text-green-700'
-                        }`}
+                        className={`
+                            text-2xl font-bold
+                            ${
+                                vendaCancelada
+                                    ? 'text-red-700 dark:text-red-400'
+                                    : historico
+                                        ? 'text-blue-700 dark:text-blue-400'
+                                        : 'text-green-700 dark:text-green-400'
+                            }
+                        `}
                     >
 
                         {vendaCancelada
                             ? 'Venda cancelada'
-                            : historico ? 'Comprovante de venda' : 'Venda realizada com sucesso!'}
+                            : historico
+                                ? 'Comprovante de venda'
+                                : 'Venda realizada com sucesso!'}
 
                     </h2>
 
-                    <p className="mt-2 text-sm text-gray-500">
+                    <p
+                        className="
+                            mt-2 text-sm text-gray-500
+                            dark:text-slate-400
+                        "
+                    >
 
                         {vendaCancelada
                             ? 'Esta venda foi cancelada.'
-                            : historico ? 'Consulta do comprovante registrado.' : 'A venda foi registrada e o estoque atualizado.'}
+                            : historico
+                                ? 'Consulta do comprovante registrado.'
+                                : 'A venda foi registrada e o estoque atualizado.'}
 
                     </p>
 
-                    <span className="mt-3 inline-flex rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-700">
+                    <span
+                        className="
+                            mt-3 inline-flex rounded-full
+                            bg-slate-100 dark:bg-slate-700
+                            px-3 py-1 text-sm font-semibold
+                            text-slate-700 dark:text-slate-200
+                        "
+                    >
 
                         Venda {formatarNumeroVenda(venda.id)}
 
@@ -143,7 +212,13 @@ export default function ComprovanteVendaModal({
 
                 {/* Conteúdo */}
 
-                <div className="overflow-y-auto bg-gray-100 p-5">
+                <div
+                    className="
+                        min-h-0 flex-1 overflow-y-auto
+                        bg-gray-100 dark:bg-slate-900
+                        p-5
+                    "
+                >
 
                     {/* Erro de impressão */}
 
@@ -151,16 +226,32 @@ export default function ComprovanteVendaModal({
 
                         <div
                             role="alert"
-                            className="mb-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3"
+                            className="
+                                mb-4 flex items-start gap-2
+                                rounded-lg border border-red-200
+                                dark:border-red-900
+                                bg-red-50 dark:bg-red-950/50
+                                p-3
+                            "
                         >
 
                             <AlertTriangle
                                 size={19}
-                                className="shrink-0 text-red-600"
+                                className="
+                                    shrink-0 text-red-600
+                                    dark:text-red-400
+                                "
                             />
 
-                            <p className="flex-1 text-sm text-red-700">
+                            <p
+                                className="
+                                    flex-1 text-sm text-red-700
+                                    dark:text-red-300
+                                "
+                            >
+
                                 {erroImpressao}
+
                             </p>
 
                             <button
@@ -169,7 +260,14 @@ export default function ComprovanteVendaModal({
                                     setErroImpressao('')
                                 }
                                 aria-label="Fechar erro de impressão"
-                                className="text-red-500 hover:text-red-700"
+                                className={`
+                                    shrink-0 rounded
+                                    text-red-500
+                                    dark:text-red-400
+                                    hover:text-red-700
+                                    dark:hover:text-red-200
+                                    ${CLASSE_FOCO}
+                                `}
                             >
 
                                 <X size={17} />
@@ -180,9 +278,17 @@ export default function ComprovanteVendaModal({
 
                     )}
 
-                    {/* Comprovante */}
+                    {/* Comprovante - aparência de papel preservada */}
 
-                    <article className="mx-auto max-w-md rounded-sm border border-gray-200 bg-white p-5 shadow-sm">
+                    <article
+                        className="
+                            mx-auto max-w-md rounded-sm
+                            border border-gray-200
+                            bg-white p-5 text-gray-900
+                            shadow-sm
+                            [color-scheme:light]
+                        "
+                    >
 
                         {/* Identificação da papelaria */}
 
@@ -496,7 +602,7 @@ export default function ComprovanteVendaModal({
 
                             </p>
 
-                            <p className="mt-3 text-[10px] text-gray-400">
+                            <p className="mt-3 text-[10px] text-gray-500">
 
                                 Este comprovante não possui valor fiscal.
 
@@ -510,9 +616,22 @@ export default function ComprovanteVendaModal({
 
                 {/* Botões de ação */}
 
-                <div className="border-t border-gray-200 p-5">
+                <div
+                    className="
+                        shrink-0 border-t border-gray-200
+                        dark:border-slate-700
+                        bg-white dark:bg-slate-800
+                        p-5
+                    "
+                >
 
-                    <div className="mb-4 flex items-start gap-2 text-xs text-gray-500">
+                    <div
+                        className="
+                            mb-4 flex items-start gap-2
+                            text-xs text-gray-500
+                            dark:text-slate-400
+                        "
+                    >
 
                         <Receipt
                             size={16}
@@ -533,7 +652,19 @@ export default function ComprovanteVendaModal({
                         <button
                             type="button"
                             onClick={handleImprimir}
-                            className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-3 font-medium text-gray-700 transition hover:bg-gray-100"
+                            className={`
+                                flex flex-1 items-center
+                                justify-center gap-2 rounded-lg
+                                border border-gray-300
+                                dark:border-slate-600
+                                bg-white dark:bg-slate-800
+                                px-4 py-3 font-medium
+                                text-gray-700
+                                dark:text-slate-200
+                                hover:bg-gray-100
+                                dark:hover:bg-slate-700
+                                ${CLASSE_FOCO}
+                            `}
                         >
 
                             <Printer size={20} />
@@ -545,10 +676,23 @@ export default function ComprovanteVendaModal({
                         <button
                             type="button"
                             onClick={historico ? onClose : onNovaVenda}
-                            className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-3 font-semibold text-white transition ${historico ? 'bg-slate-800 hover:bg-slate-900' : 'bg-green-600 hover:bg-green-700'}`}
+                            className={`
+                                flex flex-1 items-center
+                                justify-center gap-2
+                                rounded-lg px-4 py-3
+                                font-semibold text-white
+                                ${CLASSE_FOCO}
+                                ${
+                                    historico
+                                        ? 'bg-slate-800 hover:bg-slate-900 dark:bg-blue-600 dark:hover:bg-blue-700'
+                                        : 'bg-green-600 hover:bg-green-700 dark:bg-green-700 dark:hover:bg-green-800'
+                                }
+                            `}
                         >
 
-                            {historico ? <X size={20} /> : <ShoppingCart size={20} />}
+                            {historico
+                                ? <X size={20} />
+                                : <ShoppingCart size={20} />}
 
                             {historico ? 'Fechar' : 'Nova venda'}
 

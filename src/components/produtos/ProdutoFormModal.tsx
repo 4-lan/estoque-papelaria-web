@@ -292,11 +292,13 @@ export default function ProdutoFormModal({
     }
 
     const classeInput = `
-        w-full rounded-lg border border-gray-300
+        w-full rounded-lg border border-gray-300 dark:border-slate-600
+        bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100
+        placeholder:text-gray-400 dark:placeholder:text-slate-400
         px-3 py-2.5 text-sm outline-none
-        focus:border-slate-500
-        focus:ring-2 focus:ring-slate-200
-        disabled:bg-gray-100
+        focus:border-slate-500 dark:focus:border-blue-500
+        focus:ring-2 focus:ring-slate-200 dark:focus:ring-blue-500/30
+        disabled:bg-gray-100 dark:disabled:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-60
     `;
 
     const camposBloqueados =
@@ -306,7 +308,7 @@ export default function ProdutoFormModal({
         <div
             className="
                 fixed inset-0 z-50 flex items-center
-                justify-center bg-black/50 p-4
+                justify-center bg-black/50 dark:bg-black/70 p-4
             "
         >
             <div
@@ -315,7 +317,7 @@ export default function ProdutoFormModal({
                 aria-labelledby="titulo-produto-modal"
                 className="
                     flex max-h-[90vh] w-full max-w-2xl
-                    flex-col rounded-xl bg-white shadow-xl
+                    flex-col rounded-xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 shadow-xl
                 "
             >
                 {/* Cabeçalho */}
@@ -323,7 +325,7 @@ export default function ProdutoFormModal({
                 <div
                     className="
                         flex items-start justify-between
-                        border-b border-gray-200 p-6
+                        border-b border-gray-200 dark:border-slate-700 p-6
                     "
                 >
                     <div>
@@ -331,7 +333,7 @@ export default function ProdutoFormModal({
                             id="titulo-produto-modal"
                             className="
                                 text-xl font-semibold
-                                text-gray-900
+                                text-gray-900 dark:text-slate-100
                             "
                         >
                             {editando
@@ -339,7 +341,7 @@ export default function ProdutoFormModal({
                                 : 'Novo produto'}
                         </h2>
 
-                        <p className="mt-1 text-sm text-gray-500">
+                        <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">
                             {editando
                                 ? 'Atualize os dados do produto.'
                                 : 'Preencha os dados para cadastrar um produto.'}
@@ -352,9 +354,10 @@ export default function ProdutoFormModal({
                         disabled={salvando}
                         aria-label="Fechar formulário"
                         className="
-                            rounded-lg p-2 text-gray-500
-                            hover:bg-gray-100
+                            rounded-lg p-2 text-gray-500 dark:text-slate-400
+                            hover:bg-gray-100 dark:hover:bg-slate-700
                             disabled:opacity-50
+                            transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500
                         "
                     >
                         <X size={20} />
@@ -363,9 +366,10 @@ export default function ProdutoFormModal({
 
                 {carregando ? (
                     <div
+                        role="status"
                         className="
                             flex items-center justify-center
-                            gap-2 p-12 text-gray-500
+                            gap-2 p-12 text-gray-500 dark:text-slate-400
                         "
                     >
                         <LoaderCircle
@@ -389,8 +393,8 @@ export default function ProdutoFormModal({
                                     role="alert"
                                     className="
                                         flex items-start gap-2
-                                        rounded-lg border border-red-200
-                                        bg-red-50 p-3 text-sm text-red-700
+                                        rounded-lg border border-red-200 dark:border-red-900
+                                        bg-red-50 dark:bg-red-950/50 p-3 text-sm text-red-700 dark:text-red-300
                                     "
                                 >
                                     <AlertTriangle
@@ -407,7 +411,7 @@ export default function ProdutoFormModal({
                             <div>
                                 <label
                                     htmlFor="produto-nome"
-                                    className="mb-1 block text-sm font-medium"
+                                    className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
                                 >
                                     Nome do produto *
                                 </label>
@@ -435,7 +439,7 @@ export default function ProdutoFormModal({
                             <div>
                                 <label
                                     htmlFor="produto-descricao"
-                                    className="mb-1 block text-sm font-medium"
+                                    className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
                                 >
                                     Descrição
                                 </label>
@@ -464,7 +468,7 @@ export default function ProdutoFormModal({
                                 <div>
                                     <label
                                         htmlFor="produto-codigo"
-                                        className="mb-1 block text-sm font-medium"
+                                        className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
                                     >
                                         Código
                                     </label>
@@ -491,7 +495,7 @@ export default function ProdutoFormModal({
                                 <div>
                                     <label
                                         htmlFor="produto-categoria"
-                                        className="mb-1 block text-sm font-medium"
+                                        className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
                                     >
                                         Categoria *
                                     </label>
@@ -529,7 +533,7 @@ export default function ProdutoFormModal({
                                 <div>
                                     <label
                                         htmlFor="produto-custo"
-                                        className="mb-1 block text-sm font-medium"
+                                        className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
                                     >
                                         Preço de custo (R$) *
                                     </label>
@@ -558,7 +562,7 @@ export default function ProdutoFormModal({
                                 <div>
                                     <label
                                         htmlFor="produto-venda"
-                                        className="mb-1 block text-sm font-medium"
+                                        className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
                                     >
                                         Preço de venda (R$) *
                                     </label>
@@ -587,7 +591,7 @@ export default function ProdutoFormModal({
                                 <div>
                                     <label
                                         htmlFor="produto-estoque-minimo"
-                                        className="mb-1 block text-sm font-medium"
+                                        className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
                                     >
                                         Estoque mínimo *
                                     </label>
@@ -616,8 +620,8 @@ export default function ProdutoFormModal({
                                 !erroCarregamento && (
                                     <div
                                         className="
-                                            rounded-lg bg-amber-50
-                                            p-3 text-sm text-amber-800
+                                            rounded-lg bg-amber-50 dark:bg-amber-950/50
+                                            p-3 text-sm text-amber-800 dark:text-amber-300
                                         "
                                     >
                                         Nenhuma categoria cadastrada.
@@ -631,8 +635,8 @@ export default function ProdutoFormModal({
                             <div
                                 className="
                                     flex items-start gap-2
-                                    rounded-lg bg-blue-50
-                                    p-3 text-sm text-blue-700
+                                    rounded-lg bg-blue-50 dark:bg-blue-950/50
+                                    p-3 text-sm text-blue-700 dark:text-blue-300
                                 "
                             >
                                 <Info
@@ -651,7 +655,7 @@ export default function ProdutoFormModal({
                         <div
                             className="
                                 flex justify-end gap-3
-                                border-t border-gray-200 p-5
+                                border-t border-gray-200 dark:border-slate-700 p-5
                             "
                         >
                             <button
@@ -659,11 +663,12 @@ export default function ProdutoFormModal({
                                 onClick={onClose}
                                 disabled={salvando}
                                 className="
-                                    rounded-lg border border-gray-300
+                                    rounded-lg border border-gray-300 dark:border-slate-600
                                     px-4 py-2.5 text-sm font-medium
-                                    text-gray-700 hover:bg-gray-50
+                                    text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-700
                                     disabled:opacity-50
-                                "
+                            transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500
+                        "
                             >
                                 Cancelar
                             </button>
@@ -676,12 +681,13 @@ export default function ProdutoFormModal({
                                 }
                                 className="
                                     flex items-center gap-2
-                                    rounded-lg bg-slate-800
+                                    rounded-lg bg-slate-800 dark:bg-blue-600
                                     px-4 py-2.5 text-sm font-medium
-                                    text-white hover:bg-slate-700
+                                    text-white hover:bg-slate-700 dark:hover:bg-blue-700
                                     disabled:cursor-not-allowed
                                     disabled:opacity-50
-                                "
+                            transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500
+                        "
                             >
                                 {salvando ? (
                                     <LoaderCircle
