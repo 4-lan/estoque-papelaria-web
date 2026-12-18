@@ -1,10 +1,14 @@
-import { useEffect, useState } from 'react';
+import {
+    useEffect,
+    useState
+} from 'react';
 
 import {
     ShoppingCart,
     RefreshCw,
     AlertTriangle,
-    Info
+    Info,
+    CheckCircle2
 } from 'lucide-react';
 
 import axios from 'axios';
@@ -13,6 +17,11 @@ import { useAuth } from '../hooks/useAuth';
 import { useCarrinho } from '../hooks/useCarrinho';
 import { useResumoVenda } from '../hooks/useResumoVenda';
 import { useFinalizarVenda } from '../hooks/useFinalizarVenda';
+import { useProtecaoVenda } from '../hooks/useProtecaoVenda';
+
+import {
+    existeProcessamentoVenda
+} from '../utils/protecaoVendaUtils';
 
 import {
     listarProdutos
@@ -31,6 +40,7 @@ import CarrinhoVenda from '../components/vendas/CarrinhoVenda';
 import ResumoVenda from '../components/vendas/ResumoVenda';
 import PagamentoVendaModal from '../components/vendas/PagamentoVendaModal';
 import ComprovanteVendaModal from '../components/vendas/ComprovanteVendaModal';
+import VendaPendenteCard from '../components/vendas/VendaPendenteCard';
 
 function obterMensagemErro(error: unknown): string {
 
@@ -63,6 +73,13 @@ function obterMensagemErro(error: unknown): string {
         ) {
             return dados.mensagem;
         }
+
+        if (
+            dados &&
+            typeof dados.message === 'string'
+        ) {
+            return dados.message;
+        }
     }
 
     return 'Não foi possível carregar os produtos.';
@@ -84,6 +101,8 @@ export default function VendasPage() {
 
     const finalizacao = useFinalizarVenda();
 
+    const protecaoVenda = useProtecaoVenda();
+
     const [produtos, setProdutos] =
         useState<ProdutoResponse[]>([]);
 
@@ -102,14 +121,61 @@ export default function VendasPage() {
     const [modalPagamentoAberto, setModalPagamentoAberto] =
         useState(false);
 
-    const operacaoBloqueada =
+    const existePendencia =
+        finalizacao.estadoPendencia !== 'AUSENTE';
+
+    const processandoVenda =
         finalizacao.salvando ||
+        protecaoVenda.processandoVenda;
+
+    const pendenciaDesaparecida =
+        finalizacao.pendenciaDesaparecida;
+
+    const exibirPendencia =
+        !pendenciaDesaparecida &&
+        (
+            finalizacao.recuperando ||
+            finalizacao.resultadoIncerto ||
+            (
+                existePendencia &&
+                !finalizacao.salvando
+            )
+        );
+
+    const invalidarPagamento =
         finalizacao.resultadoIncerto ||
+        finalizacao.recuperando ||
+        pendenciaDesaparecida ||
+        (
+            existePendencia &&
+            !finalizacao.salvando
+        ) ||
+        finalizacao.vendaConcluida !== null;
+
+    // Ajustar o estado durante a renderização
+    // quando o pagamento anterior deixa de ser válido.
+
+    if (
+        modalPagamentoAberto &&
+        invalidarPagamento
+    ) {
+        setModalPagamentoAberto(false);
+    }
+
+    const pagamentoVisivel =
+        modalPagamentoAberto &&
+        !invalidarPagamento;
+
+    const operacaoBloqueada =
+        processandoVenda ||
+        finalizacao.resultadoIncerto ||
+        pendenciaDesaparecida ||
+        existePendencia ||
         finalizacao.vendaConcluida !== null;
 
     const interfaceBloqueada =
         operacaoBloqueada ||
-        modalPagamentoAberto ||
+        pagamentoVisivel ||
         carregandoProdutos ||
         Boolean(erroProdutos);
 
@@ -123,10 +189,13 @@ export default function VendasPage() {
 
             try {
 
-                const resposta = await listarProdutos();
+                const resposta =
+                    await listarProdutos();
 
                 if (ativo) {
+
                     setProdutos(resposta);
+
                     setErroProdutos('');
                 }
 
@@ -137,12 +206,12 @@ export default function VendasPage() {
                     setErroProdutos(
                         obterMensagemErro(error)
                     );
-
                 }
 
             } finally {
 
                 if (ativo) {
+
                     setCarregandoProdutos(false);
                 }
             }
@@ -151,6 +220,7 @@ export default function VendasPage() {
         void carregarProdutos();
 
         return () => {
+
             ativo = false;
         };
 
@@ -161,13 +231,17 @@ export default function VendasPage() {
     useEffect(() => {
 
         if (
-            !finalizacao.salvando &&
-            !finalizacao.resultadoIncerto
+            !processandoVenda &&
+            !finalizacao.resultadoIncerto &&
+            !existePendencia &&
+            !pendenciaDesaparecida
         ) {
             return;
         }
 
-        function impedirSaida(event: BeforeUnloadEvent) {
+        function impedirSaida(
+            event: BeforeUnloadEvent
+        ) {
 
             event.preventDefault();
 
@@ -185,12 +259,13 @@ export default function VendasPage() {
                 'beforeunload',
                 impedirSaida
             );
-
         };
 
     }, [
-        finalizacao.salvando,
-        finalizacao.resultadoIncerto
+        processandoVenda,
+        finalizacao.resultadoIncerto,
+        existePendencia,
+        pendenciaDesaparecida
     ]);
 
     // Atualizar catálogo.
@@ -199,13 +274,15 @@ export default function VendasPage() {
 
         if (
             operacaoBloqueada ||
-            modalPagamentoAberto ||
+            existeProcessamentoVenda() ||
+            pagamentoVisivel ||
             carregandoProdutos
         ) {
             return;
         }
 
         setCarregandoProdutos(true);
+
         setErroProdutos('');
 
         setAtualizacao(
@@ -219,7 +296,10 @@ export default function VendasPage() {
         produto: ProdutoResponse
     ) {
 
-        if (interfaceBloqueada) {
+        if (
+            interfaceBloqueada ||
+            existeProcessamentoVenda()
+        ) {
             return;
         }
 
@@ -234,7 +314,8 @@ export default function VendasPage() {
 
         if (
             operacaoBloqueada ||
-            modalPagamentoAberto
+            existeProcessamentoVenda() ||
+            pagamentoVisivel
         ) {
             return;
         }
@@ -252,7 +333,10 @@ export default function VendasPage() {
 
     function abrirPagamento() {
 
-        if (interfaceBloqueada) {
+        if (
+            interfaceBloqueada ||
+            existeProcessamentoVenda()
+        ) {
             return;
         }
 
@@ -290,7 +374,10 @@ export default function VendasPage() {
 
     function fecharPagamento() {
 
-        if (operacaoBloqueada) {
+        if (
+            operacaoBloqueada ||
+            existeProcessamentoVenda()
+        ) {
             return;
         }
 
@@ -299,28 +386,9 @@ export default function VendasPage() {
         finalizacao.limparErro();
     }
 
-    // Registrar venda.
+    // Limpar os dados do atendimento.
 
-    async function confirmarVenda(
-        pagamentos: PagamentoVendaRequest[]
-    ) {
-
-        if (operacaoBloqueada) {
-            return;
-        }
-
-        const venda = await finalizacao.finalizarVenda({
-            itens: carrinho.itens,
-            descontoCentavos: resumo.descontoCentavos,
-            pagamentos,
-            podeConcederDesconto
-        });
-
-        if (!venda) {
-            return;
-        }
-
-        // Limpar somente após a confirmação do backend.
+    function concluirAtendimento() {
 
         setModalPagamentoAberto(false);
 
@@ -329,31 +397,11 @@ export default function VendasPage() {
         resumo.limparDesconto();
 
         setErroPagina('');
-
-        // O comprovante será exibido automaticamente
-        // por meio de finalizacao.vendaConcluida.
     }
 
-    // Iniciar novo atendimento.
+    // Recarregar o catálogo para o próximo atendimento.
 
-    function iniciarNovaVenda() {
-
-        const preparado =
-            finalizacao.prepararNovaVenda();
-
-        if (!preparado) {
-            return;
-        }
-
-        carrinho.limparCarrinho();
-
-        resumo.limparDesconto();
-
-        setModalPagamentoAberto(false);
-
-        setErroPagina('');
-
-        // Recarregar estoque após a venda.
+    function recarregarCatalogo() {
 
         setCarregandoProdutos(true);
 
@@ -362,6 +410,156 @@ export default function VendasPage() {
         setAtualizacao(
             valor => valor + 1
         );
+    }
+
+    // Registrar uma nova venda.
+
+    async function confirmarVenda(
+        pagamentos: PagamentoVendaRequest[]
+    ) {
+
+        if (
+            operacaoBloqueada ||
+            existeProcessamentoVenda() ||
+            !pagamentoVisivel
+        ) {
+            return;
+        }
+
+        const venda =
+            await finalizacao.finalizarVenda({
+
+                itens: carrinho.itens,
+
+                descontoCentavos:
+                    resumo.descontoCentavos,
+
+                pagamentos,
+
+                podeConcederDesconto
+            });
+
+        if (!venda) {
+
+            // Rejeições conhecidas permitem corrigir
+            // o pagamento.
+            //
+            // Resultados incertos invalidam o modal
+            // e protegem o atendimento.
+
+            return;
+        }
+
+        concluirAtendimento();
+    }
+
+    // Recuperar a operação persistida.
+
+    async function recuperarVenda() {
+
+        if (
+            !finalizacao.podeRecuperar ||
+            processandoVenda ||
+            existeProcessamentoVenda()
+        ) {
+            return;
+        }
+
+        setModalPagamentoAberto(false);
+
+        setErroPagina('');
+
+        const venda =
+            await finalizacao.recuperarVenda();
+
+        if (!venda) {
+            return;
+        }
+
+        concluirAtendimento();
+    }
+
+    // Iniciar novo atendimento após venda confirmada.
+
+    function iniciarNovaVenda() {
+
+        if (
+            processandoVenda ||
+            existeProcessamentoVenda() ||
+            pendenciaDesaparecida
+        ) {
+            return;
+        }
+
+        const preparado =
+            finalizacao.prepararNovaVenda();
+
+        if (!preparado) {
+            return;
+        }
+
+        concluirAtendimento();
+
+        recarregarCatalogo();
+    }
+
+    // Encerrar atendimento cujo resultado
+    // não pode mais ser confirmado localmente.
+
+    function encerrarAtendimentoAnterior() {
+
+        if (
+            !pendenciaDesaparecida ||
+            existePendencia ||
+            processandoVenda ||
+            existeProcessamentoVenda()
+        ) {
+            return;
+        }
+
+        const conferenciaConfirmada =
+            window.confirm(
+
+                'A operação anterior não está mais disponível ' +
+                'para recuperação neste navegador.' +
+
+                '\n\n' +
+
+                'Confirme somente se você já verificou o ' +
+                'registro da venda e os pagamentos com ' +
+                'o administrador.' +
+
+                '\n\n' +
+
+                'O carrinho, os descontos e os dados de ' +
+                'pagamento anteriores serão descartados.' +
+
+                '\n\n' +
+
+                'Esta ação não confirma, cancela ou ' +
+                'estorna uma venda no servidor.' +
+
+                '\n\n' +
+
+                'Deseja encerrar o atendimento anterior?'
+            );
+
+        if (!conferenciaConfirmada) {
+            return;
+        }
+
+        const encerrado =
+            finalizacao.encerrarAtendimentoAnterior(
+                conferenciaConfirmada
+            );
+
+        if (!encerrado) {
+            return;
+        }
+
+        concluirAtendimento();
+
+        recarregarCatalogo();
     }
 
     return (
@@ -374,47 +572,23 @@ export default function VendasPage() {
 
                 <div className="flex items-center gap-3">
 
-                    <div
-                        className="
-                            rounded-xl bg-green-100
-                            dark:bg-green-950/50 p-3
-                        "
-                    >
+                    <div className="rounded-xl bg-green-100 dark:bg-green-950/50 p-3">
 
                         <ShoppingCart
                             size={27}
-                            className="
-                                text-green-700
-                                dark:text-green-400
-                            "
+                            className="text-green-700 dark:text-green-400"
                         />
 
                     </div>
 
                     <div>
 
-                        <h1
-                            className="
-                                text-2xl font-bold
-                                text-gray-900
-                                dark:text-slate-100
-                            "
-                        >
-
+                        <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">
                             Nova venda
-
                         </h1>
 
-                        <p
-                            className="
-                                mt-1 text-sm
-                                text-gray-500
-                                dark:text-slate-400
-                            "
-                        >
-
+                        <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">
                             Registre uma nova venda na papelaria.
-
                         </p>
 
                     </div>
@@ -422,13 +596,17 @@ export default function VendasPage() {
                 </div>
 
                 <button
+
                     type="button"
+
                     onClick={atualizarProdutos}
+
                     disabled={
                         operacaoBloqueada ||
-                        modalPagamentoAberto ||
+                        pagamentoVisivel ||
                         carregandoProdutos
                     }
+
                     className="
                         flex items-center gap-2
                         rounded-lg border border-gray-300
@@ -445,15 +623,19 @@ export default function VendasPage() {
                         focus-visible:outline-offset-2
                         focus-visible:outline-blue-500
                     "
+
                 >
 
                     <RefreshCw
+
                         size={17}
+
                         className={
                             carregandoProdutos
                                 ? 'animate-spin'
                                 : ''
                         }
+
                     />
 
                     Atualizar produtos
@@ -464,33 +646,20 @@ export default function VendasPage() {
 
             {/* Identificação do atendente */}
 
-            <div
-                className="
-                    flex flex-wrap items-center
-                    justify-between gap-3
-                    rounded-lg border border-gray-200
-                    dark:border-slate-700
-                    bg-white dark:bg-slate-800
-                    px-4 py-3
-                "
-            >
+            <div className="
+                flex flex-wrap items-center
+                justify-between gap-3
+                rounded-lg border border-gray-200
+                dark:border-slate-700
+                bg-white dark:bg-slate-800
+                px-4 py-3
+            ">
 
-                <div
-                    className="
-                        text-sm text-gray-600
-                        dark:text-slate-300
-                    "
-                >
+                <div className="text-sm text-gray-600 dark:text-slate-300">
 
                     Atendente:
 
-                    <span
-                        className="
-                            ml-2 font-semibold
-                            text-gray-900
-                            dark:text-slate-100
-                        "
-                    >
+                    <span className="ml-2 font-semibold text-gray-900 dark:text-slate-100">
 
                         {usuario?.nome}
 
@@ -498,15 +667,12 @@ export default function VendasPage() {
 
                 </div>
 
-                <span
-                    className="
-                        rounded-full bg-slate-100
-                        dark:bg-slate-700
-                        px-3 py-1 text-xs font-medium
-                        text-slate-700
-                        dark:text-slate-200
-                    "
-                >
+                <span className="
+                    rounded-full bg-slate-100
+                    dark:bg-slate-700
+                    px-3 py-1 text-xs font-medium
+                    text-slate-700 dark:text-slate-200
+                ">
 
                     {podeConcederDesconto
                         ? 'Administrador'
@@ -516,12 +682,66 @@ export default function VendasPage() {
 
             </div>
 
+            {/* Processamento anterior ainda ativo */}
+
+            {protecaoVenda.processandoVenda &&
+                !finalizacao.salvando && (
+
+                    <div
+
+                        role="status"
+
+                        className="
+                            flex items-start gap-3
+                            rounded-lg border border-blue-200
+                            dark:border-blue-900
+                            bg-blue-50 dark:bg-blue-950/50
+                            p-4
+                        "
+
+                    >
+
+                        <RefreshCw
+
+                            size={21}
+
+                            className="
+                                shrink-0 animate-spin
+                                text-blue-600 dark:text-blue-400
+                            "
+
+                        />
+
+                        <div>
+
+                            <h2 className="font-semibold text-blue-900 dark:text-blue-200">
+
+                                Operação em andamento
+
+                            </h2>
+
+                            <p className="mt-1 text-sm text-blue-800 dark:text-blue-300">
+
+                                Aguarde a conclusão da operação
+                                anterior antes de iniciar
+                                outro atendimento.
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                )}
+
             {/* Erro geral */}
 
             {erroPagina && (
 
                 <div
+
                     role="alert"
+
                     className="
                         flex items-start gap-3
                         rounded-lg border border-red-200
@@ -529,22 +749,18 @@ export default function VendasPage() {
                         bg-red-50 dark:bg-red-950/50
                         p-4
                     "
+
                 >
 
                     <AlertTriangle
+
                         size={20}
-                        className="
-                            shrink-0 text-red-600
-                            dark:text-red-400
-                        "
+
+                        className="shrink-0 text-red-600 dark:text-red-400"
+
                     />
 
-                    <p
-                        className="
-                            text-sm text-red-700
-                            dark:text-red-300
-                        "
-                    >
+                    <p className="text-sm text-red-700 dark:text-red-300">
 
                         {erroPagina}
 
@@ -554,72 +770,413 @@ export default function VendasPage() {
 
             )}
 
-            {/* Resultado incerto */}
+            {/* Erro de finalização fora do modal */}
 
-            {finalizacao.resultadoIncerto && (
+            {!pagamentoVisivel &&
+                !exibirPendencia &&
+                !pendenciaDesaparecida &&
+                !finalizacao.vendaConcluida &&
+                finalizacao.erro && (
 
-                <div
+                    <div
+
+                        role="alert"
+
+                        className="
+                            flex items-start gap-3
+                            rounded-lg border border-red-200
+                            dark:border-red-900
+                            bg-red-50 dark:bg-red-950/50
+                            p-4
+                        "
+
+                    >
+
+                        <AlertTriangle
+
+                            size={20}
+
+                            className="shrink-0 text-red-600 dark:text-red-400"
+
+                        />
+
+                        <p className="text-sm text-red-700 dark:text-red-300">
+
+                            {finalizacao.erro}
+
+                        </p>
+
+                    </div>
+
+                )}
+
+            {/* Operação pendente */}
+
+            {exibirPendencia && (
+
+                <VendaPendenteCard
+
+                    operacao={
+                        finalizacao.vendaPendente
+                    }
+
+                    estadoPendencia={
+                        finalizacao.estadoPendencia
+                    }
+
+                    mensagem={
+                        finalizacao.erro
+                    }
+
+                    recuperando={
+                        finalizacao.recuperando
+                    }
+
+                    podeRecuperar={
+                        finalizacao.podeRecuperar &&
+                        !processandoVenda
+                    }
+
+                    onRecuperar={
+                        () => void recuperarVenda()
+                    }
+
+                />
+
+            )}
+
+            {/* Pendência removida sem confirmação local */}
+
+            {pendenciaDesaparecida && (
+
+                <section
+
                     role="alert"
+
                     className="
-                        rounded-lg border border-amber-300
+                        space-y-4 rounded-lg
+                        border border-amber-300
                         dark:border-amber-900
                         bg-amber-50 dark:bg-amber-950/50
-                        p-4
+                        p-5
                     "
+
                 >
 
                     <div className="flex items-start gap-3">
 
                         <AlertTriangle
-                            size={23}
+
+                            size={25}
+
                             className="
                                 shrink-0 text-amber-700
                                 dark:text-amber-400
                             "
+
                         />
 
-                        <div>
+                        <div className="min-w-0">
 
-                            <h2
-                                className="
-                                    font-semibold
-                                    text-amber-900
-                                    dark:text-amber-200
-                                "
-                            >
+                            <h2 className="
+                                font-semibold text-amber-900
+                                dark:text-amber-200
+                            ">
 
-                                Resultado da venda não confirmado
+                                A operação pendente não está
+                                mais disponível
 
                             </h2>
 
-                            <p
-                                className="
-                                    mt-2 text-sm
-                                    text-amber-800
-                                    dark:text-amber-300
-                                "
-                            >
+                            <p className="
+                                mt-2 text-sm leading-relaxed
+                                text-amber-800
+                                dark:text-amber-300
+                            ">
 
                                 {finalizacao.erro}
 
                             </p>
 
-                            <p
-                                className="
-                                    mt-2 text-sm font-medium
-                                    text-amber-900
-                                    dark:text-amber-200
-                                "
-                            >
+                            <p className="
+                                mt-3 text-sm font-medium
+                                text-amber-900
+                                dark:text-amber-200
+                            ">
 
-                                Não registre novamente esta venda
-                                antes da conferência administrativa.
+                                A ausência da pendência não
+                                comprova que a venda foi concluída.
+
+                            </p>
+
+                            <p className="
+                                mt-2 text-sm
+                                text-amber-800
+                                dark:text-amber-300
+                            ">
+
+                                O carrinho e os pagamentos
+                                anteriores não poderão ser
+                                reutilizados automaticamente.
 
                             </p>
 
                         </div>
 
                     </div>
+
+                    <div className="
+                        rounded-lg border border-amber-200
+                        dark:border-amber-900
+                        bg-white/60 dark:bg-slate-900/50
+                        p-4
+                    ">
+
+                        <h3 className="
+                            text-sm font-semibold
+                            text-amber-900 dark:text-amber-200
+                        ">
+
+                            Antes de continuar
+
+                        </h3>
+
+                        <ol className="
+                            mt-2 list-decimal space-y-1 pl-5
+                            text-sm text-amber-800
+                            dark:text-amber-300
+                        ">
+
+                            <li>
+                                Confira a venda com o administrador.
+                            </li>
+
+                            <li>
+                                Verifique os pagamentos do cliente.
+                            </li>
+
+                            <li>
+                                Confirme que o atendimento anterior
+                                foi devidamente resolvido.
+                            </li>
+
+                            <li>
+                                Encerre o atendimento para
+                                iniciar outro.
+                            </li>
+
+                        </ol>
+
+                    </div>
+
+                    <button
+
+                        type="button"
+
+                        onClick={
+                            encerrarAtendimentoAnterior
+                        }
+
+                        disabled={
+                            processandoVenda ||
+                            existePendencia
+                        }
+
+                        className="
+                            rounded-lg bg-blue-600
+                            px-4 py-2.5
+                            text-sm font-semibold
+                            text-white hover:bg-blue-700
+                            transition-colors
+                            disabled:cursor-not-allowed
+                            disabled:opacity-50
+                            focus-visible:outline-2
+                            focus-visible:outline-offset-2
+                            focus-visible:outline-blue-500
+                        "
+
+                    >
+
+                        Encerrar atendimento anterior
+
+                    </button>
+
+                </section>
+
+            )}
+
+            {/* Confirmação de venda recuperada */}
+
+            {finalizacao.vendaConcluida &&
+                finalizacao.vendaRecuperada &&
+                finalizacao.vendaConcluida.status === 'CONCLUIDA' && (
+
+                    <div
+
+                        role="status"
+
+                        className="
+                            flex items-start gap-3
+                            rounded-lg border border-green-200
+                            dark:border-green-900
+                            bg-green-50 dark:bg-green-950/50
+                            p-4
+                        "
+
+                    >
+
+                        <CheckCircle2
+
+                            size={22}
+
+                            className="
+                                shrink-0 text-green-700
+                                dark:text-green-400
+                            "
+
+                        />
+
+                        <div>
+
+                            <h2 className="
+                                font-semibold text-green-900
+                                dark:text-green-200
+                            ">
+
+                                Venda recuperada com sucesso
+
+                            </h2>
+
+                            <p className="
+                                mt-1 text-sm text-green-800
+                                dark:text-green-300
+                            ">
+
+                                A venda #{finalizacao.vendaConcluida.id}
+                                já estava registrada no servidor.
+                                Nenhuma venda adicional foi criada
+                                por esta recuperação.
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                )}
+
+            {/* Venda confirmada com status cancelado */}
+
+            {finalizacao.vendaConcluida?.status === 'CANCELADA' && (
+
+                <div
+
+                    role="alert"
+
+                    className="
+                        space-y-3 rounded-lg
+                        border border-amber-300
+                        dark:border-amber-900
+                        bg-amber-50 dark:bg-amber-950/50
+                        p-4
+                    "
+
+                >
+
+                    <div className="flex items-start gap-3">
+
+                        <AlertTriangle
+
+                            size={23}
+
+                            className="
+                                shrink-0 text-amber-700
+                                dark:text-amber-400
+                            "
+
+                        />
+
+                        <div>
+
+                            <h2 className="
+                                font-semibold text-amber-900
+                                dark:text-amber-200
+                            ">
+
+                                Venda localizada, mas cancelada
+
+                            </h2>
+
+                            <p className="
+                                mt-2 text-sm text-amber-800
+                                dark:text-amber-300
+                            ">
+
+                                A venda #{finalizacao.vendaConcluida.id}
+                                encontra-se cancelada no servidor.
+                                A recuperação não reativou a venda
+                                nem registrou uma nova saída de estoque.
+
+                            </p>
+
+                            {finalizacao.vendaConcluida.motivoCancelamento && (
+
+                                <p className="
+                                    mt-2 text-sm text-amber-800
+                                    dark:text-amber-300
+                                ">
+
+                                    Motivo: {
+                                        finalizacao.vendaConcluida
+                                            .motivoCancelamento
+                                    }
+
+                                </p>
+
+                            )}
+
+                            <p className="
+                                mt-2 text-sm font-medium
+                                text-amber-900 dark:text-amber-200
+                            ">
+
+                                Confira o atendimento e os pagamentos
+                                com o administrador antes de continuar.
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <button
+
+                        type="button"
+
+                        onClick={iniciarNovaVenda}
+
+                        disabled={
+                            processandoVenda ||
+                            finalizacao.resultadoIncerto ||
+                            existePendencia
+                        }
+
+                        className="
+                            rounded-lg bg-blue-600
+                            px-4 py-2.5 text-sm font-semibold
+                            text-white hover:bg-blue-700
+                            disabled:cursor-not-allowed
+                            disabled:opacity-50
+                            focus-visible:outline-2
+                            focus-visible:outline-offset-2
+                            focus-visible:outline-blue-500
+                        "
+
+                    >
+
+                        Encerrar atendimento cancelado
+
+                    </button>
 
                 </div>
 
@@ -634,13 +1191,31 @@ export default function VendasPage() {
                 <div className="min-w-0">
 
                     <SeletorProdutos
+
                         produtos={produtos}
-                        itensCarrinho={carrinho.itens}
-                        carregando={carregandoProdutos}
+
+                        itensCarrinho={
+                            carrinho.itens
+                        }
+
+                        carregando={
+                            carregandoProdutos
+                        }
+
                         erro={erroProdutos}
-                        bloqueado={interfaceBloqueada}
-                        onAdicionar={adicionarProduto}
-                        onAtualizar={atualizarProdutos}
+
+                        bloqueado={
+                            interfaceBloqueada
+                        }
+
+                        onAdicionar={
+                            adicionarProduto
+                        }
+
+                        onAtualizar={
+                            atualizarProdutos
+                        }
+
                     />
 
                 </div>
@@ -650,37 +1225,104 @@ export default function VendasPage() {
                 <div className="min-w-0 space-y-6">
 
                     <CarrinhoVenda
+
                         itens={carrinho.itens}
-                        subtotalCentavos={carrinho.subtotalCentavos}
-                        totalUnidades={carrinho.totalUnidades}
+
+                        subtotalCentavos={
+                            carrinho.subtotalCentavos
+                        }
+
+                        totalUnidades={
+                            carrinho.totalUnidades
+                        }
+
                         erro={carrinho.erro}
-                        bloqueado={interfaceBloqueada}
-                        onAumentar={carrinho.aumentarQuantidade}
-                        onDiminuir={carrinho.diminuirQuantidade}
-                        onAlterarQuantidade={carrinho.alterarQuantidade}
-                        onRemover={carrinho.removerProduto}
+
+                        bloqueado={
+                            interfaceBloqueada
+                        }
+
+                        onAumentar={
+                            carrinho.aumentarQuantidade
+                        }
+
+                        onDiminuir={
+                            carrinho.diminuirQuantidade
+                        }
+
+                        onAlterarQuantidade={
+                            carrinho.alterarQuantidade
+                        }
+
+                        onRemover={
+                            carrinho.removerProduto
+                        }
+
                         onLimpar={limparCarrinho}
-                        onLimparErro={carrinho.limparErro}
+
+                        onLimparErro={
+                            carrinho.limparErro
+                        }
+
                     />
 
                     <ResumoVenda
-                        subtotalCentavos={carrinho.subtotalCentavos}
-                        descontoTexto={resumo.descontoTexto}
-                        descontoCentavos={resumo.descontoCentavos}
-                        totalCentavos={resumo.totalCentavos}
-                        percentualDesconto={resumo.percentualDesconto}
-                        totalProdutos={carrinho.totalProdutos}
-                        totalUnidades={carrinho.totalUnidades}
-                        podeConcederDesconto={podeConcederDesconto}
+
+                        subtotalCentavos={
+                            carrinho.subtotalCentavos
+                        }
+
+                        descontoTexto={
+                            resumo.descontoTexto
+                        }
+
+                        descontoCentavos={
+                            resumo.descontoCentavos
+                        }
+
+                        totalCentavos={
+                            resumo.totalCentavos
+                        }
+
+                        percentualDesconto={
+                            resumo.percentualDesconto
+                        }
+
+                        totalProdutos={
+                            carrinho.totalProdutos
+                        }
+
+                        totalUnidades={
+                            carrinho.totalUnidades
+                        }
+
+                        podeConcederDesconto={
+                            podeConcederDesconto
+                        }
+
                         podeProsseguir={
                             resumo.podeProsseguir &&
                             !carrinho.carrinhoVazio
                         }
+
                         erro={resumo.erro}
-                        bloqueado={interfaceBloqueada}
-                        onAlterarDesconto={resumo.alterarDesconto}
-                        onLimparDesconto={resumo.limparDesconto}
-                        onProsseguir={abrirPagamento}
+
+                        bloqueado={
+                            interfaceBloqueada
+                        }
+
+                        onAlterarDesconto={
+                            resumo.alterarDesconto
+                        }
+
+                        onLimparDesconto={
+                            resumo.limparDesconto
+                        }
+
+                        onProsseguir={
+                            abrirPagamento
+                        }
+
                     />
 
                 </div>
@@ -689,31 +1331,29 @@ export default function VendasPage() {
 
             {/* Orientação */}
 
-            <div
-                className="
-                    flex items-start gap-3
-                    rounded-lg border border-blue-100
-                    dark:border-blue-900
-                    bg-blue-50 dark:bg-blue-950/50
-                    p-4
-                "
-            >
+            <div className="
+                flex items-start gap-3
+                rounded-lg border border-blue-100
+                dark:border-blue-900
+                bg-blue-50 dark:bg-blue-950/50
+                p-4
+            ">
 
                 <Info
+
                     size={20}
+
                     className="
                         shrink-0 text-blue-600
                         dark:text-blue-400
                     "
+
                 />
 
-                <p
-                    className="
-                        text-sm leading-relaxed
-                        text-blue-800
-                        dark:text-blue-300
-                    "
-                >
+                <p className="
+                    text-sm leading-relaxed
+                    text-blue-800 dark:text-blue-300
+                ">
 
                     O estoque será atualizado automaticamente
                     após a confirmação da venda pelo servidor.
@@ -726,32 +1366,67 @@ export default function VendasPage() {
 
             {/* Modal de pagamentos */}
 
-            {modalPagamentoAberto &&
+            {pagamentoVisivel &&
                 resumo.totalCentavos !== null &&
-                resumo.totalCentavos > 0 &&
-                !finalizacao.vendaConcluida && (
+                resumo.totalCentavos > 0 && (
 
                     <PagamentoVendaModal
-                        totalVendaCentavos={resumo.totalCentavos}
-                        subtotalCentavos={carrinho.subtotalCentavos}
-                        descontoCentavos={resumo.descontoCentavos}
-                        totalUnidades={carrinho.totalUnidades}
-                        salvando={finalizacao.salvando}
-                        bloqueado={finalizacao.resultadoIncerto}
-                        erro={finalizacao.erro}
-                        onClose={fecharPagamento}
-                        onConfirmar={confirmarVenda}
+
+                        totalVendaCentavos={
+                            resumo.totalCentavos
+                        }
+
+                        subtotalCentavos={
+                            carrinho.subtotalCentavos
+                        }
+
+                        descontoCentavos={
+                            resumo.descontoCentavos
+                        }
+
+                        totalUnidades={
+                            carrinho.totalUnidades
+                        }
+
+                        salvando={
+                            processandoVenda
+                        }
+
+                        bloqueado={
+                            finalizacao.resultadoIncerto ||
+                            pendenciaDesaparecida
+                        }
+
+                        erro={
+                            finalizacao.erro
+                        }
+
+                        onClose={
+                            fecharPagamento
+                        }
+
+                        onConfirmar={
+                            confirmarVenda
+                        }
+
                     />
 
                 )}
 
-            {/* Comprovante de venda */}
+            {/* Comprovante de venda concluída */}
 
-            {finalizacao.vendaConcluida && (
+            {finalizacao.vendaConcluida?.status === 'CONCLUIDA' && (
 
                 <ComprovanteVendaModal
-                    venda={finalizacao.vendaConcluida}
-                    onNovaVenda={iniciarNovaVenda}
+
+                    venda={
+                        finalizacao.vendaConcluida
+                    }
+
+                    onNovaVenda={
+                        iniciarNovaVenda
+                    }
+
                 />
 
             )}
