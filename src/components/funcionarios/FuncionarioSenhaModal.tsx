@@ -1,11 +1,6 @@
-import {
-  useRef,
-  useState,
-} from 'react';
 
-import type {
-  FormEvent,
-} from 'react';
+import { useRef, useState } from 'react';
+import type { FormEvent } from 'react';
 
 import {
   X,
@@ -17,7 +12,11 @@ import {
   AlertTriangle,
   CheckCircle2,
   Circle,
+  ShieldCheck,
+  UserRound,
 } from 'lucide-react';
+
+import { useAuth } from '../../hooks/useAuth';
 
 import type {
   UsuarioResponse,
@@ -25,12 +24,18 @@ import type {
 } from '../../types/usuario';
 
 import {
-  FUNCIONARIO_LIMITES,
+  USUARIO_LIMITES,
   calcularBytesSenha,
-  validarSenhaFuncionario,
+  validarSenhaUsuario,
   validarConfirmacaoSenha,
-  obterIniciaisFuncionario,
+  obterIniciaisUsuario,
+  obterNomePerfilUsuario,
+  podeRedefinirSenhaUsuario,
 } from '../../utils/funcionarioUtils';
+
+// ==================================================
+// TIPOS
+// ==================================================
 
 interface FuncionarioSenhaModalProps {
   funcionario: UsuarioResponse;
@@ -43,6 +48,10 @@ interface FuncionarioSenhaModalProps {
   ) => Promise<void>;
 }
 
+// ==================================================
+// ESTILOS
+// ==================================================
+
 const CLASSE_FOCO = `
   transition-colors
   focus-visible:outline-2
@@ -50,11 +59,13 @@ const CLASSE_FOCO = `
   focus-visible:outline-blue-500
 `;
 
-const classeCampo = `
-  w-full rounded-lg border
+const CLASSE_CAMPO = `
+  min-w-0 w-full max-w-full min-h-11
+  rounded-lg border
   border-slate-300 dark:border-slate-600
   bg-white dark:bg-slate-900
-  px-3 py-2.5 pr-11 text-sm
+  px-3 py-2.5 pr-12
+  text-base sm:text-sm
   text-slate-900 dark:text-slate-100
   placeholder:text-slate-400
   outline-none transition-colors
@@ -78,14 +89,18 @@ const CLASSE_LABEL = `
 `;
 
 const CLASSE_ERRO_CAMPO = `
-  text-xs text-red-600 dark:text-red-400
+  min-w-0 text-xs wrap-anywhere
+  text-red-600 dark:text-red-400
 `;
 
 const CLASSE_VISIBILIDADE_SENHA = `
-  absolute right-3 top-1/2
-  -translate-y-1/2 rounded
+  absolute right-1 top-1/2
+  flex h-10 w-10 -translate-y-1/2
+  items-center justify-center rounded-lg
   text-slate-400
+  enabled:hover:bg-slate-100
   enabled:hover:text-slate-700
+  dark:enabled:hover:bg-slate-700
   dark:enabled:hover:text-slate-200
   disabled:cursor-not-allowed
   disabled:opacity-50
@@ -93,21 +108,26 @@ const CLASSE_VISIBILIDADE_SENHA = `
 `;
 
 const CLASSE_ALERTA_ERRO = `
-  flex items-start gap-2 rounded-lg
-  border border-red-200
+  flex min-w-0 items-start gap-2
+  rounded-lg border border-red-200
   dark:border-red-900
   bg-red-50 dark:bg-red-950/50
-  p-3 text-sm
+  p-3 text-sm wrap-anywhere
   text-red-700 dark:text-red-300
 `;
 
 const CLASSE_ALERTA_AVISO = `
-  rounded-lg border border-amber-200
+  min-w-0 rounded-lg
+  border border-amber-200
   dark:border-amber-900
   bg-amber-50 dark:bg-amber-950/50
-  p-4 text-sm
+  p-3 sm:p-4 text-sm wrap-anywhere
   text-amber-800 dark:text-amber-300
 `;
+
+// ==================================================
+// COMPONENTE PRINCIPAL
+// ==================================================
 
 export default function FuncionarioSenhaModal({
   funcionario,
@@ -117,79 +137,70 @@ export default function FuncionarioSenhaModal({
   onClose,
   onSalvar,
 }: FuncionarioSenhaModalProps) {
-  const [novaSenha, setNovaSenha] =
+  const { usuario: usuarioAutenticado } = useAuth();
+
+  const [novaSenha, setNovaSenha] = useState('');
+
+  const [confirmacaoSenha, setConfirmacaoSenha] =
     useState('');
 
-  const [
-    confirmacaoSenha,
-    setConfirmacaoSenha,
-  ] = useState('');
+  const [mostrarSenha, setMostrarSenha] =
+    useState(false);
 
-  const [
-    mostrarSenha,
-    setMostrarSenha,
-  ] = useState(false);
+  const [mostrarConfirmacao, setMostrarConfirmacao] =
+    useState(false);
 
-  const [
-    mostrarConfirmacao,
-    setMostrarConfirmacao,
-  ] = useState(false);
+  const [confirmado, setConfirmado] =
+    useState(false);
 
-  const [
-    confirmado,
-    setConfirmado,
-  ] = useState(false);
+  const [erroSenha, setErroSenha] = useState('');
+  const [erroConfirmacao, setErroConfirmacao] = useState('');
+  const [erroLocal, setErroLocal] = useState('');
 
-  const [
-    erroSenha,
-    setErroSenha,
-  ] = useState('');
+  const [enviando, setEnviando] = useState(false);
 
-  const [
-    erroConfirmacao,
-    setErroConfirmacao,
-  ] = useState('');
+  const [falhaIncertaLocal, setFalhaIncertaLocal] =
+    useState(false);
 
-  const [
-    erroLocal,
-    setErroLocal,
-  ] = useState('');
+  const operacaoEmAndamento = useRef(false);
 
-  const [
-    enviando,
-    setEnviando,
-  ] = useState(false);
+  // ==================================================
+  // PERMISSÕES E PROTEÇÕES
+  // ==================================================
 
-  const [
-    falhaIncertaLocal,
-    setFalhaIncertaLocal,
-  ] = useState(false);
+  const propriaConta =
+    usuarioAutenticado != null &&
+    funcionario.id === usuarioAutenticado.id;
 
-  const operacaoEmAndamento =
-    useRef(false);
+  const usuarioAdministrador =
+    funcionario.perfil === 'ADMIN';
 
-  const processando =
-    salvando || enviando;
+  const autorizado =
+    usuarioAutenticado != null &&
+    podeRedefinirSenhaUsuario(
+      funcionario,
+      usuarioAutenticado.id,
+      usuarioAutenticado.perfil,
+    );
 
-  const administradorProtegido =
-    funcionario.perfil !== 'FUNCIONARIO';
+  const processando = salvando || enviando;
 
   const operacaoIncerta =
-    resultadoIncerto ||
-    falhaIncertaLocal;
+    resultadoIncerto || falhaIncertaLocal;
 
   const bloqueado =
     processando ||
-    administradorProtegido ||
+    !autorizado ||
     operacaoIncerta;
 
-  const bytesSenha =
-    calcularBytesSenha(novaSenha);
+  // ==================================================
+  // VALIDAÇÕES
+  // ==================================================
+
+  const bytesSenha = calcularBytesSenha(novaSenha);
 
   const senhaValida =
-    validarSenhaFuncionario(
-      novaSenha,
-    ) === null;
+    validarSenhaUsuario(novaSenha) === null;
 
   const confirmacaoValida =
     validarConfirmacaoSenha(
@@ -208,26 +219,25 @@ export default function FuncionarioSenhaModal({
       descricao: 'Mínimo de 8 caracteres',
       valido:
         novaSenha.length >=
-        FUNCIONARIO_LIMITES.senhaMinima,
+        USUARIO_LIMITES.senhaMinima,
     },
     {
       descricao: 'Máximo de 64 caracteres',
       valido:
         novaSenha.length > 0 &&
         novaSenha.length <=
-          FUNCIONARIO_LIMITES.senhaMaxima,
+          USUARIO_LIMITES.senhaMaxima,
     },
     {
       descricao: 'Máximo de 72 bytes UTF-8',
       valido:
         novaSenha.length > 0 &&
         bytesSenha <=
-          FUNCIONARIO_LIMITES.senhaMaximoBytes,
+          USUARIO_LIMITES.senhaMaximoBytes,
     },
     {
       descricao: 'Senha não está em branco',
-      valido:
-        novaSenha.trim().length > 0,
+      valido: novaSenha.trim().length > 0,
     },
     {
       descricao: 'As senhas coincidem',
@@ -237,6 +247,22 @@ export default function FuncionarioSenhaModal({
     },
   ];
 
+  const IconePerfil = usuarioAdministrador
+    ? ShieldCheck
+    : UserRound;
+
+  // ==================================================
+  // FUNÇÕES AUXILIARES
+  // ==================================================
+
+  function limparDadosSensiveis() {
+    setNovaSenha('');
+    setConfirmacaoSenha('');
+    setMostrarSenha(false);
+    setMostrarConfirmacao(false);
+    setConfirmado(false);
+  }
+
   function fecharModal() {
     if (
       processando ||
@@ -245,14 +271,13 @@ export default function FuncionarioSenhaModal({
       return;
     }
 
-    setNovaSenha('');
-    setConfirmacaoSenha('');
-    setMostrarSenha(false);
-    setMostrarConfirmacao(false);
-    setConfirmado(false);
-
+    limparDadosSensiveis();
     onClose();
   }
+
+  // ==================================================
+  // ENVIO DO FORMULÁRIO
+  // ==================================================
 
   async function handleSubmit(
     event: FormEvent<HTMLFormElement>,
@@ -267,9 +292,7 @@ export default function FuncionarioSenhaModal({
     }
 
     const validacaoSenha =
-      validarSenhaFuncionario(
-        novaSenha,
-      );
+      validarSenhaUsuario(novaSenha);
 
     const validacaoConfirmacao =
       validarConfirmacaoSenha(
@@ -277,14 +300,8 @@ export default function FuncionarioSenhaModal({
         confirmacaoSenha,
       );
 
-    setErroSenha(
-      validacaoSenha ?? '',
-    );
-
-    setErroConfirmacao(
-      validacaoConfirmacao ?? '',
-    );
-
+    setErroSenha(validacaoSenha ?? '');
+    setErroConfirmacao(validacaoConfirmacao ?? '');
     setErroLocal('');
 
     if (
@@ -315,9 +332,7 @@ export default function FuncionarioSenhaModal({
     } catch {
       setFalhaIncertaLocal(true);
 
-      setNovaSenha('');
-      setConfirmacaoSenha('');
-      setConfirmado(false);
+      limparDadosSensiveis();
 
       setErroLocal(
         'Não foi possível confirmar se a senha foi redefinida. Não repita a operação sem verificar o resultado.',
@@ -325,8 +340,13 @@ export default function FuncionarioSenhaModal({
     } finally {
       operacaoEmAndamento.current = false;
       setEnviando(false);
+      setConfirmado(false);
     }
   }
+
+  // ==================================================
+  // INTERFACE
+  // ==================================================
 
   return (
     <div
@@ -334,16 +354,18 @@ export default function FuncionarioSenhaModal({
         fixed inset-0 z-50 flex
         items-center justify-center
         bg-slate-900/50 dark:bg-black/70
-        p-4
+        p-2 sm:p-4
       "
     >
       <section
         role="dialog"
         aria-modal="true"
-        aria-labelledby="funcionario-senha-titulo"
+        aria-labelledby="usuario-senha-titulo"
         aria-busy={processando}
         className="
-          flex max-h-[90vh] w-full max-w-lg
+          flex min-w-0 w-full max-w-lg
+          max-h-[calc(100dvh-1rem)]
+          sm:max-h-[90dvh]
           flex-col overflow-hidden rounded-xl
           bg-white dark:bg-slate-800
           shadow-xl
@@ -353,15 +375,19 @@ export default function FuncionarioSenhaModal({
 
         <div
           className="
-            flex items-start justify-between
-            gap-4 border-b border-slate-200
-            dark:border-slate-700 p-5
+            flex min-w-0 shrink-0
+            items-start justify-between
+            gap-2 sm:gap-4
+            border-b border-slate-200
+            dark:border-slate-700
+            p-3 sm:p-5
           "
         >
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             <div
               className="
-                flex h-11 w-11 shrink-0
+                flex h-10 w-10 shrink-0
+                sm:h-11 sm:w-11
                 items-center justify-center
                 rounded-xl bg-amber-100
                 dark:bg-amber-950/50
@@ -371,11 +397,12 @@ export default function FuncionarioSenhaModal({
               <KeyRound size={23} />
             </div>
 
-            <div>
+            <div className="min-w-0">
               <h2
-                id="funcionario-senha-titulo"
+                id="usuario-senha-titulo"
                 className="
-                  text-lg font-semibold
+                  text-base sm:text-lg
+                  font-semibold wrap-anywhere
                   text-slate-900 dark:text-slate-100
                 "
               >
@@ -384,7 +411,8 @@ export default function FuncionarioSenhaModal({
 
               <p
                 className="
-                  mt-1 text-sm
+                  mt-1 text-xs sm:text-sm
+                  wrap-anywhere
                   text-slate-500 dark:text-slate-400
                 "
               >
@@ -399,7 +427,9 @@ export default function FuncionarioSenhaModal({
             disabled={processando}
             aria-label="Fechar modal"
             className={`
-              rounded-lg p-2 text-slate-400
+              flex h-11 w-11 shrink-0
+              items-center justify-center
+              rounded-lg text-slate-400
               enabled:hover:bg-slate-100
               enabled:hover:text-slate-700
               dark:enabled:hover:bg-slate-700
@@ -416,87 +446,152 @@ export default function FuncionarioSenhaModal({
         <form
           noValidate
           onSubmit={handleSubmit}
-          className="flex min-h-0 flex-1 flex-col"
+          className="flex min-h-0 min-w-0 flex-1 flex-col"
         >
-          <div className="space-y-5 overflow-y-auto p-5">
-
-            {/* Funcionário selecionado */}
+          <div
+            className="
+              min-h-0 min-w-0 flex-1
+              space-y-4 sm:space-y-5
+              overflow-y-auto overscroll-contain
+              p-3 sm:p-5
+            "
+          >
+            {/* Usuário selecionado */}
 
             <div
               className="
-                flex flex-wrap items-center
-                gap-3 rounded-lg
+                min-w-0 space-y-3 rounded-lg
                 border border-slate-200
                 dark:border-slate-700
                 bg-slate-50 dark:bg-slate-900/50
-                p-4
+                p-3 sm:p-4
               "
             >
-              <div
-                className="
-                  flex h-11 w-11 shrink-0
-                  items-center justify-center
-                  rounded-full bg-blue-100
-                  dark:bg-blue-950/50
-                  font-semibold text-blue-700
-                  dark:text-blue-300
-                "
-              >
-                {obterIniciaisFuncionario(
-                  funcionario.nome,
+              <div className="flex min-w-0 items-center gap-3">
+                <div
+                  className={`
+                    flex h-10 w-10 shrink-0
+                    sm:h-11 sm:w-11
+                    items-center justify-center
+                    rounded-full font-semibold
+                    ${
+                      usuarioAdministrador
+                        ? `
+                          bg-purple-100 text-purple-700
+                          dark:bg-purple-950/50
+                          dark:text-purple-300
+                        `
+                        : `
+                          bg-blue-100 text-blue-700
+                          dark:bg-blue-950/50
+                          dark:text-blue-300
+                        `
+                    }
+                  `}
+                >
+                  {obterIniciaisUsuario(
+                    funcionario.nome,
+                  )}
+                </div>
+
+                <div className="min-w-0 flex-1">
+                  <p
+                    className="
+                      wrap-anywhere font-semibold
+                      text-slate-900 dark:text-slate-100
+                    "
+                  >
+                    {funcionario.nome}
+                  </p>
+
+                  <p
+                    className="
+                      wrap-anywhere text-sm
+                      text-slate-500 dark:text-slate-400
+                    "
+                  >
+                    {funcionario.username}
+                    {' · #'}
+                    {funcionario.id}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {/* Perfil */}
+
+                <span
+                  className={`
+                    inline-flex items-center gap-1.5
+                    rounded-full px-2.5 py-1
+                    text-xs font-medium
+                    ${
+                      usuarioAdministrador
+                        ? `
+                          bg-purple-100 text-purple-700
+                          dark:bg-purple-950/50
+                          dark:text-purple-300
+                        `
+                        : `
+                          bg-blue-100 text-blue-700
+                          dark:bg-blue-950/50
+                          dark:text-blue-300
+                        `
+                    }
+                  `}
+                >
+                  <IconePerfil size={14} />
+
+                  {obterNomePerfilUsuario(
+                    funcionario.perfil,
+                  )}
+                </span>
+
+                {/* Situação */}
+
+                <span
+                  className={`
+                    rounded-full px-2.5 py-1
+                    text-xs font-medium
+                    ${
+                      funcionario.ativo
+                        ? `
+                          bg-green-100 text-green-700
+                          dark:bg-green-950/50
+                          dark:text-green-300
+                        `
+                        : `
+                          bg-red-100 text-red-700
+                          dark:bg-red-950/50
+                          dark:text-red-300
+                        `
+                    }
+                  `}
+                >
+                  {funcionario.ativo
+                    ? 'Ativo'
+                    : 'Inativo'}
+                </span>
+
+                {propriaConta && (
+                  <span
+                    className="
+                      rounded-full px-2.5 py-1
+                      text-xs font-medium
+                      bg-slate-200 text-slate-700
+                      dark:bg-slate-700
+                      dark:text-slate-200
+                    "
+                  >
+                    Sua conta
+                  </span>
                 )}
               </div>
-
-              <div className="min-w-0 flex-1">
-                <p
-                  className="
-                    break-words font-semibold
-                    text-slate-900 dark:text-slate-100
-                  "
-                >
-                  {funcionario.nome}
-                </p>
-
-                <p
-                  className="
-                    break-all text-sm
-                    text-slate-500 dark:text-slate-400
-                  "
-                >
-                  {funcionario.username}
-                  {' · #'}
-                  {funcionario.id}
-                </p>
-              </div>
-
-              <span
-                className={`
-                  rounded-full px-2.5 py-1
-                  text-xs font-medium
-                  ${
-                    funcionario.ativo
-                      ? `
-                        bg-green-100 text-green-700
-                        dark:bg-green-950/50
-                        dark:text-green-300
-                      `
-                      : `
-                        bg-red-100 text-red-700
-                        dark:bg-red-950/50
-                        dark:text-red-300
-                      `
-                  }
-                `}
-              >
-                {funcionario.ativo
-                  ? 'Ativo'
-                  : 'Inativo'}
-              </span>
             </div>
 
-            {/* Proteção do administrador */}
+            {/* Proteção de autorização */}
 
-            {administradorProtegido && (
+            {!autorizado && (
               <div
                 role="alert"
                 className={CLASSE_ALERTA_ERRO}
@@ -506,24 +601,53 @@ export default function FuncionarioSenhaModal({
                   className="mt-0.5 shrink-0"
                 />
 
-                A senha do administrador não
-                pode ser redefinida neste módulo.
+                <p className="min-w-0">
+                  {propriaConta
+                    ? 'Não é permitido redefinir a senha da própria conta por este módulo. Utilize a funcionalidade de alteração da própria senha quando estiver disponível.'
+                    : 'Você não possui autorização para redefinir a senha deste usuário.'}
+                </p>
+              </div>
+            )}
+
+            {/* Aviso para contas administrativas */}
+
+            {usuarioAdministrador && autorizado && (
+              <div className={CLASSE_ALERTA_AVISO}>
+                <div className="flex items-start gap-2">
+                  <ShieldCheck
+                    size={20}
+                    className="mt-0.5 shrink-0"
+                  />
+
+                  <div className="min-w-0">
+                    <p className="font-semibold">
+                      Conta administrativa
+                    </p>
+
+                    <p className="mt-1">
+                      Você está redefinindo a senha
+                      de um usuário com acesso completo
+                      ao sistema. Confirme se esta é
+                      a conta correta.
+                    </p>
+                  </div>
+                </div>
               </div>
             )}
 
             {/* Nova senha */}
 
-            <div>
+            <div className="min-w-0">
               <label
-                htmlFor="funcionario-nova-senha"
+                htmlFor="usuario-nova-senha"
                 className={CLASSE_LABEL}
               >
                 Nova senha *
               </label>
 
-              <div className="relative">
+              <div className="relative min-w-0">
                 <input
-                  id="funcionario-nova-senha"
+                  id="usuario-nova-senha"
                   type={
                     mostrarSenha &&
                     !operacaoIncerta &&
@@ -532,14 +656,9 @@ export default function FuncionarioSenhaModal({
                       : 'password'
                   }
                   value={novaSenha}
-                  maxLength={
-                    FUNCIONARIO_LIMITES.senhaMaxima
-                  }
+                  maxLength={USUARIO_LIMITES.senhaMaxima}
                   onChange={(event) => {
-                    setNovaSenha(
-                      event.target.value,
-                    );
-
+                    setNovaSenha(event.target.value);
                     setErroSenha('');
                     setErroConfirmacao('');
                     setErroLocal('');
@@ -548,7 +667,7 @@ export default function FuncionarioSenhaModal({
                   onBlur={() => {
                     if (novaSenha) {
                       setErroSenha(
-                        validarSenhaFuncionario(
+                        validarSenhaUsuario(
                           novaSenha,
                         ) ?? '',
                       );
@@ -558,10 +677,8 @@ export default function FuncionarioSenhaModal({
                   autoComplete="new-password"
                   required
                   disabled={bloqueado}
-                  aria-invalid={
-                    Boolean(erroSenha)
-                  }
-                  className={classeCampo}
+                  aria-invalid={Boolean(erroSenha)}
+                  className={CLASSE_CAMPO}
                 />
 
                 <button
@@ -577,54 +694,49 @@ export default function FuncionarioSenhaModal({
                       ? 'Ocultar senha'
                       : 'Mostrar senha'
                   }
-                  className={
-                    CLASSE_VISIBILIDADE_SENHA
-                  }
+                  className={CLASSE_VISIBILIDADE_SENHA}
                 >
-                  {mostrarSenha ? (
-                    <EyeOff size={18} />
-                  ) : (
-                    <Eye size={18} />
-                  )}
+                  {mostrarSenha
+                    ? <EyeOff size={18} />
+                    : <Eye size={18} />}
                 </button>
               </div>
 
-              <div className="mt-1 flex justify-between gap-2">
+              <div className="mt-1 flex flex-wrap justify-between gap-2">
                 <span className={CLASSE_ERRO_CAMPO}>
                   {erroSenha}
                 </span>
 
                 <span
                   className={`
-                    shrink-0 text-xs
+                    shrink-0 text-xs tabular-nums
                     ${
                       bytesSenha >
-                      FUNCIONARIO_LIMITES.senhaMaximoBytes
+                      USUARIO_LIMITES.senhaMaximoBytes
                         ? 'text-red-600 dark:text-red-400'
-                        : 'text-slate-400'
+                        : 'text-slate-500 dark:text-slate-400'
                     }
                   `}
                 >
                   {bytesSenha}/
-                  {FUNCIONARIO_LIMITES.senhaMaximoBytes}
-                  {' '}bytes
+                  {USUARIO_LIMITES.senhaMaximoBytes} bytes
                 </span>
               </div>
             </div>
 
             {/* Confirmação da nova senha */}
 
-            <div>
+            <div className="min-w-0">
               <label
-                htmlFor="funcionario-confirmar-nova-senha"
+                htmlFor="usuario-confirmar-nova-senha"
                 className={CLASSE_LABEL}
               >
                 Confirmar nova senha *
               </label>
 
-              <div className="relative">
+              <div className="relative min-w-0">
                 <input
-                  id="funcionario-confirmar-nova-senha"
+                  id="usuario-confirmar-nova-senha"
                   type={
                     mostrarConfirmacao &&
                     !operacaoIncerta &&
@@ -633,9 +745,7 @@ export default function FuncionarioSenhaModal({
                       : 'password'
                   }
                   value={confirmacaoSenha}
-                  maxLength={
-                    FUNCIONARIO_LIMITES.senhaMaxima
-                  }
+                  maxLength={USUARIO_LIMITES.senhaMaxima}
                   onChange={(event) => {
                     setConfirmacaoSenha(
                       event.target.value,
@@ -662,7 +772,7 @@ export default function FuncionarioSenhaModal({
                   aria-invalid={
                     Boolean(erroConfirmacao)
                   }
-                  className={classeCampo}
+                  className={CLASSE_CAMPO}
                 />
 
                 <button
@@ -678,24 +788,16 @@ export default function FuncionarioSenhaModal({
                       ? 'Ocultar confirmação'
                       : 'Mostrar confirmação'
                   }
-                  className={
-                    CLASSE_VISIBILIDADE_SENHA
-                  }
+                  className={CLASSE_VISIBILIDADE_SENHA}
                 >
-                  {mostrarConfirmacao ? (
-                    <EyeOff size={18} />
-                  ) : (
-                    <Eye size={18} />
-                  )}
+                  {mostrarConfirmacao
+                    ? <EyeOff size={18} />
+                    : <Eye size={18} />}
                 </button>
               </div>
 
               {erroConfirmacao && (
-                <p
-                  className={`
-                    mt-1 ${CLASSE_ERRO_CAMPO}
-                  `}
-                >
+                <p className={`mt-1 ${CLASSE_ERRO_CAMPO}`}>
                   {erroConfirmacao}
                 </p>
               )}
@@ -705,10 +807,11 @@ export default function FuncionarioSenhaModal({
 
             <div
               className="
-                rounded-lg border border-slate-200
+                min-w-0 rounded-lg
+                border border-slate-200
                 dark:border-slate-700
                 bg-slate-50 dark:bg-slate-900/50
-                p-4
+                p-3 sm:p-4
               "
             >
               <p
@@ -721,41 +824,47 @@ export default function FuncionarioSenhaModal({
               </p>
 
               <ul className="space-y-2">
-                {requisitos.map(
-                  (requisito) => (
-                    <li
-                      key={requisito.descricao}
-                      className="flex items-center gap-2 text-sm"
-                    >
-                      {requisito.valido ? (
-                        <CheckCircle2
-                          size={16}
-                          className="
-                            shrink-0 text-green-600
-                            dark:text-green-400
-                          "
-                        />
-                      ) : (
-                        <Circle
-                          size={16}
-                          className="
-                            shrink-0 text-slate-400
-                          "
-                        />
-                      )}
+                {requisitos.map((requisito) => (
+                  <li
+                    key={requisito.descricao}
+                    className="
+                      flex min-w-0 items-start
+                      gap-2 text-sm
+                    "
+                  >
+                    {requisito.valido ? (
+                      <CheckCircle2
+                        size={16}
+                        className="
+                          mt-0.5 shrink-0
+                          text-green-600
+                          dark:text-green-400
+                        "
+                      />
+                    ) : (
+                      <Circle
+                        size={16}
+                        className="
+                          mt-0.5 shrink-0
+                          text-slate-400
+                        "
+                      />
+                    )}
 
-                      <span
-                        className={
+                    <span
+                      className={`
+                        min-w-0 wrap-anywhere
+                        ${
                           requisito.valido
                             ? 'text-green-700 dark:text-green-400'
                             : 'text-slate-500 dark:text-slate-400'
                         }
-                      >
-                        {requisito.descricao}
-                      </span>
-                    </li>
-                  ),
-                )}
+                      `}
+                    >
+                      {requisito.descricao}
+                    </span>
+                  </li>
+                ))}
               </ul>
             </div>
 
@@ -775,7 +884,7 @@ export default function FuncionarioSenhaModal({
                 "
               />
 
-              <div>
+              <div className="min-w-0">
                 <p
                   className="
                     font-semibold
@@ -786,22 +895,27 @@ export default function FuncionarioSenhaModal({
                 </p>
 
                 <p className="mt-1">
-                  Após a redefinição, os tokens
-                  anteriores do funcionário
-                  perderão a validade. Ele
-                  precisará realizar o login
-                  novamente.
+                  Após a redefinição, as sessões
+                  anteriores deste usuário perderão
+                  a validade. Será necessário
+                  realizar um novo login.
                 </p>
 
                 <p className="mt-2">
-                  A senha anterior deixará
-                  de funcionar.
+                  A senha anterior deixará de
+                  funcionar, caso seja diferente
+                  da nova senha.
+                </p>
+
+                <p className="mt-2">
+                  O perfil de acesso e o histórico
+                  de operações serão preservados.
                 </p>
 
                 {!funcionario.ativo && (
                   <p className="mt-2 font-medium">
                     A redefinição da senha não
-                    reativará este funcionário.
+                    reativará este usuário.
                   </p>
                 )}
               </div>
@@ -811,7 +925,7 @@ export default function FuncionarioSenhaModal({
 
             <label
               className={`
-                flex items-start gap-3
+                flex min-w-0 items-start gap-3
                 rounded-lg border border-slate-200
                 dark:border-slate-700
                 bg-white dark:bg-slate-900/50
@@ -829,10 +943,7 @@ export default function FuncionarioSenhaModal({
                 type="checkbox"
                 checked={confirmado}
                 onChange={(event) => {
-                  setConfirmado(
-                    event.target.checked,
-                  );
-
+                  setConfirmado(event.target.checked);
                   setErroLocal('');
                 }}
                 disabled={
@@ -841,7 +952,7 @@ export default function FuncionarioSenhaModal({
                   !confirmacaoValida
                 }
                 className={`
-                  mt-0.5 h-4 w-4 shrink-0
+                  mt-0.5 h-5 w-5 shrink-0
                   accent-amber-600
                   dark:accent-amber-500
                   disabled:cursor-not-allowed
@@ -851,12 +962,12 @@ export default function FuncionarioSenhaModal({
 
               <span
                 className="
-                  text-sm text-slate-700
-                  dark:text-slate-200
+                  min-w-0 text-sm wrap-anywhere
+                  text-slate-700 dark:text-slate-200
                 "
               >
-                Confirmo a redefinição da
-                senha deste funcionário.
+                Confirmo a redefinição da senha
+                deste usuário.
               </span>
             </label>
 
@@ -872,7 +983,9 @@ export default function FuncionarioSenhaModal({
                   className="mt-0.5 shrink-0"
                 />
 
-                <p>{erroLocal || erro}</p>
+                <p className="min-w-0">
+                  {erroLocal || erro}
+                </p>
               </div>
             )}
 
@@ -895,15 +1008,13 @@ export default function FuncionarioSenhaModal({
                 <p className="mt-1">
                   A senha pode ter sido alterada
                   no servidor. Verifique o acesso
-                  do funcionário de forma segura
-                  antes de realizar outra
-                  redefinição.
+                  do usuário de forma segura antes
+                  de realizar outra redefinição.
                 </p>
 
                 <p className="mt-2">
-                  Atualizar a listagem não
-                  confirma se a senha foi
-                  alterada.
+                  Atualizar a listagem não confirma
+                  se a senha foi alterada.
                 </p>
               </div>
             )}
@@ -913,11 +1024,13 @@ export default function FuncionarioSenhaModal({
 
           <div
             className="
-              flex flex-wrap justify-end gap-3
+              flex min-w-0 shrink-0
+              flex-col-reverse gap-2
+              sm:flex-row sm:justify-end sm:gap-3
               border-t border-slate-200
               dark:border-slate-700
               bg-slate-50 dark:bg-slate-900/50
-              p-5
+              p-3 sm:p-5
             "
           >
             <button
@@ -925,6 +1038,7 @@ export default function FuncionarioSenhaModal({
               onClick={fecharModal}
               disabled={processando}
               className={`
+                min-h-11 w-full sm:w-auto
                 rounded-lg border border-slate-300
                 dark:border-slate-600
                 bg-white dark:bg-slate-800
@@ -946,8 +1060,10 @@ export default function FuncionarioSenhaModal({
               type="submit"
               disabled={!podeSalvar}
               className={`
-                inline-flex items-center
-                justify-center gap-2 rounded-lg
+                inline-flex min-h-11
+                w-full sm:w-auto
+                items-center justify-center
+                gap-2 rounded-lg
                 bg-amber-700 px-4 py-2.5
                 text-sm font-medium text-white
                 enabled:hover:bg-amber-800
@@ -959,10 +1075,13 @@ export default function FuncionarioSenhaModal({
               {processando ? (
                 <LoaderCircle
                   size={18}
-                  className="animate-spin"
+                  className="shrink-0 animate-spin"
                 />
               ) : (
-                <KeyRound size={18} />
+                <KeyRound
+                  size={18}
+                  className="shrink-0"
+                />
               )}
 
               {processando

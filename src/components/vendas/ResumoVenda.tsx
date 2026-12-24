@@ -49,7 +49,7 @@ export default function ResumoVenda({
     return (
         <section
             className="
-                rounded-xl border border-gray-200
+                min-w-0 w-full rounded-xl border border-gray-200
                 dark:border-slate-700
                 bg-white dark:bg-slate-800
                 shadow-sm
@@ -62,7 +62,7 @@ export default function ResumoVenda({
                 className="
                     flex items-center gap-3
                     border-b border-gray-200
-                    dark:border-slate-700 p-5
+                    dark:border-slate-700 p-3 sm:p-5
                 "
             >
 
@@ -108,11 +108,11 @@ export default function ResumoVenda({
 
             </div>
 
-            <div className="space-y-4 p-5">
+            <div className="min-w-0 space-y-4 p-3 sm:p-5">
 
                 {/* Quantidade de produtos */}
 
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
 
                     <span
                         className="
@@ -135,7 +135,7 @@ export default function ResumoVenda({
 
                 </div>
 
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
 
                     <span
                         className="
@@ -167,7 +167,7 @@ export default function ResumoVenda({
 
                 {/* Subtotal */}
 
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
 
                     <span
                         className="
@@ -241,9 +241,9 @@ export default function ResumoVenda({
                                 maxLength={13}
                                 aria-invalid={Boolean(erro)}
                                 className={`
-                                    w-full rounded-lg border
+                                    min-w-0 w-full rounded-lg border
                                     bg-white dark:bg-slate-900
-                                    py-3 pl-10 pr-10 text-sm
+                                    min-h-11 py-3 pl-10 pr-10 text-base sm:text-sm
                                     text-gray-900
                                     dark:text-slate-100
                                     placeholder:text-gray-400
@@ -387,7 +387,7 @@ export default function ResumoVenda({
 
                 {/* Desconto aplicado */}
 
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
 
                     <span
                         className="
@@ -444,9 +444,10 @@ export default function ResumoVenda({
 
                     <p
                         className="
-                            mt-1 break-words text-3xl
-                            font-bold text-green-700
-                            dark:text-green-400
+                            mt-1 min-w-0 wrap-anywhere tabular-nums
+text-2xl sm:text-3xl
+font-bold text-green-700
+dark:text-green-400
                         "
                     >
 
@@ -469,7 +470,8 @@ export default function ResumoVenda({
                         !podeProsseguir
                     }
                     className="
-                        flex w-full items-center justify-center
+                        flex min-w-0 min-h-12 w-full
+items-center justify-center text-center
                         gap-2 rounded-lg
                         bg-green-600 dark:bg-green-700
                         px-4 py-3.5 font-semibold text-white
@@ -487,7 +489,7 @@ export default function ResumoVenda({
                     "
                 >
 
-                    <CreditCard size={21} />
+                    <CreditCard size={21} className="shrink-0" />
 
                     Prosseguir para pagamento
 

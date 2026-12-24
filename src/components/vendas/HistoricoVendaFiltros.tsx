@@ -77,7 +77,9 @@ export default function HistoricoVendaFiltros({
     setErro('');
   }
 
-  function aplicarFiltros(event: FormEvent<HTMLFormElement>) {
+  function aplicarFiltros(
+    event: FormEvent<HTMLFormElement>,
+  ) {
     event.preventDefault();
 
     if (carregando) {
@@ -107,10 +109,11 @@ export default function HistoricoVendaFiltros({
   }
 
   const classeCampo = `
-    w-full rounded-lg border border-slate-300
+    min-w-0 min-h-11 w-full max-w-full
+    rounded-lg border border-slate-300
     dark:border-slate-600
     bg-white dark:bg-slate-900
-    px-3 py-2.5 text-sm
+    px-3 py-2.5 text-base sm:text-sm
     text-slate-700 dark:text-slate-100
     outline-none transition-colors
     focus:border-blue-500 focus:ring-2
@@ -123,19 +126,25 @@ export default function HistoricoVendaFiltros({
     dark:disabled:text-slate-400
   `;
 
+  const classeRotulo = `
+    mb-1.5 block text-sm font-medium
+    text-slate-700 dark:text-slate-200
+  `;
+
   return (
     <section
       className="
-        rounded-xl border border-slate-200
+        min-w-0 w-full rounded-xl
+        border border-slate-200
         dark:border-slate-700
         bg-white dark:bg-slate-800
-        p-5 shadow-sm
+        p-3 sm:p-5 shadow-sm
       "
     >
-      <div className="mb-5 flex items-start gap-3">
+      <div className="mb-4 flex min-w-0 items-start gap-3 sm:mb-5">
         <div
           className="
-            rounded-lg bg-blue-50
+            shrink-0 rounded-lg bg-blue-50
             dark:bg-blue-950/50
             p-2.5 text-blue-600
             dark:text-blue-400
@@ -144,7 +153,7 @@ export default function HistoricoVendaFiltros({
           <ListFilter size={21} />
         </div>
 
-        <div>
+        <div className="min-w-0">
           <h2
             className="
               text-lg font-semibold
@@ -165,15 +174,23 @@ export default function HistoricoVendaFiltros({
         </div>
       </div>
 
-      <form onSubmit={aplicarFiltros}>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <div>
+      <form
+        onSubmit={aplicarFiltros}
+        className="min-w-0 w-full"
+      >
+        <div
+          className="
+            grid min-w-0 grid-cols-1
+            gap-3 sm:grid-cols-2 sm:gap-4
+            xl:grid-cols-4
+          "
+        >
+          {/* Data inicial */}
+
+          <div className="min-w-0">
             <label
               htmlFor="historico-data-inicial"
-              className="
-                mb-1.5 block text-sm font-medium
-                text-slate-700 dark:text-slate-200
-              "
+              className={classeRotulo}
             >
               Data inicial
             </label>
@@ -193,13 +210,12 @@ export default function HistoricoVendaFiltros({
             />
           </div>
 
-          <div>
+          {/* Data final */}
+
+          <div className="min-w-0">
             <label
               htmlFor="historico-data-final"
-              className="
-                mb-1.5 block text-sm font-medium
-                text-slate-700 dark:text-slate-200
-              "
+              className={classeRotulo}
             >
               Data final
             </label>
@@ -219,13 +235,12 @@ export default function HistoricoVendaFiltros({
             />
           </div>
 
-          <div>
+          {/* Atendente */}
+
+          <div className="min-w-0">
             <label
               htmlFor="historico-atendente"
-              className="
-                mb-1.5 block text-sm font-medium
-                text-slate-700 dark:text-slate-200
-              "
+              className={classeRotulo}
             >
               Atendente
             </label>
@@ -264,13 +279,12 @@ export default function HistoricoVendaFiltros({
             </select>
           </div>
 
-          <div>
+          {/* Status */}
+
+          <div className="min-w-0">
             <label
               htmlFor="historico-status"
-              className="
-                mb-1.5 block text-sm font-medium
-                text-slate-700 dark:text-slate-200
-              "
+              className={classeRotulo}
             >
               Status
             </label>
@@ -302,11 +316,13 @@ export default function HistoricoVendaFiltros({
           </div>
         </div>
 
+        {/* Erro ao carregar atendentes */}
+
         {erroAtendentes && (
           <div
             role="alert"
             className="
-              mt-4 flex items-center gap-2
+              mt-4 flex min-w-0 items-start gap-2
               rounded-lg border border-amber-200
               dark:border-amber-900
               bg-amber-50 dark:bg-amber-950/50
@@ -316,18 +332,22 @@ export default function HistoricoVendaFiltros({
           >
             <AlertCircle
               size={18}
-              className="shrink-0"
+              className="mt-0.5 shrink-0"
             />
 
-            <span>{erroAtendentes}</span>
+            <span className="min-w-0 flex-1 wrap-anywhere">
+              {erroAtendentes}
+            </span>
           </div>
         )}
+
+        {/* Erro de validação */}
 
         {erro && (
           <div
             role="alert"
             className="
-              mt-4 flex items-center gap-2
+              mt-4 flex min-w-0 items-start gap-2
               rounded-lg border border-red-200
               dark:border-red-900
               bg-red-50 dark:bg-red-950/50
@@ -337,17 +357,22 @@ export default function HistoricoVendaFiltros({
           >
             <AlertCircle
               size={18}
-              className="shrink-0"
+              className="mt-0.5 shrink-0"
             />
 
-            <span>{erro}</span>
+            <span className="min-w-0 flex-1 wrap-anywhere">
+              {erro}
+            </span>
           </div>
         )}
 
+        {/* Ações dos filtros */}
+
         <div
           className="
-            mt-5 flex flex-wrap items-center
-            justify-between gap-3
+            mt-4 flex min-w-0 flex-col gap-3
+            sm:mt-5 sm:flex-row sm:flex-wrap
+            sm:items-center sm:justify-between
             border-t border-slate-100
             dark:border-slate-700
             pt-4
@@ -364,17 +389,27 @@ export default function HistoricoVendaFiltros({
               : 'Nenhum filtro preenchido.'}
           </span>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div
+            className="
+              grid min-w-0 w-full grid-cols-1 gap-2
+              min-[360px]:grid-cols-2
+              sm:flex sm:w-auto sm:flex-wrap
+              sm:items-center
+            "
+          >
             <button
               type="button"
               onClick={limparFiltros}
               disabled={carregando}
               className={`
-                flex items-center gap-2 rounded-lg
+                flex min-h-11 min-w-0 w-full
+                items-center justify-center gap-2
+                rounded-lg sm:w-auto
                 border border-slate-300
                 dark:border-slate-600
                 bg-white dark:bg-slate-800
-                px-4 py-2.5 text-sm font-medium
+                px-2 py-2.5 sm:px-4
+                text-sm font-medium
                 text-slate-700 dark:text-slate-200
                 hover:bg-slate-50
                 dark:hover:bg-slate-700
@@ -383,9 +418,11 @@ export default function HistoricoVendaFiltros({
                 ${CLASSE_FOCO}
               `}
             >
-              <X size={16} />
+              <X size={16} className="shrink-0" />
 
-              Limpar filtros
+              <span className="min-w-0">
+                Limpar filtros
+              </span>
             </button>
 
             <button
@@ -401,8 +438,10 @@ export default function HistoricoVendaFiltros({
                 )
               }
               className={`
-                flex items-center gap-2 rounded-lg
-                bg-blue-600 px-4 py-2.5
+                flex min-h-11 min-w-0 w-full
+                items-center justify-center gap-2
+                rounded-lg sm:w-auto
+                bg-blue-600 px-2 py-2.5 sm:px-4
                 text-sm font-medium text-white
                 hover:bg-blue-700
                 dark:hover:bg-blue-700
@@ -414,15 +453,20 @@ export default function HistoricoVendaFiltros({
               {carregando ? (
                 <LoaderCircle
                   size={16}
-                  className="animate-spin"
+                  className="shrink-0 animate-spin"
                 />
               ) : (
-                <Search size={16} />
+                <Search
+                  size={16}
+                  className="shrink-0"
+                />
               )}
 
-              {carregando
-                ? 'Consultando...'
-                : 'Aplicar filtros'}
+              <span className="min-w-0">
+                {carregando
+                  ? 'Consultando...'
+                  : 'Aplicar filtros'}
+              </span>
             </button>
           </div>
         </div>

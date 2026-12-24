@@ -148,7 +148,7 @@ export default function SeletorProdutos({
     return (
         <section
             className="
-                flex flex-col rounded-xl
+                min-w-0 w-full flex flex-col rounded-xl
                 border border-gray-200
                 dark:border-slate-700
                 bg-white dark:bg-slate-800
@@ -161,13 +161,13 @@ export default function SeletorProdutos({
             <div
                 className="
                     border-b border-gray-200
-                    dark:border-slate-700 p-5
+                    dark:border-slate-700 p-3 sm:p-5
                 "
             >
 
                 <div className="flex items-center justify-between gap-3">
 
-                    <div className="flex items-center gap-3">
+                    <div className="min-w-0 flex items-center gap-2 sm:gap-3">
 
                         <div
                             className="
@@ -216,7 +216,7 @@ export default function SeletorProdutos({
                         className="
                             rounded-lg border border-gray-200
                             dark:border-slate-600
-                            p-2.5 text-gray-600
+                            shrink-0 min-h-11 min-w-11 p-2.5 text-gray-600
                             dark:text-slate-300
                             transition-colors
                             hover:bg-gray-100
@@ -274,11 +274,11 @@ export default function SeletorProdutos({
                         aria-label="Buscar produto pelo nome ou código"
                         autoComplete="off"
                         className="
-                            w-full rounded-lg
+                            min-w-0 w-full rounded-lg
                             border border-gray-300
                             dark:border-slate-600
                             bg-white dark:bg-slate-900
-                            py-3 pl-10 pr-10 text-sm
+                            min-h-11 py-3 pl-10 pr-10 text-base sm:text-sm
                             text-gray-900
                             dark:text-slate-100
                             placeholder:text-gray-400
@@ -483,7 +483,12 @@ export default function SeletorProdutos({
 
                     </div>
 
-                    <div className="max-h-[540px] space-y-3 overflow-y-auto p-4">
+                    <div className="
+    min-w-0 w-full
+    max-h-[420px] sm:max-h-[540px]
+    space-y-3 overflow-y-auto
+    p-3 sm:p-4
+">
 
                         {produtosFiltrados.map(produto => {
 
@@ -518,7 +523,7 @@ export default function SeletorProdutos({
                                 <article
                                     key={produto.id}
                                     className={`
-                                        rounded-lg border p-4
+                                        min-w-0 rounded-lg border p-3 sm:p-4
                                         transition-colors
                                         ${
                                             semEstoque || limiteAtingido
@@ -530,13 +535,13 @@ export default function SeletorProdutos({
 
                                     {/* Identificação */}
 
-                                    <div className="flex items-start justify-between gap-3">
+                                    <div className="flex flex-wrap items-start justify-between gap-2 sm:gap-3">
 
                                         <div className="min-w-0">
 
                                             <h3
                                                 className="
-                                                    break-words font-semibold
+                                                    wrap-anywhere font-semibold
                                                     text-gray-900
                                                     dark:text-slate-100
                                                 "
@@ -568,7 +573,7 @@ export default function SeletorProdutos({
 
                                         <span
                                             className="
-                                                shrink-0 font-semibold
+                                                min-w-0 wrap-anywhere tabular-nums font-semibold
                                                 text-green-700
                                                 dark:text-green-400
                                             "
@@ -586,7 +591,11 @@ export default function SeletorProdutos({
 
                                     {/* Disponibilidade */}
 
-                                    <div className="mt-4 flex items-end justify-between gap-3">
+                                    <div className="
+    mt-4 flex flex-col gap-3
+    sm:flex-row sm:flex-wrap
+    sm:items-end sm:justify-between
+">
 
                                         <div className="space-y-1">
 
@@ -714,7 +723,7 @@ export default function SeletorProdutos({
                                             disabled={!podeAdicionar(produto)}
                                             aria-label={`Adicionar ${produto.nome} ao carrinho`}
                                             className="
-                                                inline-flex shrink-0
+                                                inline-flex w-full sm:w-auto min-h-11 shrink-0
                                                 items-center justify-center
                                                 gap-2 rounded-lg
                                                 bg-green-600

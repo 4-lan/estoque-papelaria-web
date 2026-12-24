@@ -1,4 +1,3 @@
-
 import {
   Wallet,
   TrendingUp,
@@ -139,14 +138,14 @@ function DashboardIndicadoresFinanceiros({
   return (
     <section
       aria-labelledby="dashboard-financeiro-titulo"
-      className="space-y-4"
+      className="min-w-0 w-full space-y-3 sm:space-y-4"
     >
 
       <div>
 
         <h2
           id="dashboard-financeiro-titulo"
-          className="text-lg font-semibold text-slate-800 dark:text-slate-100"
+          className="text-base sm:text-lg font-semibold text-slate-800 dark:text-slate-100"
         >
           Desempenho financeiro
         </h2>
@@ -161,7 +160,7 @@ function DashboardIndicadoresFinanceiros({
       {resumo.totalVendasConcluidas === 0 && (
         <div
           role="status"
-          className="flex items-start gap-3 bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-900 rounded-lg p-4 text-sm text-blue-800 dark:text-blue-300"
+          className="flex items-start gap-3 bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-900 rounded-lg p-3 sm:p-4 text-sm text-blue-800 dark:text-blue-300"
         >
 
           <Info
@@ -169,7 +168,7 @@ function DashboardIndicadoresFinanceiros({
             className="shrink-0"
           />
 
-          <div>
+          <div className="min-w-0">
 
             <p className="font-medium">
               Nenhuma venda concluída no período.
@@ -185,7 +184,7 @@ function DashboardIndicadoresFinanceiros({
         </div>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 sm:gap-4">
 
         {indicadores.map((indicador) => {
           const Icone = indicador.icone
@@ -193,12 +192,12 @@ function DashboardIndicadoresFinanceiros({
           return (
             <div
               key={indicador.titulo}
-              className="min-w-0 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg p-5 shadow-sm flex flex-col"
+              className="min-w-0 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg p-3 sm:p-5 shadow-sm flex flex-col"
             >
 
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-col-reverse items-start gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
 
-                <p className="text-sm font-medium text-gray-500 dark:text-slate-300">
+                <p className="min-w-0 text-xs sm:text-sm font-medium text-gray-500 dark:text-slate-300 wrap-break-word">
                   {indicador.titulo}
                 </p>
 
@@ -210,7 +209,7 @@ function DashboardIndicadoresFinanceiros({
               </div>
 
               <p
-                className={`text-2xl font-bold mt-4 break-words tabular-nums ${
+                className={`text-lg sm:text-2xl font-bold mt-3 sm:mt-4 wrap-anywhere tabular-nums ${
                   indicador.corValor ??
                   'text-slate-800 dark:text-slate-100'
                 }`}
@@ -218,7 +217,7 @@ function DashboardIndicadoresFinanceiros({
                 {indicador.valor}
               </p>
 
-              <p className="text-xs text-gray-500 dark:text-slate-400 mt-2">
+              <p className="text-xs text-gray-500 dark:text-slate-400 mt-2 wrap-anywhere">
                 {indicador.descricao}
               </p>
 
@@ -235,7 +234,7 @@ function DashboardIndicadoresFinanceiros({
           className="shrink-0 mt-0.5"
         />
 
-        <p>
+        <p className="min-w-0">
           O lucro bruto não considera despesas
           operacionais, como aluguel, energia,
           salários, taxas e impostos não

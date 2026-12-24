@@ -199,7 +199,6 @@ export default function HistoricoVendasPage() {
     useState('');
 
   const cancelamentoEmAndamento = useRef(false);
-
   const verificacaoEmAndamento = useRef(false);
 
   const interfaceBloqueada =
@@ -512,6 +511,7 @@ export default function HistoricoVendasPage() {
         setErroPagina(
           'Esta venda não está disponível para cancelamento.',
         );
+
         return;
       }
 
@@ -519,6 +519,7 @@ export default function HistoricoVendasPage() {
         setErroPagina(
           'Verifique o cancelamento pendente antes de iniciar outro.',
         );
+
         return;
       }
     }
@@ -648,6 +649,7 @@ export default function HistoricoVendasPage() {
       setErroCancelamento(
         'Informe um motivo válido de até 255 caracteres.',
       );
+
       return;
     }
 
@@ -791,31 +793,35 @@ export default function HistoricoVendasPage() {
   // Renderização
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 w-full space-y-4 sm:space-y-6">
 
       {/* Cabeçalho */}
 
-      <header className="flex flex-wrap items-center justify-between gap-4">
-
-        <div className="flex items-center gap-3">
-
+      <header
+        className="
+          flex min-w-0 flex-col gap-4
+          sm:flex-row sm:flex-wrap
+          sm:items-center sm:justify-between
+        "
+      >
+        <div className="flex min-w-0 items-start gap-3 sm:items-center">
           <div
             className="
-              rounded-xl bg-blue-100
+              shrink-0 rounded-xl bg-blue-100
               dark:bg-blue-950/50
-              p-3 text-blue-600
+              p-2.5 sm:p-3 text-blue-600
               dark:text-blue-400
             "
           >
             <Receipt size={26} />
           </div>
 
-          <div>
-
+          <div className="min-w-0">
             <h1
               className="
-                text-2xl font-bold text-slate-800
-                dark:text-slate-100
+                text-xl font-bold text-slate-800
+                dark:text-slate-100 sm:text-2xl
+                wrap-anywhere
               "
             >
               Histórico de vendas
@@ -829,9 +835,7 @@ export default function HistoricoVendasPage() {
             >
               Consulte e gerencie as vendas realizadas.
             </p>
-
           </div>
-
         </div>
 
         <button
@@ -843,7 +847,9 @@ export default function HistoricoVendasPage() {
             carregandoAtendentes
           }
           className={`
-            flex items-center gap-2 rounded-lg
+            flex min-h-11 w-full items-center
+            justify-center gap-2 rounded-lg
+            sm:w-auto
             border border-slate-300
             dark:border-slate-600
             bg-white dark:bg-slate-800
@@ -856,48 +862,44 @@ export default function HistoricoVendasPage() {
             ${CLASSE_FOCO}
           `}
         >
-
           <RefreshCw
             size={18}
             className={
               carregandoVendas ||
               carregandoAtendentes
-                ? 'animate-spin'
-                : ''
+                ? 'shrink-0 animate-spin'
+                : 'shrink-0'
             }
           />
 
           Atualizar
-
         </button>
-
       </header>
 
       {/* Mensagem de sucesso */}
 
       {mensagemSucesso && (
-
         <div
           role="status"
           className="
-            flex items-start gap-3 rounded-lg
+            flex min-w-0 items-start gap-2
+            rounded-lg sm:gap-3
             border border-emerald-200
             dark:border-emerald-900
             bg-emerald-50 dark:bg-emerald-950/50
-            p-4 text-sm text-emerald-800
+            p-3 sm:p-4 text-sm text-emerald-800
             dark:text-emerald-300
           "
         >
-
           <CheckCircle2
             size={20}
             className="
-              shrink-0 text-emerald-600
+              mt-0.5 shrink-0 text-emerald-600
               dark:text-emerald-400
             "
           />
 
-          <p className="flex-1">
+          <p className="min-w-0 flex-1 wrap-anywhere">
             {mensagemSucesso}
           </p>
 
@@ -906,9 +908,12 @@ export default function HistoricoVendasPage() {
             onClick={() => setMensagemSucesso('')}
             aria-label="Fechar mensagem de sucesso"
             className={`
-              shrink-0 rounded
+              flex h-9 w-9 shrink-0
+              items-center justify-center rounded-lg
               text-emerald-600
               dark:text-emerald-400
+              hover:bg-emerald-100
+              dark:hover:bg-emerald-900/50
               hover:text-emerald-800
               dark:hover:text-emerald-200
               ${CLASSE_FOCO}
@@ -916,36 +921,33 @@ export default function HistoricoVendasPage() {
           >
             <X size={18} />
           </button>
-
         </div>
-
       )}
 
       {/* Erro geral */}
 
       {erroPagina && (
-
         <div
           role="alert"
           className="
-            flex items-start gap-3 rounded-lg
+            flex min-w-0 items-start gap-2
+            rounded-lg sm:gap-3
             border border-red-200
             dark:border-red-900
             bg-red-50 dark:bg-red-950/50
-            p-4 text-sm text-red-700
+            p-3 sm:p-4 text-sm text-red-700
             dark:text-red-300
           "
         >
-
           <AlertTriangle
             size={20}
             className="
-              shrink-0 text-red-600
+              mt-0.5 shrink-0 text-red-600
               dark:text-red-400
             "
           />
 
-          <p className="flex-1">
+          <p className="min-w-0 flex-1 wrap-anywhere">
             {erroPagina}
           </p>
 
@@ -954,8 +956,11 @@ export default function HistoricoVendasPage() {
             onClick={() => setErroPagina('')}
             aria-label="Fechar mensagem de erro"
             className={`
-              shrink-0 rounded
+              flex h-9 w-9 shrink-0
+              items-center justify-center rounded-lg
               text-red-600 dark:text-red-400
+              hover:bg-red-100
+              dark:hover:bg-red-900/50
               hover:text-red-800
               dark:hover:text-red-200
               ${CLASSE_FOCO}
@@ -963,28 +968,23 @@ export default function HistoricoVendasPage() {
           >
             <X size={18} />
           </button>
-
         </div>
-
       )}
 
       {/* Cancelamento com resultado incerto */}
 
       {vendaPendenteVerificacao !== null && (
-
         <div
           role="alert"
           className="
-            space-y-3 rounded-xl
+            min-w-0 w-full space-y-3 rounded-xl
             border border-amber-300
             dark:border-amber-900
             bg-amber-50 dark:bg-amber-950/50
-            p-4
+            p-3 sm:p-4
           "
         >
-
-          <div className="flex items-start gap-3">
-
+          <div className="flex min-w-0 items-start gap-3">
             <AlertTriangle
               size={22}
               className="
@@ -993,12 +993,11 @@ export default function HistoricoVendasPage() {
               "
             />
 
-            <div>
-
+            <div className="min-w-0 flex-1">
               <h2
                 className="
                   font-semibold text-amber-800
-                  dark:text-amber-200
+                  dark:text-amber-200 wrap-anywhere
                 "
               >
                 Cancelamento pendente de verificação
@@ -1007,7 +1006,7 @@ export default function HistoricoVendasPage() {
               <p
                 className="
                   mt-1 text-sm text-amber-800
-                  dark:text-amber-300
+                  dark:text-amber-300 wrap-anywhere
                 "
               >
                 Não foi possível confirmar o resultado
@@ -1018,9 +1017,7 @@ export default function HistoricoVendasPage() {
                 Novos cancelamentos estão bloqueados
                 até a confirmação do resultado.
               </p>
-
             </div>
-
           </div>
 
           <button
@@ -1033,11 +1030,14 @@ export default function HistoricoVendasPage() {
               verificandoCancelamento
             }
             className={`
-              flex items-center gap-2 rounded-lg
+              flex min-h-11 w-full items-center
+              justify-center gap-2 rounded-lg
+              sm:w-auto
               border border-amber-400
               dark:border-amber-800
               bg-white dark:bg-amber-950
-              px-4 py-2 text-sm font-medium
+              px-3 py-2 text-sm font-medium
+              sm:px-4
               text-amber-800 dark:text-amber-200
               hover:bg-amber-100
               dark:hover:bg-amber-900/70
@@ -1046,24 +1046,22 @@ export default function HistoricoVendasPage() {
               ${CLASSE_FOCO}
             `}
           >
-
             <RefreshCw
               size={16}
               className={
                 verificandoCancelamento
-                  ? 'animate-spin'
-                  : ''
+                  ? 'shrink-0 animate-spin'
+                  : 'shrink-0'
               }
             />
 
-            {verificandoCancelamento
-              ? 'Verificando...'
-              : 'Verificar status da venda'}
-
+            <span className="min-w-0 wrap-anywhere">
+              {verificandoCancelamento
+                ? 'Verificando...'
+                : 'Verificar status da venda'}
+            </span>
           </button>
-
         </div>
-
       )}
 
       {/* Filtros */}
@@ -1083,7 +1081,6 @@ export default function HistoricoVendasPage() {
       />
 
       {erroAtendentes && (
-
         <button
           type="button"
           onClick={recarregarAtendentes}
@@ -1092,7 +1089,9 @@ export default function HistoricoVendasPage() {
             interfaceBloqueada
           }
           className={`
-            flex items-center gap-2 rounded
+            flex min-h-11 w-full items-center
+            justify-center gap-2 rounded-lg
+            px-2 py-2 sm:w-auto
             text-sm font-medium text-blue-600
             dark:text-blue-400
             hover:text-blue-800
@@ -1102,13 +1101,12 @@ export default function HistoricoVendasPage() {
             ${CLASSE_FOCO}
           `}
         >
+          <RefreshCw size={16} className="shrink-0" />
 
-          <RefreshCw size={16} />
-
-          Tentar carregar atendentes novamente
-
+          <span className="min-w-0 wrap-anywhere">
+            Tentar carregar atendentes novamente
+          </span>
         </button>
-
       )}
 
       {/* Tabela */}
@@ -1133,7 +1131,6 @@ export default function HistoricoVendasPage() {
       {/* Paginação */}
 
       {paginaVendas && !erroVendas && (
-
         <HistoricoVendaPaginacao
           pagina={paginaVendas}
           carregando={carregandoVendas}
@@ -1141,13 +1138,11 @@ export default function HistoricoVendasPage() {
           onAlterarPagina={alterarPagina}
           onAlterarTamanho={alterarTamanho}
         />
-
       )}
 
       {/* Modal de detalhes */}
 
       {modal?.tipo === 'DETALHES' && (
-
         <DetalhesVendaModal
           vendaId={modal.vendaId}
           venda={vendaSelecionada}
@@ -1161,7 +1156,6 @@ export default function HistoricoVendasPage() {
             reimprimirPelosDetalhes
           }
         />
-
       )}
 
       {/* Carregamento e erros dos outros modais */}
@@ -1173,7 +1167,6 @@ export default function HistoricoVendasPage() {
           erroVenda ||
           !vendaSelecionada
         ) && (
-
           <DetalhesVendaModal
             vendaId={modal.vendaId}
             venda={null}
@@ -1185,7 +1178,6 @@ export default function HistoricoVendasPage() {
             }
             onReimprimir={() => undefined}
           />
-
         )}
 
       {/* Modal de comprovante */}
@@ -1194,13 +1186,11 @@ export default function HistoricoVendasPage() {
         vendaSelecionada &&
         !carregandoVenda &&
         !erroVenda && (
-
           <ComprovanteVendaModal
             venda={vendaSelecionada}
             modo="HISTORICO"
             onClose={fecharComprovante}
           />
-
         )}
 
       {/* Modal de cancelamento */}
@@ -1209,7 +1199,6 @@ export default function HistoricoVendasPage() {
         vendaSelecionada &&
         !carregandoVenda &&
         !erroVenda && (
-
           <CancelamentoVendaModal
             key={vendaSelecionada.id}
             venda={vendaSelecionada}
@@ -1219,7 +1208,6 @@ export default function HistoricoVendasPage() {
             onClose={fecharModal}
             onConfirmar={confirmarCancelamento}
           />
-
         )}
 
     </div>

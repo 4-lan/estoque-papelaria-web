@@ -70,7 +70,8 @@ export default function HistoricoVendaPaginacao({
   ).sort((a, b) => a - b);
 
   const classeBotao = `
-    flex items-center justify-center rounded-lg
+    flex h-11 w-11 shrink-0
+    items-center justify-center rounded-lg
     border border-slate-300
     dark:border-slate-600
     bg-white dark:bg-slate-800
@@ -85,20 +86,32 @@ export default function HistoricoVendaPaginacao({
   return (
     <nav
       aria-label="Paginação do histórico de vendas"
+      aria-busy={carregando}
       className="
-        flex flex-wrap items-center
-        justify-between gap-4 rounded-xl
-        border border-slate-200
+        flex min-w-0 w-full flex-col gap-4
+        xl:flex-row xl:flex-wrap
+        xl:items-center xl:justify-between
+        rounded-xl border border-slate-200
         dark:border-slate-700
         bg-white dark:bg-slate-800
-        p-4 shadow-sm
+        p-3 sm:p-4 shadow-sm
       "
     >
-      <div className="flex flex-wrap items-center gap-4">
+      {/* Informações e tamanho da página */}
+
+      <div
+        className="
+          flex min-w-0 flex-col gap-3
+          sm:flex-row sm:flex-wrap
+          sm:items-center sm:gap-4
+        "
+      >
+        {/* Quantidade de registros */}
+
         <div
           className="
-            text-sm text-slate-500
-            dark:text-slate-400
+            min-w-0 text-sm text-slate-500
+            dark:text-slate-400 wrap-anywhere
           "
         >
           {totalElements === 0 ? (
@@ -108,27 +121,43 @@ export default function HistoricoVendaPaginacao({
           ) : (
             <>
               Exibindo{' '}
+
               <strong
                 className="
                   text-slate-700 dark:text-slate-100
+                  tabular-nums
                 "
               >
                 {primeiroRegistro}–{ultimoRegistro}
-              </strong>{' '}
-              de{' '}
+              </strong>
+
+              {' '}de{' '}
+
               <strong
                 className="
                   text-slate-700 dark:text-slate-100
+                  tabular-nums
                 "
               >
                 {totalElements}
-              </strong>{' '}
+              </strong>
+
+              {' '}
+
               {totalElements === 1 ? 'venda' : 'vendas'}
             </>
           )}
         </div>
 
-        <div className="flex items-center gap-2">
+        {/* Seletor de tamanho */}
+
+        <div
+          className="
+            flex min-w-0 w-full items-center
+            justify-between gap-3
+            sm:w-auto sm:justify-start sm:gap-2
+          "
+        >
           <label
             htmlFor="historico-tamanho-pagina"
             className="
@@ -149,10 +178,11 @@ export default function HistoricoVendaPaginacao({
               )
             }
             className="
+              min-h-11 min-w-0 w-24 max-w-full
               rounded-lg border border-slate-300
               dark:border-slate-600
               bg-white dark:bg-slate-900
-              px-2 py-2 text-sm
+              px-3 py-2 text-base sm:text-sm
               text-slate-700 dark:text-slate-100
               outline-none transition-colors
               focus:border-blue-500 focus:ring-2
@@ -176,67 +206,113 @@ export default function HistoricoVendaPaginacao({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          title="Primeira página"
-          aria-label="Primeira página"
-          disabled={!podeVoltar}
-          onClick={() => onAlterarPagina(0)}
-          className={classeBotao}
-        >
-          <ChevronsLeft size={18} />
-        </button>
+      {/* Controles de navegação */}
 
-        <button
-          type="button"
-          title="Página anterior"
-          aria-label="Página anterior"
-          disabled={!podeVoltar}
-          onClick={() =>
-            onAlterarPagina(number - 1)
-          }
-          className={classeBotao}
-        >
-          <ChevronLeft size={18} />
-        </button>
+      <div
+        className="
+          flex min-w-0 w-full flex-col
+          items-center gap-3
+          border-t border-slate-100
+          dark:border-slate-700 pt-3
+          sm:flex-row sm:flex-wrap
+          sm:justify-center sm:gap-2
+          xl:w-auto xl:border-t-0 xl:pt-0
+        "
+      >
+        {/* Indicador da página — celular */}
 
         <span
           aria-live="polite"
           className="
-            min-w-24 px-2 text-center
-            text-sm font-medium
+            min-w-0 max-w-full text-center
+            text-sm font-medium tabular-nums
             text-slate-700 dark:text-slate-200
+            wrap-anywhere sm:hidden
           "
         >
           Página {paginaExibida} de {totalPages}
         </span>
 
-        <button
-          type="button"
-          title="Próxima página"
-          aria-label="Próxima página"
-          disabled={!podeAvancar}
-          onClick={() =>
-            onAlterarPagina(number + 1)
-          }
-          className={classeBotao}
-        >
-          <ChevronRight size={18} />
-        </button>
+        {/* Botões */}
 
-        <button
-          type="button"
-          title="Última página"
-          aria-label="Última página"
-          disabled={!podeAvancar}
-          onClick={() =>
-            onAlterarPagina(totalPages - 1)
-          }
-          className={classeBotao}
+        <div
+          className="
+            flex min-w-0 max-w-full flex-wrap
+            items-center justify-center gap-2
+          "
         >
-          <ChevronsRight size={18} />
-        </button>
+          {/* Primeira página */}
+
+          <button
+            type="button"
+            title="Primeira página"
+            aria-label="Primeira página"
+            disabled={!podeVoltar}
+            onClick={() => onAlterarPagina(0)}
+            className={classeBotao}
+          >
+            <ChevronsLeft size={18} />
+          </button>
+
+          {/* Página anterior */}
+
+          <button
+            type="button"
+            title="Página anterior"
+            aria-label="Página anterior"
+            disabled={!podeVoltar}
+            onClick={() =>
+              onAlterarPagina(number - 1)
+            }
+            className={classeBotao}
+          >
+            <ChevronLeft size={18} />
+          </button>
+
+          {/* Indicador da página — desktop e tablet */}
+
+          <span
+            aria-live="polite"
+            className="
+              hidden min-w-24 px-2 text-center
+              text-sm font-medium tabular-nums
+              text-slate-700 dark:text-slate-200
+              sm:inline-block
+            "
+          >
+            Página {paginaExibida} de {totalPages}
+          </span>
+
+          {/* Próxima página */}
+
+          <button
+            type="button"
+            title="Próxima página"
+            aria-label="Próxima página"
+            disabled={!podeAvancar}
+            onClick={() =>
+              onAlterarPagina(number + 1)
+            }
+            className={classeBotao}
+          >
+            <ChevronRight size={18} />
+          </button>
+
+          {/* Última página */}
+
+          <button
+            type="button"
+            title="Última página"
+            aria-label="Última página"
+            disabled={!podeAvancar}
+            onClick={() =>
+              onAlterarPagina(totalPages - 1)
+            }
+            className={classeBotao}
+          >
+            <ChevronsRight size={18} />
+          </button>
+        </div>
       </div>
     </nav>
   );

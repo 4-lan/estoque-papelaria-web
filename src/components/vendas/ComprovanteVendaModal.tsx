@@ -83,7 +83,7 @@ export default function ComprovanteVendaModal({
                 fixed inset-0 z-50 flex
                 items-center justify-center
                 bg-black/50 dark:bg-black/70
-                p-4
+                p-2 sm:p-4
             "
         >
 
@@ -92,7 +92,9 @@ export default function ComprovanteVendaModal({
                 aria-modal="true"
                 aria-labelledby="titulo-comprovante"
                 className="
-                    flex max-h-[92vh] w-full max-w-xl
+                    flex min-w-0 w-full max-w-xl
+                    max-h-[calc(100dvh-1rem)]
+                    sm:max-h-[90dvh]
                     flex-col overflow-hidden rounded-xl
                     bg-white dark:bg-slate-800
                     shadow-xl
@@ -103,15 +105,20 @@ export default function ComprovanteVendaModal({
 
                 <div
                     className="
-                        shrink-0 border-b border-gray-200
+                        shrink-0 min-w-0
+                        border-b border-gray-200
                         dark:border-slate-700
-                        p-6 text-center
+                        p-3 sm:p-6
+                        text-center
                     "
                 >
 
                     <div
                         className={`
-                            mx-auto mb-3 flex h-16 w-16
+
+                            mx-auto mb-2 sm:mb-3
+                            flex h-11 w-11
+                            sm:h-16 sm:w-16
                             items-center justify-center
                             rounded-full
                             ${
@@ -127,8 +134,8 @@ export default function ComprovanteVendaModal({
                         {vendaCancelada ? (
 
                             <AlertTriangle
-                                size={36}
                                 className="
+                                    h-6 w-6 sm:h-9 sm:w-9
                                     text-red-600
                                     dark:text-red-400
                                 "
@@ -137,8 +144,8 @@ export default function ComprovanteVendaModal({
                         ) : historico ? (
 
                             <Receipt
-                                size={36}
                                 className="
+                                    h-6 w-6 sm:h-9 sm:w-9
                                     text-blue-600
                                     dark:text-blue-400
                                 "
@@ -147,8 +154,8 @@ export default function ComprovanteVendaModal({
                         ) : (
 
                             <CheckCircle2
-                                size={36}
                                 className="
+                                    h-6 w-6 sm:h-9 sm:w-9
                                     text-green-600
                                     dark:text-green-400
                                 "
@@ -161,7 +168,9 @@ export default function ComprovanteVendaModal({
                     <h2
                         id="titulo-comprovante"
                         className={`
-                            text-2xl font-bold
+                            min-w-0 wrap-anywhere
+                            text-lg sm:text-2xl
+                            font-bold
                             ${
                                 vendaCancelada
                                     ? 'text-red-700 dark:text-red-400'
@@ -182,7 +191,9 @@ export default function ComprovanteVendaModal({
 
                     <p
                         className="
-                            mt-2 text-sm text-gray-500
+                            mt-1 sm:mt-2
+                            text-xs sm:text-sm
+                            text-gray-500
                             dark:text-slate-400
                         "
                     >
@@ -197,10 +208,15 @@ export default function ComprovanteVendaModal({
 
                     <span
                         className="
-                            mt-3 inline-flex rounded-full
+                            mt-2 sm:mt-3
+                            inline-flex max-w-full
+                            rounded-full
                             bg-slate-100 dark:bg-slate-700
-                            px-3 py-1 text-sm font-semibold
+                            px-3 py-1
+                            text-xs sm:text-sm
+                            font-semibold
                             text-slate-700 dark:text-slate-200
+                            wrap-anywhere
                         "
                     >
 
@@ -214,9 +230,10 @@ export default function ComprovanteVendaModal({
 
                 <div
                     className="
-                        min-h-0 flex-1 overflow-y-auto
+                        min-h-0 min-w-0 flex-1
+                        overflow-y-auto overscroll-contain
                         bg-gray-100 dark:bg-slate-900
-                        p-5
+                        p-2 sm:p-5
                     "
                 >
 
@@ -227,7 +244,8 @@ export default function ComprovanteVendaModal({
                         <div
                             role="alert"
                             className="
-                                mb-4 flex items-start gap-2
+                                mb-3 sm:mb-4
+                                flex min-w-0 items-start gap-2
                                 rounded-lg border border-red-200
                                 dark:border-red-900
                                 bg-red-50 dark:bg-red-950/50
@@ -245,7 +263,8 @@ export default function ComprovanteVendaModal({
 
                             <p
                                 className="
-                                    flex-1 text-sm text-red-700
+                                    min-w-0 flex-1 wrap-anywhere
+                                    text-sm text-red-700
                                     dark:text-red-300
                                 "
                             >
@@ -261,7 +280,9 @@ export default function ComprovanteVendaModal({
                                 }
                                 aria-label="Fechar erro de impressão"
                                 className={`
-                                    shrink-0 rounded
+                                    shrink-0 min-h-9 min-w-9
+                                    flex items-center justify-center
+                                    rounded
                                     text-red-500
                                     dark:text-red-400
                                     hover:text-red-700
@@ -282,9 +303,11 @@ export default function ComprovanteVendaModal({
 
                     <article
                         className="
-                            mx-auto max-w-md rounded-sm
+                            mx-auto min-w-0 w-full
+                            max-w-md rounded-sm
                             border border-gray-200
-                            bg-white p-5 text-gray-900
+                            bg-white text-gray-900
+                            p-3 sm:p-5
                             shadow-sm
                             [color-scheme:light]
                         "
@@ -292,20 +315,35 @@ export default function ComprovanteVendaModal({
 
                         {/* Identificação da papelaria */}
 
-                        <header className="text-center">
+                        <header className="min-w-0 text-center">
 
                             <Store
                                 size={30}
-                                className="mx-auto mb-2 text-slate-700"
+                                className="
+                                    mx-auto mb-2
+                                    text-slate-700
+                                "
                             />
 
-                            <h3 className="text-lg font-bold text-gray-900">
+                            <h3
+                                className="
+                                    wrap-anywhere
+                                    text-base sm:text-lg
+                                    font-bold text-gray-900
+                                "
+                            >
 
                                 {NOME_PAPELARIA}
 
                             </h3>
 
-                            <p className="mt-1 text-xs font-medium tracking-wide text-gray-500">
+                            <p
+                                className="
+                                    mt-1 text-xs
+                                    font-medium tracking-wide
+                                    text-gray-500
+                                "
+                            >
 
                                 COMPROVANTE NÃO FISCAL
 
@@ -315,7 +353,15 @@ export default function ComprovanteVendaModal({
 
                         {vendaCancelada && (
 
-                            <div className="mt-4 rounded-lg border border-red-300 bg-red-50 p-3 text-center text-sm font-bold text-red-700">
+                            <div
+                                className="
+                                    mt-4 rounded-lg
+                                    border border-red-300
+                                    bg-red-50 p-3
+                                    text-center text-sm
+                                    font-bold text-red-700
+                                "
+                            >
 
                                 VENDA CANCELADA
 
@@ -327,9 +373,15 @@ export default function ComprovanteVendaModal({
 
                         {/* Informações da venda */}
 
-                        <div className="space-y-2 text-sm text-gray-700">
+                        <div
+                            className="
+                                min-w-0 space-y-2
+                                text-xs sm:text-sm
+                                text-gray-700
+                            "
+                        >
 
-                            <p>
+                            <p className="wrap-anywhere">
 
                                 <strong>Venda: </strong>
 
@@ -337,7 +389,7 @@ export default function ComprovanteVendaModal({
 
                             </p>
 
-                            <p>
+                            <p className="wrap-anywhere">
 
                                 <strong>Data: </strong>
 
@@ -347,7 +399,7 @@ export default function ComprovanteVendaModal({
 
                             </p>
 
-                            <p className="break-words">
+                            <p className="wrap-anywhere">
 
                                 <strong>Atendente: </strong>
 
@@ -361,21 +413,56 @@ export default function ComprovanteVendaModal({
 
                         {/* Produtos */}
 
-                        <table className="w-full text-sm">
+                        <table
+                            className="
+                                w-full table-fixed
+                                text-xs sm:text-sm
+                            "
+                        >
+
+                            <colgroup>
+
+                                <col className="w-[50%]" />
+
+                                <col className="w-[15%]" />
+
+                                <col className="w-[35%]" />
+
+                            </colgroup>
 
                             <thead>
 
-                                <tr className="border-b border-gray-200 text-xs text-gray-500">
+                                <tr
+                                    className="
+                                        border-b border-gray-200
+                                        text-xs text-gray-500
+                                    "
+                                >
 
-                                    <th className="pb-2 text-left font-medium">
+                                    <th
+                                        className="
+                                            pb-2 text-left
+                                            font-medium
+                                        "
+                                    >
                                         Produto
                                     </th>
 
-                                    <th className="px-2 pb-2 text-center font-medium">
+                                    <th
+                                        className="
+                                            px-1 sm:px-2 pb-2
+                                            text-center font-medium
+                                        "
+                                    >
                                         Qtd.
                                     </th>
 
-                                    <th className="pb-2 text-right font-medium">
+                                    <th
+                                        className="
+                                            pb-2 text-right
+                                            font-medium
+                                        "
+                                    >
                                         Total
                                     </th>
 
@@ -389,15 +476,32 @@ export default function ComprovanteVendaModal({
 
                                     <tr key={item.id}>
 
-                                        <td className="py-3 pr-2 align-top">
+                                        <td
+                                            className="
+                                                py-3 pr-1 sm:pr-2
+                                                align-top
+                                            "
+                                        >
 
-                                            <p className="break-words font-medium text-gray-800">
+                                            <p
+                                                className="
+                                                    wrap-anywhere
+                                                    font-medium
+                                                    text-gray-800
+                                                "
+                                            >
 
                                                 {item.produtoNome}
 
                                             </p>
 
-                                            <p className="mt-1 text-xs text-gray-500">
+                                            <p
+                                                className="
+                                                    mt-1 text-xs
+                                                    wrap-anywhere
+                                                    text-gray-500
+                                                "
+                                            >
 
                                                 {formatarMoedaComprovante(
                                                     item.precoUnitario
@@ -409,13 +513,27 @@ export default function ComprovanteVendaModal({
 
                                         </td>
 
-                                        <td className="px-2 py-3 text-center align-top text-gray-700">
+                                        <td
+                                            className="
+                                                px-1 sm:px-2 py-3
+                                                text-center align-top
+                                                wrap-anywhere tabular-nums
+                                                text-gray-700
+                                            "
+                                        >
 
                                             {item.quantidade}
 
                                         </td>
 
-                                        <td className="whitespace-nowrap py-3 text-right align-top font-medium text-gray-800">
+                                        <td
+                                            className="
+                                                py-3 text-right
+                                                align-top font-medium
+                                                wrap-anywhere tabular-nums
+                                                text-gray-800
+                                            "
+                                        >
 
                                             {formatarMoedaComprovante(
                                                 item.subtotal
@@ -435,15 +553,31 @@ export default function ComprovanteVendaModal({
 
                         {/* Resumo financeiro */}
 
-                        <div className="space-y-3 text-sm">
+                        <div
+                            className="
+                                min-w-0 space-y-3
+                                text-xs sm:text-sm
+                            "
+                        >
 
-                            <div className="flex justify-between gap-3">
+                            <div
+                                className="
+                                    flex flex-wrap
+                                    justify-between gap-2
+                                "
+                            >
 
                                 <span className="text-gray-600">
                                     Total de unidades
                                 </span>
 
-                                <span className="font-medium text-gray-900">
+                                <span
+                                    className="
+                                        min-w-0 wrap-anywhere
+                                        text-right tabular-nums
+                                        font-medium text-gray-900
+                                    "
+                                >
 
                                     {totalUnidades}
 
@@ -451,13 +585,24 @@ export default function ComprovanteVendaModal({
 
                             </div>
 
-                            <div className="flex justify-between gap-3">
+                            <div
+                                className="
+                                    flex flex-wrap
+                                    justify-between gap-2
+                                "
+                            >
 
                                 <span className="text-gray-600">
                                     Subtotal
                                 </span>
 
-                                <span className="font-medium text-gray-900">
+                                <span
+                                    className="
+                                        min-w-0 wrap-anywhere
+                                        text-right tabular-nums
+                                        font-medium text-gray-900
+                                    "
+                                >
 
                                     {formatarMoedaComprovante(
                                         venda.valorSubtotal
@@ -467,13 +612,24 @@ export default function ComprovanteVendaModal({
 
                             </div>
 
-                            <div className="flex justify-between gap-3">
+                            <div
+                                className="
+                                    flex flex-wrap
+                                    justify-between gap-2
+                                "
+                            >
 
                                 <span className="text-gray-600">
                                     Desconto
                                 </span>
 
-                                <span className="font-medium text-red-600">
+                                <span
+                                    className="
+                                        min-w-0 wrap-anywhere
+                                        text-right tabular-nums
+                                        font-medium text-red-600
+                                    "
+                                >
 
                                     {venda.desconto > 0 ? '- ' : ''}
 
@@ -485,13 +641,28 @@ export default function ComprovanteVendaModal({
 
                             </div>
 
-                            <div className="flex items-center justify-between gap-3 rounded-lg bg-gray-100 p-3">
+                            <div
+                                className="
+                                    flex min-w-0 flex-wrap
+                                    items-center justify-between
+                                    gap-2 sm:gap-3
+                                    rounded-lg bg-gray-100
+                                    p-2.5 sm:p-3
+                                "
+                            >
 
                                 <span className="font-bold text-gray-900">
                                     TOTAL
                                 </span>
 
-                                <span className="break-words text-right text-xl font-bold text-gray-900">
+                                <span
+                                    className="
+                                        min-w-0 wrap-anywhere
+                                        text-right tabular-nums
+                                        text-lg sm:text-xl
+                                        font-bold text-gray-900
+                                    "
+                                >
 
                                     {formatarMoedaComprovante(
                                         venda.valorTotal
@@ -507,22 +678,37 @@ export default function ComprovanteVendaModal({
 
                         {/* Formas de pagamento */}
 
-                        <h4 className="mb-3 text-xs font-bold uppercase tracking-wide text-gray-700">
+                        <h4
+                            className="
+                                mb-3 text-xs font-bold
+                                uppercase tracking-wide
+                                text-gray-700
+                            "
+                        >
 
                             Formas de pagamento
 
                         </h4>
 
-                        <div className="space-y-2">
+                        <div className="min-w-0 space-y-2">
 
                             {venda.pagamentos.map(pagamento => (
 
                                 <div
                                     key={pagamento.id}
-                                    className="flex justify-between gap-3 text-sm"
+                                    className="
+                                        flex min-w-0 flex-wrap
+                                        justify-between gap-2
+                                        text-xs sm:text-sm
+                                    "
                                 >
 
-                                    <span className="text-gray-600">
+                                    <span
+                                        className="
+                                            min-w-0 wrap-anywhere
+                                            text-gray-600
+                                        "
+                                    >
 
                                         {obterRotuloFormaPagamento(
                                             pagamento.formaPagamento
@@ -530,7 +716,13 @@ export default function ComprovanteVendaModal({
 
                                     </span>
 
-                                    <span className="font-medium text-gray-900">
+                                    <span
+                                        className="
+                                            min-w-0 wrap-anywhere
+                                            text-right tabular-nums
+                                            font-medium text-gray-900
+                                        "
+                                    >
 
                                         {formatarMoedaComprovante(
                                             pagamento.valor
@@ -548,15 +740,27 @@ export default function ComprovanteVendaModal({
 
                         {/* Valor recebido e troco */}
 
-                        <div className="space-y-3">
+                        <div className="min-w-0 space-y-3">
 
-                            <div className="flex justify-between gap-3 text-sm">
+                            <div
+                                className="
+                                    flex flex-wrap
+                                    justify-between gap-2
+                                    text-xs sm:text-sm
+                                "
+                            >
 
                                 <span className="text-gray-600">
                                     Valor recebido
                                 </span>
 
-                                <span className="font-semibold text-gray-900">
+                                <span
+                                    className="
+                                        min-w-0 wrap-anywhere
+                                        text-right tabular-nums
+                                        font-semibold text-gray-900
+                                    "
+                                >
 
                                     {formatarMoedaComprovante(
                                         venda.valorRecebido
@@ -566,13 +770,28 @@ export default function ComprovanteVendaModal({
 
                             </div>
 
-                            <div className="flex items-center justify-between gap-3 rounded-lg border border-green-200 bg-green-50 p-3">
+                            <div
+                                className="
+                                    flex min-w-0 flex-wrap
+                                    items-center justify-between
+                                    gap-2 sm:gap-3
+                                    rounded-lg border border-green-200
+                                    bg-green-50 p-2.5 sm:p-3
+                                "
+                            >
 
                                 <span className="font-semibold text-green-800">
                                     Troco
                                 </span>
 
-                                <span className="break-words text-right text-xl font-bold text-green-700">
+                                <span
+                                    className="
+                                        min-w-0 wrap-anywhere
+                                        text-right tabular-nums
+                                        text-lg sm:text-xl
+                                        font-bold text-green-700
+                                    "
+                                >
 
                                     {formatarMoedaComprovante(
                                         venda.troco
@@ -618,16 +837,18 @@ export default function ComprovanteVendaModal({
 
                 <div
                     className="
-                        shrink-0 border-t border-gray-200
+                        shrink-0 min-w-0
+                        border-t border-gray-200
                         dark:border-slate-700
                         bg-white dark:bg-slate-800
-                        p-5
+                        p-3 sm:p-5
                     "
                 >
 
                     <div
                         className="
-                            mb-4 flex items-start gap-2
+                            mb-3 sm:mb-4
+                            flex min-w-0 items-start gap-2
                             text-xs text-gray-500
                             dark:text-slate-400
                         "
@@ -638,7 +859,7 @@ export default function ComprovanteVendaModal({
                             className="shrink-0"
                         />
 
-                        <p>
+                        <p className="min-w-0 wrap-anywhere">
 
                             Você pode imprimir o comprovante ou
                             salvá-lo em PDF pelo navegador.
@@ -647,18 +868,27 @@ export default function ComprovanteVendaModal({
 
                     </div>
 
-                    <div className="flex flex-wrap gap-3">
+                    <div
+                        className="
+                            grid min-w-0 grid-cols-1
+                            min-[360px]:grid-cols-2
+                            gap-2 sm:gap-3
+                        "
+                    >
 
                         <button
                             type="button"
                             onClick={handleImprimir}
                             className={`
-                                flex flex-1 items-center
+                                flex min-w-0 min-h-11
+                                w-full items-center
                                 justify-center gap-2 rounded-lg
                                 border border-gray-300
                                 dark:border-slate-600
                                 bg-white dark:bg-slate-800
-                                px-4 py-3 font-medium
+                                px-2 sm:px-4 py-3
+                                text-sm sm:text-base
+                                font-medium
                                 text-gray-700
                                 dark:text-slate-200
                                 hover:bg-gray-100
@@ -667,7 +897,10 @@ export default function ComprovanteVendaModal({
                             `}
                         >
 
-                            <Printer size={20} />
+                            <Printer
+                                size={20}
+                                className="shrink-0"
+                            />
 
                             {historico ? 'Reimprimir' : 'Imprimir'}
 
@@ -677,9 +910,12 @@ export default function ComprovanteVendaModal({
                             type="button"
                             onClick={historico ? onClose : onNovaVenda}
                             className={`
-                                flex flex-1 items-center
+                                flex min-w-0 min-h-11
+                                w-full items-center
                                 justify-center gap-2
-                                rounded-lg px-4 py-3
+                                rounded-lg
+                                px-2 sm:px-4 py-3
+                                text-sm sm:text-base
                                 font-semibold text-white
                                 ${CLASSE_FOCO}
                                 ${
@@ -691,8 +927,8 @@ export default function ComprovanteVendaModal({
                         >
 
                             {historico
-                                ? <X size={20} />
-                                : <ShoppingCart size={20} />}
+                                ? <X size={20} className="shrink-0" />
+                                : <ShoppingCart size={20} className="shrink-0" />}
 
                             {historico ? 'Fechar' : 'Nova venda'}
 

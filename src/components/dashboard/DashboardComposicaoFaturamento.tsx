@@ -1,4 +1,3 @@
-
 import {
   ChartNoAxesCombined,
   Info,
@@ -64,16 +63,16 @@ function DashboardComposicaoFaturamento({
   return (
     <section
       aria-labelledby="dashboard-composicao-titulo"
-      className="min-w-0 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg shadow-sm p-5 space-y-6"
+      className="min-w-0 w-full bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg shadow-sm p-4 sm:p-5 space-y-4 sm:space-y-6"
     >
 
       <div className="flex items-start justify-between gap-3">
 
-        <div>
+        <div className="min-w-0">
 
           <h2
             id="dashboard-composicao-titulo"
-            className="text-lg font-semibold text-slate-800 dark:text-slate-100"
+            className="text-base sm:text-lg font-semibold text-slate-800 dark:text-slate-100"
           >
             Composição do faturamento
           </h2>
@@ -99,7 +98,7 @@ function DashboardComposicaoFaturamento({
             Faturamento bruto
           </span>
 
-          <span className="font-semibold text-slate-800 dark:text-slate-100 tabular-nums">
+          <span className="min-w-0 font-semibold text-slate-800 dark:text-slate-100 tabular-nums wrap-anywhere">
             {formatarMoeda(faturamentoBruto)}
           </span>
 
@@ -112,7 +111,7 @@ function DashboardComposicaoFaturamento({
           </span>
 
           <span
-            className={`font-semibold tabular-nums ${
+            className={`min-w-0 font-semibold tabular-nums wrap-anywhere ${
               totalDescontos > 0
                 ? 'text-red-600 dark:text-red-400'
                 : 'text-slate-800 dark:text-slate-100'
@@ -131,7 +130,7 @@ function DashboardComposicaoFaturamento({
             Faturamento líquido
           </span>
 
-          <span className="text-xl font-bold text-slate-800 dark:text-slate-100 tabular-nums">
+          <span className="min-w-0 text-lg sm:text-xl font-bold text-slate-800 dark:text-slate-100 tabular-nums wrap-anywhere">
             {formatarMoeda(faturamentoLiquido)}
           </span>
 
@@ -139,7 +138,7 @@ function DashboardComposicaoFaturamento({
 
       </div>
 
-      <div className="border-t border-gray-200 dark:border-slate-700 pt-5 space-y-4">
+      <div className="border-t border-gray-200 dark:border-slate-700 pt-4 sm:pt-5 space-y-4">
 
         <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-200">
           Distribuição do faturamento líquido
@@ -164,12 +163,13 @@ function DashboardComposicaoFaturamento({
                 }}
               >
                 {larguraCusto >= 15 && (
-                  <span className="text-xs font-medium text-white whitespace-nowrap">
+                  <span className="hidden sm:inline text-xs font-medium text-white whitespace-nowrap">
                     {formatarPercentual(
                       percentualCusto ?? 0,
                     )}
                   </span>
                 )}
+
               </div>
             )}
 
@@ -181,10 +181,11 @@ function DashboardComposicaoFaturamento({
                 }}
               >
                 {larguraLucro >= 15 && (
-                  <span className="text-xs font-medium text-white whitespace-nowrap">
+                  <span className="hidden sm:inline text-xs font-medium text-white whitespace-nowrap">
                     {formatarPercentual(margemBruta)}
                   </span>
                 )}
+
               </div>
             )}
 
@@ -202,7 +203,7 @@ function DashboardComposicaoFaturamento({
               className="shrink-0"
             />
 
-            <div>
+            <div className="min-w-0">
 
               <p className="font-medium">
                 Resultado bruto negativo
@@ -229,8 +230,10 @@ function DashboardComposicaoFaturamento({
               className="shrink-0"
             />
 
-            Não há faturamento líquido positivo
-            para apresentar a distribuição.
+            <span className="min-w-0">
+              Não há faturamento líquido positivo
+              para apresentar a distribuição.
+            </span>
 
           </div>
         )}
@@ -248,8 +251,10 @@ function DashboardComposicaoFaturamento({
                 className="shrink-0"
               />
 
-              Não foi possível representar
-              a distribuição dos valores.
+              <span className="min-w-0">
+                Não foi possível representar
+                a distribuição dos valores.
+              </span>
 
             </div>
           )}
@@ -268,7 +273,7 @@ function DashboardComposicaoFaturamento({
 
             </div>
 
-            <p className="text-xl font-bold text-slate-800 dark:text-slate-100 break-words tabular-nums">
+            <p className="text-lg sm:text-xl font-bold text-slate-800 dark:text-slate-100 wrap-anywhere tabular-nums">
               {formatarMoeda(
                 custoMercadoriasVendidas,
               )}
@@ -305,7 +310,7 @@ function DashboardComposicaoFaturamento({
             </div>
 
             <p
-              className={`text-xl font-bold break-words tabular-nums ${
+              className={`text-lg sm:text-xl font-bold wrap-anywhere tabular-nums ${
                 possuiPrejuizo
                   ? 'text-red-700 dark:text-red-400'
                   : lucroBruto > 0
@@ -338,7 +343,7 @@ function DashboardComposicaoFaturamento({
             Percentual de descontos concedidos
           </span>
 
-          <span className="text-sm font-semibold text-slate-700 dark:text-slate-200 tabular-nums">
+          <span className="min-w-0 text-sm font-semibold text-slate-700 dark:text-slate-200 tabular-nums wrap-anywhere">
             {faturamentoBruto > 0
               ? formatarPercentual(
                   percentualDescontos,
@@ -355,7 +360,7 @@ function DashboardComposicaoFaturamento({
             className="shrink-0 mt-0.5"
           />
 
-          <p>
+          <p className="min-w-0">
             Os valores consideram as vendas
             concluídas no período. Vendas
             canceladas não compõem o faturamento.

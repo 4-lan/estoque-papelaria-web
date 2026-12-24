@@ -9,6 +9,41 @@ export const NOME_BLOQUEIO_VENDA =
 
 let processamentoAtual: symbol | null = null;
 
+// Atendimentos ainda não finalizados.
+
+const atendimentosAbertos = new Set<symbol>();
+
+export function existeAtendimentoAberto(): boolean {
+
+    return atendimentosAbertos.size > 0;
+}
+
+export function registrarAtendimentoAberto(): () => void {
+
+    const identificador = Symbol(
+        'atendimento-aberto'
+    );
+
+    atendimentosAbertos.add(identificador);
+
+    let encerrado = false;
+
+    return () => {
+
+        if (encerrado) {
+            return;
+        }
+
+        encerrado = true;
+
+        atendimentosAbertos.delete(
+            identificador
+        );
+    };
+}
+
+// Processamento de vendas.
+
 export function existeProcessamentoVenda(): boolean {
 
     return processamentoAtual !== null;

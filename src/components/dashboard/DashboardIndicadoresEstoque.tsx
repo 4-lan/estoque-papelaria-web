@@ -1,4 +1,3 @@
-
 import {
   Package,
   PackageCheck,
@@ -105,15 +104,15 @@ function DashboardIndicadoresEstoque({
   return (
     <section
       aria-labelledby="dashboard-estoque-titulo"
-      className="space-y-4"
+      className="min-w-0 w-full space-y-3 sm:space-y-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
 
-        <div>
+        <div className="min-w-0">
 
           <h2
             id="dashboard-estoque-titulo"
-            className="text-lg font-semibold text-slate-800 dark:text-slate-100"
+            className="text-base sm:text-lg font-semibold text-slate-800 dark:text-slate-100"
           >
             Visão geral do estoque
           </h2>
@@ -130,7 +129,7 @@ function DashboardIndicadoresEstoque({
 
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 2xl:grid-cols-4 gap-3 sm:gap-4">
 
         {indicadores.map((indicador) => {
           const Icone = indicador.icone
@@ -138,12 +137,12 @@ function DashboardIndicadoresEstoque({
           return (
             <div
               key={indicador.titulo}
-              className="min-w-0 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg p-5 shadow-sm flex flex-col"
+              className="min-w-0 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg p-3 sm:p-5 shadow-sm flex flex-col"
             >
 
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-col-reverse items-start gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
 
-                <p className="text-sm font-medium text-gray-500 dark:text-slate-300">
+                <p className="min-w-0 text-xs sm:text-sm font-medium text-gray-500 dark:text-slate-300 wrap-break-word">
                   {indicador.titulo}
                 </p>
 
@@ -155,7 +154,7 @@ function DashboardIndicadoresEstoque({
               </div>
 
               <p
-                className={`text-2xl font-bold mt-4 break-words tabular-nums ${
+                className={`text-lg sm:text-2xl font-bold mt-3 sm:mt-4 wrap-anywhere tabular-nums ${
                   indicador.corValor ??
                   'text-slate-800 dark:text-slate-100'
                 }`}
@@ -163,7 +162,7 @@ function DashboardIndicadoresEstoque({
                 {indicador.valor}
               </p>
 
-              <p className="text-xs text-gray-500 dark:text-slate-400 mt-2">
+              <p className="text-xs text-gray-500 dark:text-slate-400 mt-2 wrap-anywhere">
                 {indicador.descricao}
               </p>
 
@@ -176,17 +175,17 @@ function DashboardIndicadoresEstoque({
       {possuiEstoqueBaixo ? (
         <div
           role="status"
-          className="flex flex-wrap items-center justify-between gap-4 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-900 rounded-lg p-4"
+          className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-4 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-900 rounded-lg p-3 sm:p-4"
         >
 
-          <div className="flex items-start gap-3">
+          <div className="flex min-w-0 items-start gap-3">
 
             <AlertTriangle
               size={24}
               className="text-amber-600 dark:text-amber-400 shrink-0"
             />
 
-            <div>
+            <div className="min-w-0">
 
               <p className="text-sm font-semibold text-amber-800 dark:text-amber-200">
                 Atenção ao estoque
@@ -211,18 +210,21 @@ function DashboardIndicadoresEstoque({
 
           <Link
             to="/estoque"
-            className="inline-flex items-center justify-center gap-2 bg-white dark:bg-amber-950 border border-amber-300 dark:border-amber-800 rounded-md px-4 py-2 text-sm font-medium text-amber-800 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
+            className="w-full sm:w-auto min-h-11 inline-flex items-center justify-center gap-2 bg-white dark:bg-amber-950 border border-amber-300 dark:border-amber-800 rounded-md px-4 py-2 text-sm font-medium text-amber-800 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
           >
             Consultar estoque
 
-            <ArrowRight size={16} />
+            <ArrowRight
+              size={16}
+              className="shrink-0"
+            />
           </Link>
 
         </div>
       ) : possuiProdutosAtivos ? (
         <div
           role="status"
-          className="flex items-start gap-3 bg-green-50 dark:bg-green-950/50 border border-green-200 dark:border-green-900 rounded-lg p-4"
+          className="flex items-start gap-3 bg-green-50 dark:bg-green-950/50 border border-green-200 dark:border-green-900 rounded-lg p-3 sm:p-4"
         >
 
           <CheckCircle2
@@ -230,7 +232,7 @@ function DashboardIndicadoresEstoque({
             className="text-green-600 dark:text-green-400 shrink-0"
           />
 
-          <div>
+          <div className="min-w-0">
 
             <p className="text-sm font-medium text-green-800 dark:text-green-200">
               Nenhum produto com estoque baixo
@@ -247,17 +249,17 @@ function DashboardIndicadoresEstoque({
       ) : (
         <div
           role="status"
-          className="flex flex-wrap items-center justify-between gap-4 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg p-4"
+          className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-4 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg p-3 sm:p-4"
         >
 
-          <div className="flex items-start gap-3">
+          <div className="flex min-w-0 items-start gap-3">
 
             <Info
               size={22}
               className="text-slate-500 dark:text-slate-400 shrink-0"
             />
 
-            <div>
+            <div className="min-w-0">
 
               <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
                 Nenhum produto ativo
@@ -274,11 +276,14 @@ function DashboardIndicadoresEstoque({
 
           <Link
             to="/produtos"
-            className="inline-flex items-center justify-center gap-2 bg-white dark:bg-slate-900 border border-gray-300 dark:border-slate-600 rounded-md px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+            className="w-full sm:w-auto min-h-11 inline-flex items-center justify-center gap-2 bg-white dark:bg-slate-900 border border-gray-300 dark:border-slate-600 rounded-md px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
           >
             Consultar produtos
 
-            <ArrowRight size={16} />
+            <ArrowRight
+              size={16}
+              className="shrink-0"
+            />
           </Link>
 
         </div>
@@ -291,7 +296,7 @@ function DashboardIndicadoresEstoque({
           className="shrink-0 mt-0.5"
         />
 
-        <p>
+        <p className="min-w-0">
           Os indicadores de estoque representam
           a posição atual dos produtos e não são
           afetados pelo período de análise financeira.

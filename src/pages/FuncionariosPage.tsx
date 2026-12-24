@@ -1,3 +1,4 @@
+
 import {
   useEffect,
   useRef,
@@ -16,7 +17,10 @@ import {
   X,
 } from 'lucide-react';
 
+import { useAuth } from '../hooks/useAuth';
+
 import type {
+  PerfilUsuario,
   UsuarioResponse,
   UsuarioRequest,
   UsuarioUpdate,
@@ -26,19 +30,25 @@ import type {
 import {
   listarUsuarios,
   buscarUsuarioPorId,
-  cadastrarFuncionario,
-  atualizarFuncionario,
-  redefinirSenhaFuncionario,
-  reativarFuncionario,
-  desativarFuncionario,
+  cadastrarUsuario,
+  atualizarUsuario,
+  redefinirSenhaUsuario,
+  reativarUsuario,
+  desativarUsuario,
 } from '../services/usuarioService';
 
 import {
-  criarFiltrosFuncionario,
-  calcularResumoFuncionarios,
-  filtrarFuncionarios,
-  obterMensagemErroFuncionario,
-  type FuncionarioFiltros as FuncionarioFiltrosDados,
+  criarFiltrosUsuario,
+  calcularResumoUsuarios,
+  filtrarUsuarios,
+  obterMensagemErroUsuario,
+  validarPerfilUsuario,
+  ehProprioUsuario,
+  podeEditarUsuario,
+  podeAlterarPerfilUsuario,
+  podeRedefinirSenhaUsuario,
+  podeAlterarStatusUsuario,
+  type UsuarioFiltros,
 } from '../utils/funcionarioUtils';
 
 import FuncionarioResumo from '../components/funcionarios/FuncionarioResumo';
@@ -48,7 +58,11 @@ import FuncionarioFormModal from '../components/funcionarios/FuncionarioFormModa
 import FuncionarioSenhaModal from '../components/funcionarios/FuncionarioSenhaModal';
 import FuncionarioStatusModal from '../components/funcionarios/FuncionarioStatusModal';
 
-type ModalFuncionario =
+// ==================================================
+// TIPOS
+// ==================================================
+
+type ModalUsuario =
   | {
       tipo: 'CADASTRO';
     }
@@ -62,12 +76,14 @@ type OperacaoPendente =
       tipo: 'CADASTRO';
       nome: string;
       username: string;
+      perfil: PerfilUsuario;
     }
   | {
       tipo: 'EDICAO';
       id: number;
       nome: string;
       username: string;
+      perfil: PerfilUsuario;
     }
   | {
       tipo: 'SENHA';
@@ -98,13 +114,32 @@ function rejeicaoConfirmada(
   );
 }
 
+// ==================================================
+// PÁGINA
+// ==================================================
+
 export default function FuncionariosPage() {
+  const {
+    usuario: usuarioAutenticado,
+    logout,
+  } = useAuth();
+
+  const usuarioAutenticadoId =
+    usuarioAutenticado?.id;
+
+  const perfilAutenticado =
+    usuarioAutenticado?.perfil;
+
+  const isAdmin =
+    perfilAutenticado === 'ADMIN' &&
+    usuarioAutenticadoId != null;
+
   const [usuarios, setUsuarios] =
     useState<UsuarioResponse[]>([]);
 
   const [filtros, setFiltros] =
-    useState<FuncionarioFiltrosDados>(
-      criarFiltrosFuncionario,
+    useState<UsuarioFiltros>(
+      criarFiltrosUsuario,
     );
 
   const [carregando, setCarregando] =
@@ -117,9 +152,7 @@ export default function FuncionariosPage() {
     useState(0);
 
   const [modal, setModal] =
-    useState<ModalFuncionario | null>(
-      null,
-    );
+    useState<ModalUsuario | null>(null);
 
   const [salvando, setSalvando] =
     useState(false);
@@ -156,16 +189,15 @@ export default function FuncionariosPage() {
   const verificacaoEmAndamento =
     useRef(false);
 
-  const resumo =
-    calcularResumoFuncionarios(
-      usuarios,
-    );
+  // ==================================================
+  // DADOS DERIVADOS
+  // ==================================================
 
-  const funcionariosFiltrados =
-    filtrarFuncionarios(
-      usuarios,
-      filtros,
-    );
+  const resumo =
+    calcularResumoUsuarios(usuarios);
+
+  const usuariosFiltrados =
+    filtrarUsuarios(usuarios, filtros);
 
   const interfaceBloqueada =
     modal !== null ||
@@ -173,15 +205,28 @@ export default function FuncionariosPage() {
     verificando;
 
   const alteracoesBloqueadas =
+    !isAdmin ||
     interfaceBloqueada ||
     carregando ||
     Boolean(erroListagem) ||
     operacaoPendente !== null;
 
-  // Carregamento dos usuários
+  // ==================================================
+  // CARREGAMENTO DOS USUÁRIOS
+  // ==================================================
 
   useEffect(() => {
     let ativo = true;
+
+    if (!isAdmin) {
+      setUsuarios([]);
+      setCarregando(false);
+      setErroListagem(
+        'Você não possui permissão para gerenciar usuários.',
+      );
+
+      return;
+    }
 
     async function carregarUsuarios() {
       try {
@@ -200,9 +245,9 @@ export default function FuncionariosPage() {
         }
 
         setErroListagem(
-          obterMensagemErroFuncionario(
+          obterMensagemErroUsuario(
             erro,
-            'Não foi possível carregar os funcionários.',
+            'Não foi possível carregar os usuários.',
           ),
         );
       } finally {
@@ -217,10 +262,15 @@ export default function FuncionariosPage() {
     return () => {
       ativo = false;
     };
-  }, [atualizacao]);
+  }, [
+    atualizacao,
+    isAdmin,
+    usuarioAutenticadoId,
+  ]);
 
-  // Proteção contra recarregamento
-  // durante operações importantes
+  // ==================================================
+  // PROTEÇÃO CONTRA RECARREGAMENTO
+  // ==================================================
 
   useEffect(() => {
     function protegerSaida(
@@ -228,6 +278,7 @@ export default function FuncionariosPage() {
     ) {
       if (
         salvando ||
+        verificando ||
         operacaoPendente !== null
       ) {
         event.preventDefault();
@@ -246,7 +297,15 @@ export default function FuncionariosPage() {
         protegerSaida,
       );
     };
-  }, [salvando, operacaoPendente]);
+  }, [
+    salvando,
+    verificando,
+    operacaoPendente,
+  ]);
+
+  // ==================================================
+  // ATUALIZAÇÃO DA LISTAGEM
+  // ==================================================
 
   function recarregarUsuarios() {
     setCarregando(true);
@@ -259,6 +318,7 @@ export default function FuncionariosPage() {
 
   function atualizarListagem() {
     if (
+      !isAdmin ||
       interfaceBloqueada ||
       carregando ||
       operacaoEmAndamento.current ||
@@ -271,7 +331,7 @@ export default function FuncionariosPage() {
   }
 
   function alterarFiltros(
-    novosFiltros: FuncionarioFiltrosDados,
+    novosFiltros: UsuarioFiltros,
   ) {
     if (
       interfaceBloqueada ||
@@ -282,6 +342,10 @@ export default function FuncionariosPage() {
 
     setFiltros(novosFiltros);
   }
+
+  // ==================================================
+  // CONTROLE DOS MODAIS
+  // ==================================================
 
   function prepararModal() {
     setErroModal('');
@@ -305,9 +369,9 @@ export default function FuncionariosPage() {
     });
   }
 
-  function abrirModalFuncionario(
+  function abrirModalUsuario(
     tipo: 'EDICAO' | 'SENHA' | 'STATUS',
-    funcionario: UsuarioResponse,
+    usuario: UsuarioResponse,
   ) {
     if (
       alteracoesBloqueadas ||
@@ -316,11 +380,55 @@ export default function FuncionariosPage() {
       return;
     }
 
+    const usuarioAtual = usuarios.find(
+      (item) => item.id === usuario.id,
+    );
+
+    if (!usuarioAtual) {
+      setErroPagina(
+        'Usuário não encontrado na listagem atual.',
+      );
+
+      return;
+    }
+
     if (
-      funcionario.perfil !== 'FUNCIONARIO'
+      tipo === 'EDICAO' &&
+      !podeEditarUsuario(perfilAutenticado)
     ) {
       setErroPagina(
-        'A conta do administrador não pode ser alterada neste módulo.',
+        'Você não possui permissão para editar usuários.',
+      );
+
+      return;
+    }
+
+    if (
+      tipo === 'SENHA' &&
+      !podeRedefinirSenhaUsuario(
+        usuarioAtual,
+        usuarioAutenticadoId,
+        perfilAutenticado,
+      )
+    ) {
+      setErroPagina(
+        'Não é permitido redefinir a senha da própria conta por esta operação.',
+      );
+
+      return;
+    }
+
+    if (
+      tipo === 'STATUS' &&
+      !podeAlterarStatusUsuario(
+        usuarioAtual,
+        usuarios,
+        usuarioAutenticadoId,
+        perfilAutenticado,
+      )
+    ) {
+      setErroPagina(
+        'Não é permitido alterar a situação da própria conta ou desativar o último administrador ativo.',
       );
 
       return;
@@ -330,7 +438,7 @@ export default function FuncionariosPage() {
 
     setModal({
       tipo,
-      funcionario,
+      funcionario: usuarioAtual,
     });
   }
 
@@ -347,14 +455,38 @@ export default function FuncionariosPage() {
     setResultadoIncerto(false);
   }
 
-  // Centralização das operações de escrita
+  // ==================================================
+  // ENCERRAMENTO DA PRÓPRIA SESSÃO
+  // ==================================================
+
+  function encerrarSessaoAposEdicao(
+    resultadoConfirmado: boolean,
+  ) {
+    setModal(null);
+    setResultadoIncerto(false);
+    setOperacaoPendente(null);
+
+    logout();
+
+    window.alert(
+      resultadoConfirmado
+        ? 'Os dados da sua conta foram atualizados. Realize um novo login para continuar.'
+        : 'Não foi possível confirmar a atualização da sua conta. Por segurança, sua sessão foi encerrada. Realize um novo login e confira os dados antes de tentar novamente.',
+    );
+  }
+
+  // ==================================================
+  // CENTRALIZAÇÃO DAS OPERAÇÕES DE ESCRITA
+  // ==================================================
 
   async function executarOperacao(
     pendencia: OperacaoPendente,
     operacao: () => Promise<void>,
     mensagem: string,
+    encerrarPropriaSessao = false,
   ) {
     if (
+      !isAdmin ||
       !modal ||
       salvando ||
       resultadoIncerto ||
@@ -374,6 +506,11 @@ export default function FuncionariosPage() {
     try {
       await operacao();
 
+      if (encerrarPropriaSessao) {
+        encerrarSessaoAposEdicao(true);
+        return;
+      }
+
       setModal(null);
       setResultadoIncerto(false);
       setOperacaoPendente(null);
@@ -383,117 +520,228 @@ export default function FuncionariosPage() {
     } catch (erro) {
       if (rejeicaoConfirmada(erro)) {
         setErroModal(
-          obterMensagemErroFuncionario(
-            erro,
-          ),
+          obterMensagemErroUsuario(erro),
         );
-      } else {
-        setResultadoIncerto(true);
-        setOperacaoPendente(pendencia);
 
-        setErroModal(
-          'Não foi possível confirmar o resultado da operação. Não realize uma nova tentativa antes de verificar o resultado.',
-        );
+        return;
       }
+
+      if (encerrarPropriaSessao) {
+        encerrarSessaoAposEdicao(false);
+        return;
+      }
+
+      setResultadoIncerto(true);
+      setOperacaoPendente(pendencia);
+
+      setErroModal(
+        'Não foi possível confirmar o resultado da operação. Não realize uma nova tentativa antes de verificar o resultado.',
+      );
     } finally {
       operacaoEmAndamento.current = false;
       setSalvando(false);
     }
   }
 
-  // Cadastro
+  // ==================================================
+  // CADASTRO
+  // ==================================================
 
   async function salvarCadastro(
     dados: UsuarioRequest,
   ) {
-    if (modal?.tipo !== 'CADASTRO') {
+    if (
+      !isAdmin ||
+      modal?.tipo !== 'CADASTRO'
+    ) {
       return;
     }
+
+    const perfil =
+      dados.perfil ?? 'FUNCIONARIO';
+
+    if (!validarPerfilUsuario(perfil)) {
+      setErroModal(
+        'Selecione um perfil de acesso válido.',
+      );
+
+      return;
+    }
+
+    const dadosCadastro: UsuarioRequest = {
+      nome: dados.nome.trim(),
+      username: dados.username.trim(),
+      senha: dados.senha,
+      perfil,
+    };
 
     await executarOperacao(
       {
         tipo: 'CADASTRO',
-        nome: dados.nome,
-        username: dados.username,
+        nome: dadosCadastro.nome,
+        username: dadosCadastro.username,
+        perfil,
       },
       async () => {
-        await cadastrarFuncionario(dados);
+        await cadastrarUsuario(
+          dadosCadastro,
+        );
       },
-      'Funcionário cadastrado com sucesso.',
+      'Usuário cadastrado com sucesso.',
     );
   }
 
-  // Edição
+  // ==================================================
+  // EDIÇÃO
+  // ==================================================
 
   async function salvarEdicao(
     dados: UsuarioUpdate,
   ) {
     if (
-      modal?.tipo !== 'EDICAO' ||
-      modal.funcionario.perfil !==
-        'FUNCIONARIO'
+      !isAdmin ||
+      modal?.tipo !== 'EDICAO'
     ) {
       return;
     }
 
-    const id = modal.funcionario.id;
+    const usuario = modal.funcionario;
+
+    const perfil =
+      dados.perfil ?? usuario.perfil;
+
+    if (!validarPerfilUsuario(perfil)) {
+      setErroModal(
+        'Selecione um perfil de acesso válido.',
+      );
+
+      return;
+    }
+
+    if (
+      !podeAlterarPerfilUsuario(
+        usuario,
+        perfil,
+        usuarios,
+        usuarioAutenticadoId,
+        perfilAutenticado,
+      )
+    ) {
+      setErroModal(
+        'Não é permitido alterar o perfil da própria conta ou remover o último administrador ativo.',
+      );
+
+      return;
+    }
+
+    const dadosAtualizacao: UsuarioUpdate = {
+      nome: dados.nome.trim(),
+      username: dados.username.trim(),
+      perfil,
+    };
+
+    const possuiAlteracoes =
+      dadosAtualizacao.nome !== usuario.nome ||
+      dadosAtualizacao.username !== usuario.username ||
+      perfil !== usuario.perfil;
+
+    if (!possuiAlteracoes) {
+      setErroModal(
+        'Nenhuma alteração foi identificada.',
+      );
+
+      return;
+    }
+
+    const propriaConta =
+      ehProprioUsuario(
+        usuario,
+        usuarioAutenticadoId,
+      );
+
+    if (
+      propriaConta &&
+      !window.confirm(
+        'Você está alterando os dados da sua própria conta. Após salvar, será necessário realizar um novo login. Deseja continuar?',
+      )
+    ) {
+      return;
+    }
 
     await executarOperacao(
       {
         tipo: 'EDICAO',
-        id,
-        nome: dados.nome,
-        username: dados.username,
+        id: usuario.id,
+        nome: dadosAtualizacao.nome,
+        username: dadosAtualizacao.username,
+        perfil,
       },
       async () => {
-        await atualizarFuncionario(
-          id,
-          dados,
+        await atualizarUsuario(
+          usuario.id,
+          dadosAtualizacao,
         );
       },
-      'Funcionário atualizado com sucesso.',
+      'Usuário atualizado com sucesso.',
+      propriaConta,
     );
   }
 
-  // Redefinição de senha
+  // ==================================================
+  // REDEFINIÇÃO ADMINISTRATIVA DE SENHA
+  // ==================================================
 
   async function salvarSenha(
     dados: UsuarioSenhaUpdate,
   ) {
     if (
-      modal?.tipo !== 'SENHA' ||
-      modal.funcionario.perfil !==
-        'FUNCIONARIO'
+      !isAdmin ||
+      modal?.tipo !== 'SENHA'
     ) {
       return;
     }
 
-    const id = modal.funcionario.id;
+    const usuario = modal.funcionario;
+
+    if (
+      !podeRedefinirSenhaUsuario(
+        usuario,
+        usuarioAutenticadoId,
+        perfilAutenticado,
+      )
+    ) {
+      setErroModal(
+        'Não é permitido redefinir a senha da própria conta por esta operação.',
+      );
+
+      return;
+    }
 
     await executarOperacao(
       {
         tipo: 'SENHA',
-        id,
+        id: usuario.id,
       },
       async () => {
-        await redefinirSenhaFuncionario(
-          id,
+        await redefinirSenhaUsuario(
+          usuario.id,
           dados,
         );
       },
-      'Senha redefinida com sucesso. O funcionário deverá realizar um novo login.',
+      'Senha redefinida com sucesso. O usuário deverá realizar um novo login.',
     );
   }
 
-  // Ativação e desativação
+  // ==================================================
+  // ATIVAÇÃO E DESATIVAÇÃO
+  // ==================================================
 
   async function salvarStatus(
     ativo: boolean,
   ) {
     if (
+      !isAdmin ||
       modal?.tipo !== 'STATUS' ||
-      modal.funcionario.perfil !==
-        'FUNCIONARIO' ||
       ativo === modal.funcionario.ativo ||
       operacaoEmAndamento.current ||
       salvando ||
@@ -503,29 +751,44 @@ export default function FuncionariosPage() {
       return;
     }
 
-    const funcionario =
-      modal.funcionario;
+    const usuario = modal.funcionario;
+    const id = usuario.id;
 
-    const id = funcionario.id;
+    if (
+      !podeAlterarStatusUsuario(
+        usuario,
+        usuarios,
+        usuarioAutenticadoId,
+        perfilAutenticado,
+      )
+    ) {
+      setErroModal(
+        'A situação deste usuário não pode ser alterada.',
+      );
 
-    // Consulta antes da alteração para
-    // detectar situações desatualizadas.
+      return;
+    }
+
+    // Atualiza os dados antes da operação
+    // para detectar alterações concorrentes.
 
     operacaoEmAndamento.current = true;
 
     setSalvando(true);
     setErroModal('');
 
-    let usuarioAtual: UsuarioResponse;
+    let usuariosAtuais: UsuarioResponse[];
 
     try {
-      usuarioAtual =
-        await buscarUsuarioPorId(id);
+      usuariosAtuais =
+        await listarUsuarios();
+
+      setUsuarios(usuariosAtuais);
     } catch (erro) {
       setErroModal(
-        obterMensagemErroFuncionario(
+        obterMensagemErroUsuario(
           erro,
-          'Não foi possível consultar a situação atual do funcionário.',
+          'Não foi possível consultar a situação atual dos usuários.',
         ),
       );
 
@@ -535,27 +798,51 @@ export default function FuncionariosPage() {
       setSalvando(false);
     }
 
-    if (
-      usuarioAtual.perfil !== 'FUNCIONARIO'
-    ) {
-      setErroModal(
-        'A conta selecionada não pode ser alterada.',
+    const usuarioAtual =
+      usuariosAtuais.find(
+        (item) => item.id === id,
       );
+
+    if (!usuarioAtual) {
+      setModal(null);
+
+      setErroPagina(
+        'O usuário selecionado não foi encontrado.',
+      );
+
+      recarregarUsuarios();
 
       return;
     }
 
     if (
-      usuarioAtual.ativo !==
-      funcionario.ativo
+      usuarioAtual.ativo !== usuario.ativo ||
+      usuarioAtual.perfil !== usuario.perfil ||
+      usuarioAtual.nome !== usuario.nome ||
+      usuarioAtual.username !== usuario.username
     ) {
       setModal(null);
 
       setErroPagina(
-        'A situação do funcionário foi alterada por outra operação. Consulte os dados atualizados.',
+        'Os dados do usuário foram alterados por outra operação. Consulte os dados atualizados.',
       );
 
       recarregarUsuarios();
+
+      return;
+    }
+
+    if (
+      !podeAlterarStatusUsuario(
+        usuarioAtual,
+        usuariosAtuais,
+        usuarioAutenticadoId,
+        perfilAutenticado,
+      )
+    ) {
+      setErroModal(
+        'Não é permitido alterar a situação deste usuário.',
+      );
 
       return;
     }
@@ -568,21 +855,24 @@ export default function FuncionariosPage() {
       },
       async () => {
         if (ativo) {
-          await reativarFuncionario(id);
+          await reativarUsuario(id);
         } else {
-          await desativarFuncionario(id);
+          await desativarUsuario(id);
         }
       },
       ativo
-        ? 'Funcionário reativado com sucesso.'
-        : 'Funcionário desativado com sucesso.',
+        ? 'Usuário reativado com sucesso.'
+        : 'Usuário desativado com sucesso.',
     );
   }
 
-  // Verificação de operações incertas
+  // ==================================================
+  // VERIFICAÇÃO DE OPERAÇÕES INCERTAS
+  // ==================================================
 
   async function verificarOperacaoPendente() {
     if (
+      !isAdmin ||
       !operacaoPendente ||
       interfaceBloqueada ||
       carregando ||
@@ -592,11 +882,9 @@ export default function FuncionariosPage() {
       return;
     }
 
-    if (
-      operacaoPendente.tipo === 'SENHA'
-    ) {
+    if (operacaoPendente.tipo === 'SENHA') {
       setErroPagina(
-        'A API não permite consultar senhas. É necessário verificar o acesso do funcionário de forma segura.',
+        'A API não permite consultar senhas. É necessário verificar o acesso do usuário de forma segura.',
       );
 
       return;
@@ -625,11 +913,9 @@ export default function FuncionariosPage() {
 
         resultadoEncontrado = dados.some(
           (usuario) =>
-            usuario.perfil === 'FUNCIONARIO' &&
-            usuario.username ===
-              pendencia.username &&
-            usuario.nome ===
-              pendencia.nome,
+            usuario.perfil === pendencia.perfil &&
+            usuario.username === pendencia.username &&
+            usuario.nome === pendencia.nome,
         );
       } else {
         const usuario =
@@ -638,22 +924,15 @@ export default function FuncionariosPage() {
           );
 
         if (
-          usuario.perfil === 'FUNCIONARIO'
+          operacaoPendente.tipo === 'EDICAO'
         ) {
-          if (
-            operacaoPendente.tipo ===
-            'EDICAO'
-          ) {
-            resultadoEncontrado =
-              usuario.nome ===
-                operacaoPendente.nome &&
-              usuario.username ===
-                operacaoPendente.username;
-          } else {
-            resultadoEncontrado =
-              usuario.ativo ===
-              operacaoPendente.ativo;
-          }
+          resultadoEncontrado =
+            usuario.nome === operacaoPendente.nome &&
+            usuario.username === operacaoPendente.username &&
+            usuario.perfil === operacaoPendente.perfil;
+        } else {
+          resultadoEncontrado =
+            usuario.ativo === operacaoPendente.ativo;
         }
       }
 
@@ -672,7 +951,7 @@ export default function FuncionariosPage() {
       recarregarUsuarios();
     } catch (erro) {
       setErroPagina(
-        obterMensagemErroFuncionario(
+        obterMensagemErroUsuario(
           erro,
           'Não foi possível verificar o resultado da operação.',
         ),
@@ -685,43 +964,55 @@ export default function FuncionariosPage() {
     }
   }
 
+  // ==================================================
+  // INTERFACE
+  // ==================================================
+
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 w-full space-y-4 sm:space-y-6">
 
-      {/* Cabeçalho da página */}
+      {/* Cabeçalho */}
 
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
+      <div
+        className="
+          flex min-w-0 flex-col
+          items-start justify-between gap-4
+          sm:flex-row sm:flex-wrap
+          sm:items-center
+        "
+      >
+        <div className="flex min-w-0 items-center gap-3">
           <div
             className="
-              flex h-12 w-12 shrink-0
+              flex h-10 w-10 shrink-0
+              sm:h-12 sm:w-12
               items-center justify-center
               rounded-xl bg-blue-100
               dark:bg-blue-950/50
               text-blue-600 dark:text-blue-400
             "
           >
-            <Users size={26} />
+            <Users className="h-5 w-5 sm:h-6 sm:w-6" />
           </div>
 
-          <div>
+          <div className="min-w-0">
             <h1
               className="
-                text-2xl font-bold
+                text-xl font-bold sm:text-2xl
                 text-slate-900 dark:text-slate-100
               "
             >
-              Funcionários
+              Usuários
             </h1>
 
             <p
               className="
-                mt-1 text-sm
+                mt-1 text-sm wrap-anywhere
                 text-slate-500 dark:text-slate-400
               "
             >
-              Gerencie os funcionários e seus
-              acessos ao sistema.
+              Gerencie os usuários e suas
+              permissões de acesso ao sistema.
             </p>
           </div>
         </div>
@@ -731,17 +1022,23 @@ export default function FuncionariosPage() {
           onClick={abrirCadastro}
           disabled={alteracoesBloqueadas}
           className={`
-            inline-flex items-center justify-center
+            inline-flex min-h-11 w-full
+            items-center justify-center
             gap-2 rounded-lg bg-blue-600
             px-4 py-2.5 text-sm font-medium
             text-white enabled:hover:bg-blue-700
             disabled:cursor-not-allowed
             disabled:opacity-50
+            sm:w-auto
             ${CLASSE_FOCO}
           `}
         >
-          <UserPlus size={18} />
-          Novo funcionário
+          <UserPlus
+            size={18}
+            className="shrink-0"
+          />
+
+          Novo usuário
         </button>
       </div>
 
@@ -751,23 +1048,24 @@ export default function FuncionariosPage() {
         <div
           role="status"
           className="
-            flex items-start gap-3 rounded-lg
+            flex min-w-0 items-start gap-2
+            rounded-lg sm:gap-3
             border border-green-200
             dark:border-green-900
             bg-green-50 dark:bg-green-950/50
-            p-4 text-sm text-green-800
+            p-3 sm:p-4 text-sm text-green-800
             dark:text-green-300
           "
         >
           <CheckCircle2
             size={20}
             className="
-              shrink-0 text-green-700
+              mt-0.5 shrink-0 text-green-700
               dark:text-green-400
             "
           />
 
-          <p className="flex-1">
+          <p className="min-w-0 flex-1 wrap-anywhere">
             {mensagemSucesso}
           </p>
 
@@ -778,7 +1076,8 @@ export default function FuncionariosPage() {
             }
             aria-label="Fechar mensagem"
             className={`
-              shrink-0 rounded
+              flex min-h-9 min-w-9 shrink-0
+              items-center justify-center rounded
               text-green-700 hover:text-green-900
               dark:text-green-400
               dark:hover:text-green-200
@@ -796,23 +1095,24 @@ export default function FuncionariosPage() {
         <div
           role="alert"
           className="
-            flex items-start gap-3 rounded-lg
+            flex min-w-0 items-start gap-2
+            rounded-lg sm:gap-3
             border border-red-200
             dark:border-red-900
             bg-red-50 dark:bg-red-950/50
-            p-4 text-sm text-red-800
+            p-3 sm:p-4 text-sm text-red-800
             dark:text-red-300
           "
         >
           <AlertCircle
             size={20}
             className="
-              shrink-0 text-red-700
+              mt-0.5 shrink-0 text-red-700
               dark:text-red-400
             "
           />
 
-          <p className="flex-1">
+          <p className="min-w-0 flex-1 wrap-anywhere">
             {erroPagina}
           </p>
 
@@ -823,7 +1123,8 @@ export default function FuncionariosPage() {
             }
             aria-label="Fechar mensagem"
             className={`
-              shrink-0 rounded
+              flex min-h-9 min-w-9 shrink-0
+              items-center justify-center rounded
               text-red-700 hover:text-red-900
               dark:text-red-400
               dark:hover:text-red-200
@@ -841,42 +1142,42 @@ export default function FuncionariosPage() {
         <div
           role="alert"
           className="
-            rounded-xl border border-amber-200
+            min-w-0 w-full rounded-xl
+            border border-amber-200
             dark:border-amber-900
             bg-amber-50 dark:bg-amber-950/50
-            p-4 text-amber-800
+            p-3 sm:p-4 text-amber-800
             dark:text-amber-300
           "
         >
-          <div className="flex items-start gap-3">
+          <div className="flex min-w-0 items-start gap-3">
             <AlertTriangle
               size={22}
               className="
-                shrink-0 text-amber-700
+                mt-0.5 shrink-0 text-amber-700
                 dark:text-amber-400
               "
             />
 
-            <div className="flex-1">
+            <div className="min-w-0 flex-1">
               <h2
                 className="
-                  font-semibold
+                  font-semibold wrap-anywhere
                   dark:text-amber-200
                 "
               >
                 Operação pendente de verificação
               </h2>
 
-              <p className="mt-1 text-sm">
+              <p className="mt-1 text-sm wrap-anywhere">
                 Novas alterações estão
                 temporariamente bloqueadas
                 para evitar operações
                 duplicadas ou inconsistentes.
               </p>
 
-              {operacaoPendente.tipo ===
-              'SENHA' ? (
-                <p className="mt-2 text-sm">
+              {operacaoPendente.tipo === 'SENHA' ? (
+                <p className="mt-2 text-sm wrap-anywhere">
                   Verifique de forma segura
                   se a nova senha funciona.
                   A consulta cadastral não
@@ -896,8 +1197,10 @@ export default function FuncionariosPage() {
                     carregando
                   }
                   className={`
-                    mt-3 inline-flex items-center
-                    gap-2 rounded-lg border
+                    mt-3 inline-flex min-h-11
+                    w-full items-center
+                    justify-center gap-2
+                    rounded-lg border
                     border-amber-300
                     dark:border-amber-800
                     bg-white dark:bg-amber-950
@@ -908,16 +1211,20 @@ export default function FuncionariosPage() {
                     dark:enabled:hover:bg-amber-900/70
                     disabled:cursor-not-allowed
                     disabled:opacity-50
+                    sm:w-auto
                     ${CLASSE_FOCO}
                   `}
                 >
                   <RefreshCw
                     size={16}
-                    className={
-                      verificando
-                        ? 'animate-spin'
-                        : ''
-                    }
+                    className={`
+                      shrink-0
+                      ${
+                        verificando
+                          ? 'animate-spin'
+                          : ''
+                      }
+                    `}
                   />
 
                   {verificando
@@ -936,11 +1243,12 @@ export default function FuncionariosPage() {
         <div
           role="alert"
           className="
-            rounded-lg border border-amber-200
+            min-w-0 rounded-lg
+            border border-amber-200
             dark:border-amber-900
             bg-amber-50 dark:bg-amber-950/50
-            p-4 text-sm text-amber-800
-            dark:text-amber-300
+            p-3 sm:p-4 text-sm text-amber-800
+            dark:text-amber-300 wrap-anywhere
           "
         >
           Os indicadores estão indisponíveis
@@ -959,39 +1267,44 @@ export default function FuncionariosPage() {
       <FuncionarioFiltros
         filtros={filtros}
         carregando={carregando}
-        bloqueado={interfaceBloqueada}
+        bloqueado={interfaceBloqueada || !isAdmin}
         onChange={alterarFiltros}
         onAtualizar={atualizarListagem}
       />
 
       {/* Tabela */}
 
-      <FuncionarioTable
-        funcionarios={funcionariosFiltrados}
-        totalFuncionarios={resumo.total}
-        carregando={carregando}
-        erro={erroListagem}
-        bloqueado={alteracoesBloqueadas}
-        onRetry={atualizarListagem}
-        onEditar={(funcionario) =>
-          abrirModalFuncionario(
-            'EDICAO',
-            funcionario,
-          )
-        }
-        onRedefinirSenha={(funcionario) =>
-          abrirModalFuncionario(
-            'SENHA',
-            funcionario,
-          )
-        }
-        onAlterarStatus={(funcionario) =>
-          abrirModalFuncionario(
-            'STATUS',
-            funcionario,
-          )
-        }
-      />
+      
+<FuncionarioTable
+  funcionarios={usuariosFiltrados}
+  totalFuncionarios={resumo.total}
+  todosUsuarios={usuarios}
+  usuarioAutenticadoId={usuarioAutenticadoId}
+  perfilAutenticado={perfilAutenticado}
+  carregando={carregando}
+  erro={erroListagem}
+  bloqueado={alteracoesBloqueadas}
+  onRetry={atualizarListagem}
+  onEditar={(usuario) =>
+    abrirModalUsuario(
+      'EDICAO',
+      usuario,
+    )
+  }
+  onRedefinirSenha={(usuario) =>
+    abrirModalUsuario(
+      'SENHA',
+      usuario,
+    )
+  }
+  onAlterarStatus={(usuario) =>
+    abrirModalUsuario(
+      'STATUS',
+      usuario,
+    )
+  }
+/>
+
 
       {/* Modal de cadastro */}
 
@@ -999,6 +1312,7 @@ export default function FuncionariosPage() {
         <FuncionarioFormModal
           key="cadastro"
           modo="CADASTRO"
+          todosUsuarios={usuarios}
           salvando={salvando}
           erro={erroModal}
           resultadoIncerto={resultadoIncerto}
@@ -1011,6 +1325,7 @@ export default function FuncionariosPage() {
 
       {modal?.tipo === 'EDICAO' && (
         <FuncionarioFormModal
+        todosUsuarios={usuarios}
           key={`edicao-${modal.funcionario.id}`}
           modo="EDICAO"
           funcionario={modal.funcionario}
@@ -1043,6 +1358,7 @@ export default function FuncionariosPage() {
           key={`status-${modal.funcionario.id}`}
           funcionario={modal.funcionario}
           salvando={salvando}
+          todosUsuarios={usuarios}
           erro={erroModal}
           resultadoIncerto={resultadoIncerto}
           onClose={fecharModal}

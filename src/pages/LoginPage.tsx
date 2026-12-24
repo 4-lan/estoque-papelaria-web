@@ -1,11 +1,14 @@
-
-import { useState } from 'react'
+import {
+  useRef,
+  useState,
+} from 'react'
 
 import {
   Store,
   Eye,
   EyeOff,
   LoaderCircle,
+  AlertCircle,
 } from 'lucide-react'
 
 import type { FormEvent } from 'react'
@@ -14,21 +17,59 @@ import axios from 'axios'
 
 import { useAuth } from '../hooks/useAuth'
 
-import { listarProdutos } from '../services/produtoService'
-
 import ThemeToggle from '../components/common/ThemeToggle'
 
-const CLASSE_CONTAINER =
-  'min-h-dvh w-full bg-gray-100 dark:bg-slate-900 flex flex-col items-center p-4 [@media(max-height:650px)]:py-3'
+const CLASSE_CONTAINER = `
+  flex min-h-dvh min-w-0 w-full
+  flex-col items-center
+  bg-gray-100 dark:bg-slate-900
+  px-3 py-4 sm:p-6
+  [@media(max-height:650px)]:py-3
+`
 
-const CLASSE_CARD =
-  'w-full max-w-sm shrink-0 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg shadow-sm p-8 [@media(max-height:650px)]:p-5'
+const CLASSE_CARD = `
+  min-w-0 w-full max-w-sm shrink-0
+  rounded-xl border
+  border-gray-200 dark:border-slate-700
+  bg-white dark:bg-slate-800
+  p-4 min-[360px]:p-5 sm:p-8
+  shadow-sm transition-colors
+  [@media(max-height:650px)]:p-4
+`
 
-const CLASSE_FOCO =
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500'
+const CLASSE_FOCO = `
+  focus-visible:outline-2
+  focus-visible:outline-offset-2
+  focus-visible:outline-blue-500
+`
 
-const CLASSE_CAMPO =
-  'w-full bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 placeholder:text-gray-500 dark:placeholder:text-slate-400 border border-gray-300 dark:border-slate-600 rounded-md py-2.5 [@media(max-height:650px)]:py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-500 dark:focus:ring-blue-500 disabled:opacity-60 disabled:cursor-not-allowed'
+const CLASSE_CAMPO = `
+  min-w-0 w-full max-w-full min-h-11
+  rounded-lg border
+  border-gray-300 dark:border-slate-600
+  bg-white dark:bg-slate-900
+  py-2.5 text-base sm:text-sm
+  text-slate-800 dark:text-slate-100
+  placeholder:text-gray-500
+  dark:placeholder:text-slate-400
+  outline-none transition-colors
+  focus:border-blue-500
+  focus:ring-2 focus:ring-blue-100
+  dark:focus:ring-blue-500/40
+  disabled:opacity-60
+  disabled:cursor-not-allowed
+`
+
+const CLASSE_BOTAO = `
+  inline-flex min-h-11 w-full
+  items-center justify-center gap-2
+  rounded-lg px-4 py-2.5
+  text-sm font-medium text-white
+  transition-colors
+  disabled:opacity-60
+  disabled:cursor-not-allowed
+  ${CLASSE_FOCO}
+`
 
 function LoginPage() {
   const {
@@ -38,40 +79,41 @@ function LoginPage() {
     logout,
   } = useAuth()
 
-  const [username, setUsername] = useState('')
-  const [password, setPassword] = useState('')
-  const [mostrarSenha, setMostrarSenha] = useState(false)
-  const [carregando, setCarregando] = useState(false)
-  const [erro, setErro] = useState('')
+  const [username, setUsername] =
+    useState('')
 
-  async function testarProdutos() {
-    try {
-      const produtos = await listarProdutos()
+  const [password, setPassword] =
+    useState('')
 
-      console.log('Produtos recebidos:', produtos)
+  const [mostrarSenha, setMostrarSenha] =
+    useState(false)
 
-      alert('Consulta de produtos realizada com sucesso!')
-    } catch (error) {
-      if (axios.isAxiosError(error)) {
-        console.error(
-          'Status da consulta:',
-          error.response?.status,
-        )
-      }
+  const [carregando, setCarregando] =
+    useState(false)
 
-      alert('Não foi possível consultar os produtos.')
-    }
-  }
+  const [erro, setErro] =
+    useState('')
+
+  const loginEmAndamento =
+    useRef(false)
 
   async function handleSubmit(
     event: FormEvent<HTMLFormElement>,
   ) {
     event.preventDefault()
 
-    if (carregando) return
+    if (
+      carregando ||
+      loginEmAndamento.current
+    ) {
+      return
+    }
+
+    loginEmAndamento.current = true
 
     setErro('')
     setCarregando(true)
+    setMostrarSenha(false)
 
     try {
       await login({
@@ -84,175 +126,329 @@ function LoginPage() {
     } catch (error) {
       if (axios.isAxiosError(error)) {
         if (!error.response) {
-          setErro('Não foi possível conectar ao servidor.')
+          setErro(
+            'Não foi possível conectar ao servidor.',
+          )
         } else if (
           error.response.status === 401 ||
           error.response.status === 403
         ) {
-          setErro('Usuário ou senha inválidos.')
-        } else if (error.response.status === 400) {
-          setErro('Verifique os dados informados.')
+          setErro(
+            'Usuário ou senha inválidos.',
+          )
+        } else if (
+          error.response.status === 400
+        ) {
+          setErro(
+            'Verifique os dados informados.',
+          )
         } else {
-          setErro('Erro ao realizar login. Tente novamente.')
+          setErro(
+            'Erro ao realizar login. Tente novamente.',
+          )
         }
       } else {
-        setErro('Não foi possível iniciar a sessão.')
+        setErro(
+          'Não foi possível iniciar a sessão.',
+        )
       }
     } finally {
+      loginEmAndamento.current = false
       setCarregando(false)
     }
   }
 
+  // Tela alternativa para usuários
+  // que já possuem uma sessão autenticada.
+
   if (autenticado && usuario) {
     return (
       <div className={CLASSE_CONTAINER}>
-
-        <div className={`${CLASSE_CARD} my-auto text-center`}>
-
-          <div className="flex justify-end mb-4 [@media(max-height:650px)]:mb-2">
+        <div
+          className={`
+            ${CLASSE_CARD}
+            my-auto text-center
+          `}
+        >
+          <div className="mb-4 flex justify-end">
             <ThemeToggle />
           </div>
 
-          <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100 break-words">
+          <h1
+            className="
+              text-xl sm:text-2xl
+              font-bold wrap-anywhere
+              text-slate-800
+              dark:text-slate-100
+            "
+          >
             Bem-vindo, {usuario.nome}!
           </h1>
 
-          <p className="text-green-600 dark:text-green-400 font-medium mt-4">
+          <p
+            className="
+              mt-4 font-medium
+              text-green-600
+              dark:text-green-400
+            "
+          >
             Login realizado com sucesso!
           </p>
 
-          <p className="text-sm text-gray-600 dark:text-slate-300 mt-2 break-words">
+          <p
+            className="
+              mt-2 text-sm wrap-anywhere
+              text-gray-600
+              dark:text-slate-300
+            "
+          >
             Usuário: {usuario.username}
           </p>
 
-          <p className="text-sm text-gray-600 dark:text-slate-300 mt-1">
+          <p
+            className="
+              mt-1 text-sm
+              text-gray-600
+              dark:text-slate-300
+            "
+          >
             Perfil: {usuario.perfil}
           </p>
 
           <button
             type="button"
-            onClick={testarProdutos}
-            className={`w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 rounded-md cursor-pointer mt-6 ${CLASSE_FOCO}`}
-          >
-            Testar consulta de produtos
-          </button>
-
-          <button
-            type="button"
             onClick={logout}
-            className={`w-full bg-slate-800 hover:bg-slate-700 dark:bg-slate-700 dark:hover:bg-slate-600 text-white font-medium py-2.5 rounded-md cursor-pointer mt-3 ${CLASSE_FOCO}`}
+            className={`
+              ${CLASSE_BOTAO}
+              mt-6 bg-slate-800
+              hover:bg-slate-700
+              dark:bg-slate-700
+              dark:hover:bg-slate-600
+            `}
           >
             Sair
           </button>
-
         </div>
-
       </div>
     )
   }
 
   return (
     <div className={CLASSE_CONTAINER}>
-
-      <div className="w-full max-w-sm shrink-0 my-auto flex flex-col items-center">
-
+      <div
+        className="
+          my-auto flex min-w-0 w-full
+          max-w-sm shrink-0
+          flex-col items-center
+        "
+      >
         <div className={CLASSE_CARD}>
 
-          <div className="flex justify-end mb-2 [@media(max-height:650px)]:mb-1">
+          {/* Alternância de tema */}
+
+          <div
+            className="
+              mb-2 flex justify-end
+              [@media(max-height:650px)]:mb-1
+            "
+          >
             <ThemeToggle />
           </div>
 
-          <div className="flex flex-col items-center mb-6 [@media(max-height:650px)]:mb-3">
+          {/* Identificação da papelaria */}
 
-            <div className="bg-slate-800 dark:bg-slate-700 text-white p-3 rounded-lg mb-3 [@media(max-height:650px)]:p-2 [@media(max-height:650px)]:mb-2">
-              <Store className="size-7 [@media(max-height:650px)]:size-6" />
+          <div
+            className="
+              mb-5 flex min-w-0
+              flex-col items-center
+              sm:mb-6
+              [@media(max-height:650px)]:mb-3
+            "
+          >
+            <div
+              className="
+                mb-3 rounded-xl
+                bg-slate-800
+                dark:bg-slate-700
+                p-3 text-white
+                [@media(max-height:650px)]:p-2
+                [@media(max-height:650px)]:mb-2
+              "
+            >
+              <Store
+                className="
+                  size-7
+                  [@media(max-height:650px)]:size-6
+                "
+                aria-hidden="true"
+              />
             </div>
 
-            <h1 className="text-2xl [@media(max-height:650px)]:text-xl font-bold text-slate-800 dark:text-slate-100 text-center">
+            <h1
+              className="
+                text-center text-xl
+                sm:text-2xl font-bold
+                wrap-anywhere
+                text-slate-800
+                dark:text-slate-100
+              "
+            >
               Papelaria Papel e Carinho
             </h1>
 
-            <p className="text-sm text-gray-500 dark:text-slate-400 mt-1 text-center">
+            <p
+              className="
+                mt-1 text-center text-sm
+                text-gray-500
+                dark:text-slate-400
+              "
+            >
               Sistema de Gestão Comercial
             </p>
-
           </div>
 
-          <hr className="border-gray-200 dark:border-slate-700 mb-6 [@media(max-height:650px)]:mb-3" />
+          <hr
+            className="
+              mb-5 sm:mb-6
+              border-gray-200
+              dark:border-slate-700
+              [@media(max-height:650px)]:mb-3
+            "
+          />
 
-          <h2 className="font-semibold text-slate-700 dark:text-slate-200 mb-4 [@media(max-height:650px)]:mb-3">
+          <h2
+            className="
+              mb-4 font-semibold
+              text-slate-700
+              dark:text-slate-200
+              [@media(max-height:650px)]:mb-3
+            "
+          >
             Acesse sua conta
           </h2>
+
+          {/* Mensagem de erro */}
 
           {erro && (
             <div
               role="alert"
-              className="bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-900 text-red-700 dark:text-red-300 text-sm rounded-md p-3 mb-4 [@media(max-height:650px)]:p-2 [@media(max-height:650px)]:mb-3"
+              className="
+                mb-4 flex min-w-0
+                items-start gap-2
+                rounded-lg border
+                border-red-200
+                dark:border-red-900
+                bg-red-50
+                dark:bg-red-950/50
+                p-3 text-sm
+                text-red-700
+                dark:text-red-300
+                [@media(max-height:650px)]:mb-3
+              "
             >
-              {erro}
+              <AlertCircle
+                size={18}
+                className="mt-0.5 shrink-0"
+              />
+
+              <p className="min-w-0 wrap-anywhere">
+                {erro}
+              </p>
             </div>
           )}
+
+          {/* Formulário de autenticação */}
 
           <form
             onSubmit={handleSubmit}
             aria-busy={carregando}
-            className="space-y-4 [@media(max-height:650px)]:space-y-3"
+            className="
+              min-w-0 space-y-4
+              [@media(max-height:650px)]:space-y-3
+            "
           >
+            {/* Usuário */}
 
-            <div>
-
+            <div className="min-w-0">
               <label
                 htmlFor="username"
-                className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1"
+                className="
+                  mb-1 block text-sm
+                  font-medium text-gray-700
+                  dark:text-slate-300
+                "
               >
                 Usuário
               </label>
 
               <input
                 id="username"
+                name="username"
                 type="text"
                 value={username}
                 onChange={(event) =>
-                  setUsername(event.target.value)
+                  setUsername(
+                    event.target.value,
+                  )
                 }
                 placeholder="Digite seu usuário"
                 autoComplete="username"
+                autoCapitalize="none"
+                spellCheck={false}
                 required
                 disabled={carregando}
-                className={`${CLASSE_CAMPO} px-3`}
+                className={`
+                  ${CLASSE_CAMPO}
+                  px-3
+                `}
               />
-
             </div>
 
-            <div>
+            {/* Senha */}
 
+            <div className="min-w-0">
               <label
                 htmlFor="password"
-                className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1"
+                className="
+                  mb-1 block text-sm
+                  font-medium text-gray-700
+                  dark:text-slate-300
+                "
               >
                 Senha
               </label>
 
-              <div className="relative">
-
+              <div className="relative min-w-0">
                 <input
                   id="password"
-                  type={mostrarSenha ? 'text' : 'password'}
+                  name="password"
+                  type={
+                    mostrarSenha && !carregando
+                      ? 'text'
+                      : 'password'
+                  }
                   value={password}
                   onChange={(event) =>
-                    setPassword(event.target.value)
+                    setPassword(
+                      event.target.value,
+                    )
                   }
                   placeholder="Digite sua senha"
                   autoComplete="current-password"
                   required
                   disabled={carregando}
-                  className={`${CLASSE_CAMPO} pl-3 pr-10`}
+                  className={`
+                    ${CLASSE_CAMPO}
+                    pl-3 pr-12
+                  `}
                 />
 
                 <button
                   type="button"
                   onClick={() =>
-                    setMostrarSenha((anterior) => !anterior)
+                    setMostrarSenha(
+                      (anterior) => !anterior,
+                    )
                   }
                   aria-label={
                     mostrarSenha
@@ -260,27 +456,50 @@ function LoginPage() {
                       : 'Mostrar senha'
                   }
                   disabled={carregando}
-                  className={`absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer rounded-sm disabled:opacity-60 disabled:cursor-not-allowed ${CLASSE_FOCO}`}
+                  className={`
+                    absolute right-1 top-1/2
+                    flex h-10 w-10
+                    -translate-y-1/2
+                    items-center justify-center
+                    rounded-lg
+                    text-gray-500
+                    dark:text-slate-400
+                    enabled:hover:bg-slate-100
+                    enabled:hover:text-slate-700
+                    dark:enabled:hover:bg-slate-700
+                    dark:enabled:hover:text-slate-200
+                    disabled:opacity-60
+                    disabled:cursor-not-allowed
+                    ${CLASSE_FOCO}
+                  `}
                 >
-                  {mostrarSenha
-                    ? <EyeOff size={18} />
-                    : <Eye size={18} />}
+                  {mostrarSenha ? (
+                    <EyeOff size={18} />
+                  ) : (
+                    <Eye size={18} />
+                  )}
                 </button>
-
               </div>
-
             </div>
+
+            {/* Entrar */}
 
             <button
               type="submit"
               disabled={carregando}
-              className={`w-full bg-slate-800 hover:bg-slate-700 dark:bg-blue-600 dark:hover:bg-blue-700 text-white font-medium py-2.5 [@media(max-height:650px)]:py-2 rounded-md cursor-pointer transition-colors disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 ${CLASSE_FOCO}`}
+              className={`
+                ${CLASSE_BOTAO}
+                bg-slate-800
+                enabled:hover:bg-slate-700
+                dark:bg-blue-600
+                dark:enabled:hover:bg-blue-700
+              `}
             >
               {carregando ? (
                 <>
                   <LoaderCircle
                     size={18}
-                    className="animate-spin"
+                    className="shrink-0 animate-spin"
                   />
 
                   Entrando...
@@ -289,21 +508,35 @@ function LoginPage() {
                 'Entrar'
               )}
             </button>
-
           </form>
 
-          <p className="text-xs text-gray-500 dark:text-slate-400 text-center mt-6 [@media(max-height:650px)]:mt-3">
+          <p
+            className="
+              mt-5 sm:mt-6
+              text-center text-xs
+              text-gray-500
+              dark:text-slate-400
+              [@media(max-height:650px)]:mt-3
+            "
+          >
             Acesso restrito a usuários autorizados.
           </p>
-
         </div>
 
-        <p className="text-xs text-gray-500 dark:text-slate-400 text-center mt-6 [@media(max-height:650px)]:mt-3">
+        {/* Versão do sistema */}
+
+        <p
+          className="
+            mt-4 sm:mt-6
+            text-center text-xs
+            text-gray-500
+            dark:text-slate-400
+            [@media(max-height:650px)]:mt-3
+          "
+        >
           Sistema de Gestão • v1.0.0
         </p>
-
       </div>
-
     </div>
   )
 }

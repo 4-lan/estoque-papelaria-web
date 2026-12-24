@@ -60,7 +60,6 @@ export default function ProdutoFormModal({
     onClose,
     onSuccess
 }: ProdutoFormModalProps) {
-
     const editando = produtoId !== undefined;
 
     const [formulario, setFormulario] =
@@ -80,6 +79,20 @@ export default function ProdutoFormModal({
 
     const [erroCarregamento, setErroCarregamento] =
         useState(false);
+
+    // Impede a rolagem da página atrás do modal
+
+    useEffect(() => {
+        const overflowAnterior = document.body.style.overflow;
+
+        document.body.style.overflow = 'hidden';
+
+        return () => {
+            document.body.style.overflow = overflowAnterior;
+        };
+    }, []);
+
+    // Carregamento dos dados
 
     useEffect(() => {
         let ativo = true;
@@ -118,7 +131,6 @@ export default function ProdutoFormModal({
                         )
                     });
                 }
-
             } catch {
                 if (ativo) {
                     setErro(
@@ -127,7 +139,6 @@ export default function ProdutoFormModal({
 
                     setErroCarregamento(true);
                 }
-
             } finally {
                 if (ativo) {
                     setCarregando(false);
@@ -140,7 +151,6 @@ export default function ProdutoFormModal({
         return () => {
             ativo = false;
         };
-
     }, [produtoId]);
 
     function atualizarCampo(
@@ -231,59 +241,49 @@ export default function ProdutoFormModal({
             } else {
                 await cadastrarProduto(dados);
             }
-
         } catch (error) {
             if (axios.isAxiosError(error)) {
                 const status = error.response?.status;
-
                 const resposta = error.response?.data;
 
                 if (!error.response) {
                     setErro(
                         'Não foi possível conectar ao servidor.'
                     );
-
                 } else if (status === 403) {
                     setErro(
                         'Você não possui permissão para realizar esta operação.'
                     );
-
                 } else if (status === 401) {
                     setErro(
                         'Sua sessão expirou. Faça login novamente.'
                     );
-
                 } else if (status === 404) {
                     setErro(
                         'Produto ou categoria não encontrado.'
                     );
-
                 } else if (status === 409) {
                     setErro(
                         typeof resposta?.mensagem === 'string'
                             ? resposta.mensagem
                             : 'Existe um conflito com os dados informados.'
                     );
-
                 } else if (status === 400) {
                     setErro(
                         typeof resposta?.mensagem === 'string'
                             ? resposta.mensagem
                             : 'Verifique os dados informados.'
                     );
-
                 } else {
                     setErro(
                         'Não foi possível salvar o produto. Tente novamente.'
                     );
                 }
-
             } else {
                 setErro('Ocorreu um erro inesperado.');
             }
 
             return;
-
         } finally {
             setSalvando(false);
         }
@@ -292,13 +292,24 @@ export default function ProdutoFormModal({
     }
 
     const classeInput = `
-        w-full rounded-lg border border-gray-300 dark:border-slate-600
-        bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100
+        min-w-0 w-full max-w-full
+        rounded-lg border
+        border-gray-300 dark:border-slate-600
+        bg-white dark:bg-slate-900
+        text-slate-900 dark:text-slate-100
         placeholder:text-gray-400 dark:placeholder:text-slate-400
-        px-3 py-2.5 text-sm outline-none
+        px-3 py-2.5 text-base sm:text-sm
+        outline-none
         focus:border-slate-500 dark:focus:border-blue-500
-        focus:ring-2 focus:ring-slate-200 dark:focus:ring-blue-500/30
-        disabled:bg-gray-100 dark:disabled:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-60
+        focus:ring-2 focus:ring-slate-200
+        dark:focus:ring-blue-500/30
+        disabled:bg-gray-100 dark:disabled:bg-slate-700
+        disabled:cursor-not-allowed disabled:opacity-60
+    `;
+
+    const classeLabel = `
+        mb-1 block text-sm font-medium
+        text-slate-700 dark:text-slate-300
     `;
 
     const camposBloqueados =
@@ -307,8 +318,10 @@ export default function ProdutoFormModal({
     return (
         <div
             className="
-                fixed inset-0 z-50 flex items-center
-                justify-center bg-black/50 dark:bg-black/70 p-4
+                fixed inset-0 z-50 flex
+                items-center justify-center
+                bg-black/50 dark:bg-black/70
+                p-2 sm:p-4
             "
         >
             <div
@@ -316,23 +329,31 @@ export default function ProdutoFormModal({
                 aria-modal="true"
                 aria-labelledby="titulo-produto-modal"
                 className="
-                    flex max-h-[90vh] w-full max-w-2xl
-                    flex-col rounded-xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 shadow-xl
+                    flex min-w-0 w-full max-w-2xl
+                    max-h-[calc(100dvh-1rem)]
+                    sm:max-h-[90dvh]
+                    flex-col overflow-hidden
+                    rounded-xl bg-white dark:bg-slate-800
+                    border border-gray-200 dark:border-slate-700
+                    shadow-xl
                 "
             >
+
                 {/* Cabeçalho */}
 
                 <div
                     className="
-                        flex items-start justify-between
-                        border-b border-gray-200 dark:border-slate-700 p-6
+                        flex shrink-0 items-start
+                        justify-between gap-3
+                        border-b border-gray-200 dark:border-slate-700
+                        p-4 sm:p-6
                     "
                 >
-                    <div>
+                    <div className="min-w-0">
                         <h2
                             id="titulo-produto-modal"
                             className="
-                                text-xl font-semibold
+                                text-lg sm:text-xl font-semibold
                                 text-gray-900 dark:text-slate-100
                             "
                         >
@@ -354,10 +375,17 @@ export default function ProdutoFormModal({
                         disabled={salvando}
                         aria-label="Fechar formulário"
                         className="
-                            rounded-lg p-2 text-gray-500 dark:text-slate-400
+                            inline-flex min-h-11 min-w-11 shrink-0
+                            items-center justify-center
+                            rounded-lg p-2
+                            text-gray-500 dark:text-slate-400
                             hover:bg-gray-100 dark:hover:bg-slate-700
                             disabled:opacity-50
-                            transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500
+                            disabled:cursor-not-allowed
+                            transition-colors cursor-pointer
+                            focus-visible:outline-2
+                            focus-visible:outline-offset-2
+                            focus-visible:outline-blue-500
                         "
                     >
                         <X size={20} />
@@ -369,12 +397,13 @@ export default function ProdutoFormModal({
                         role="status"
                         className="
                             flex items-center justify-center
-                            gap-2 p-12 text-gray-500 dark:text-slate-400
+                            gap-2 p-8 sm:p-12 text-sm
+                            text-gray-500 dark:text-slate-400
                         "
                     >
                         <LoaderCircle
                             size={22}
-                            className="animate-spin"
+                            className="shrink-0 animate-spin"
                         />
 
                         Carregando dados...
@@ -382,9 +411,19 @@ export default function ProdutoFormModal({
                 ) : (
                     <form
                         onSubmit={handleSubmit}
-                        className="flex min-h-0 flex-col"
+                        className="
+                            flex min-h-0 min-w-0
+                            flex-1 flex-col
+                        "
                     >
-                        <div className="space-y-5 overflow-y-auto p-6">
+                        <div
+                            className="
+                                min-h-0 min-w-0 flex-1
+                                space-y-4 sm:space-y-5
+                                overflow-y-auto overscroll-contain
+                                p-4 sm:p-6
+                            "
+                        >
 
                             {/* Mensagem de erro */}
 
@@ -393,8 +432,11 @@ export default function ProdutoFormModal({
                                     role="alert"
                                     className="
                                         flex items-start gap-2
-                                        rounded-lg border border-red-200 dark:border-red-900
-                                        bg-red-50 dark:bg-red-950/50 p-3 text-sm text-red-700 dark:text-red-300
+                                        rounded-lg border
+                                        border-red-200 dark:border-red-900
+                                        bg-red-50 dark:bg-red-950/50
+                                        p-3 text-sm
+                                        text-red-700 dark:text-red-300
                                     "
                                 >
                                     <AlertTriangle
@@ -402,16 +444,18 @@ export default function ProdutoFormModal({
                                         className="shrink-0"
                                     />
 
-                                    {erro}
+                                    <span className="min-w-0 wrap-break-word">
+                                        {erro}
+                                    </span>
                                 </div>
                             )}
 
                             {/* Nome */}
 
-                            <div>
+                            <div className="min-w-0">
                                 <label
                                     htmlFor="produto-nome"
-                                    className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
+                                    className={classeLabel}
                                 >
                                     Nome do produto *
                                 </label>
@@ -436,10 +480,10 @@ export default function ProdutoFormModal({
 
                             {/* Descrição */}
 
-                            <div>
+                            <div className="min-w-0">
                                 <label
                                     htmlFor="produto-descricao"
-                                    className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
+                                    className={classeLabel}
                                 >
                                     Descrição
                                 </label>
@@ -457,18 +501,23 @@ export default function ProdutoFormModal({
                                     }
                                     disabled={camposBloqueados}
                                     placeholder="Descrição do produto"
-                                    className={classeInput}
+                                    className={`${classeInput} resize-y`}
                                 />
                             </div>
 
-                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <div
+                                className="
+                                    grid min-w-0 grid-cols-1
+                                    gap-4 sm:grid-cols-2
+                                "
+                            >
 
                                 {/* Código */}
 
-                                <div>
+                                <div className="min-w-0">
                                     <label
                                         htmlFor="produto-codigo"
-                                        className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
+                                        className={classeLabel}
                                     >
                                         Código
                                     </label>
@@ -492,10 +541,10 @@ export default function ProdutoFormModal({
 
                                 {/* Categoria */}
 
-                                <div>
+                                <div className="min-w-0">
                                     <label
                                         htmlFor="produto-categoria"
-                                        className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
+                                        className={classeLabel}
                                     >
                                         Categoria *
                                     </label>
@@ -530,10 +579,10 @@ export default function ProdutoFormModal({
 
                                 {/* Preço de custo */}
 
-                                <div>
+                                <div className="min-w-0">
                                     <label
                                         htmlFor="produto-custo"
-                                        className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
+                                        className={classeLabel}
                                     >
                                         Preço de custo (R$) *
                                     </label>
@@ -541,6 +590,7 @@ export default function ProdutoFormModal({
                                     <input
                                         id="produto-custo"
                                         type="number"
+                                        inputMode="decimal"
                                         required
                                         min="0"
                                         step="0.01"
@@ -559,10 +609,10 @@ export default function ProdutoFormModal({
 
                                 {/* Preço de venda */}
 
-                                <div>
+                                <div className="min-w-0">
                                     <label
                                         htmlFor="produto-venda"
-                                        className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
+                                        className={classeLabel}
                                     >
                                         Preço de venda (R$) *
                                     </label>
@@ -570,6 +620,7 @@ export default function ProdutoFormModal({
                                     <input
                                         id="produto-venda"
                                         type="number"
+                                        inputMode="decimal"
                                         required
                                         min="0.01"
                                         step="0.01"
@@ -588,10 +639,10 @@ export default function ProdutoFormModal({
 
                                 {/* Estoque mínimo */}
 
-                                <div>
+                                <div className="min-w-0">
                                     <label
                                         htmlFor="produto-estoque-minimo"
-                                        className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
+                                        className={classeLabel}
                                     >
                                         Estoque mínimo *
                                     </label>
@@ -599,6 +650,7 @@ export default function ProdutoFormModal({
                                     <input
                                         id="produto-estoque-minimo"
                                         type="number"
+                                        inputMode="numeric"
                                         required
                                         min="0"
                                         max="2147483647"
@@ -620,8 +672,10 @@ export default function ProdutoFormModal({
                                 !erroCarregamento && (
                                     <div
                                         className="
-                                            rounded-lg bg-amber-50 dark:bg-amber-950/50
-                                            p-3 text-sm text-amber-800 dark:text-amber-300
+                                            rounded-lg
+                                            bg-amber-50 dark:bg-amber-950/50
+                                            p-3 text-sm
+                                            text-amber-800 dark:text-amber-300
                                         "
                                     >
                                         Nenhuma categoria cadastrada.
@@ -635,8 +689,10 @@ export default function ProdutoFormModal({
                             <div
                                 className="
                                     flex items-start gap-2
-                                    rounded-lg bg-blue-50 dark:bg-blue-950/50
-                                    p-3 text-sm text-blue-700 dark:text-blue-300
+                                    rounded-lg
+                                    bg-blue-50 dark:bg-blue-950/50
+                                    p-3 text-sm
+                                    text-blue-700 dark:text-blue-300
                                 "
                             >
                                 <Info
@@ -644,9 +700,11 @@ export default function ProdutoFormModal({
                                     className="shrink-0"
                                 />
 
-                                {editando
-                                    ? 'A quantidade em estoque não será alterada por este formulário.'
-                                    : 'O produto será cadastrado com estoque zero. As entradas serão registradas na página de estoque.'}
+                                <p className="min-w-0">
+                                    {editando
+                                        ? 'A quantidade em estoque não será alterada por este formulário.'
+                                        : 'O produto será cadastrado com estoque zero. As entradas serão registradas na página de estoque.'}
+                                </p>
                             </div>
                         </div>
 
@@ -654,8 +712,11 @@ export default function ProdutoFormModal({
 
                         <div
                             className="
-                                flex justify-end gap-3
-                                border-t border-gray-200 dark:border-slate-700 p-5
+                                flex shrink-0 flex-col-reverse
+                                gap-2 sm:flex-row sm:justify-end sm:gap-3
+                                border-t border-gray-200 dark:border-slate-700
+                                bg-white dark:bg-slate-800
+                                p-3 sm:p-5
                             "
                         >
                             <button
@@ -663,12 +724,20 @@ export default function ProdutoFormModal({
                                 onClick={onClose}
                                 disabled={salvando}
                                 className="
-                                    rounded-lg border border-gray-300 dark:border-slate-600
+                                    inline-flex min-h-11 w-full
+                                    items-center justify-center sm:w-auto
+                                    rounded-lg border
+                                    border-gray-300 dark:border-slate-600
                                     px-4 py-2.5 text-sm font-medium
-                                    text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-700
+                                    text-gray-700 dark:text-slate-300
+                                    hover:bg-gray-50 dark:hover:bg-slate-700
                                     disabled:opacity-50
-                            transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500
-                        "
+                                    disabled:cursor-not-allowed
+                                    transition-colors cursor-pointer
+                                    focus-visible:outline-2
+                                    focus-visible:outline-offset-2
+                                    focus-visible:outline-blue-500
+                                "
                             >
                                 Cancelar
                             </button>
@@ -680,22 +749,31 @@ export default function ProdutoFormModal({
                                     categorias.length === 0
                                 }
                                 className="
-                                    flex items-center gap-2
+                                    inline-flex min-h-11 w-full
+                                    items-center justify-center gap-2
+                                    sm:w-auto
                                     rounded-lg bg-slate-800 dark:bg-blue-600
                                     px-4 py-2.5 text-sm font-medium
-                                    text-white hover:bg-slate-700 dark:hover:bg-blue-700
+                                    text-white
+                                    hover:bg-slate-700 dark:hover:bg-blue-700
                                     disabled:cursor-not-allowed
                                     disabled:opacity-50
-                            transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500
-                        "
+                                    transition-colors cursor-pointer
+                                    focus-visible:outline-2
+                                    focus-visible:outline-offset-2
+                                    focus-visible:outline-blue-500
+                                "
                             >
                                 {salvando ? (
                                     <LoaderCircle
                                         size={18}
-                                        className="animate-spin"
+                                        className="shrink-0 animate-spin"
                                     />
                                 ) : (
-                                    <Save size={18} />
+                                    <Save
+                                        size={18}
+                                        className="shrink-0"
+                                    />
                                 )}
 
                                 {salvando

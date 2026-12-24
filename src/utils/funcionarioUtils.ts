@@ -1,10 +1,16 @@
+
 import axios from 'axios';
 
 import type {
+  PerfilUsuario,
   UsuarioResponse,
 } from '../types/usuario';
 
-export const FUNCIONARIO_LIMITES = {
+// ==================================================
+// LIMITES DE VALIDAÇÃO
+// ==================================================
+
+export const USUARIO_LIMITES = {
   nomeMaximo: 100,
   usernameMaximo: 50,
   senhaMinima: 8,
@@ -12,57 +18,159 @@ export const FUNCIONARIO_LIMITES = {
   senhaMaximoBytes: 72,
 } as const;
 
-export type FiltroStatusFuncionario =
+// ==================================================
+// TIPOS DE FILTROS
+// ==================================================
+
+export type FiltroStatusUsuario =
   | 'TODOS'
   | 'ATIVOS'
   | 'INATIVOS';
 
-export interface FuncionarioFiltros {
+export type FiltroPerfilUsuario =
+  | 'TODOS'
+  | PerfilUsuario;
+
+export interface UsuarioFiltros {
   pesquisa: string;
-  status: FiltroStatusFuncionario;
+  status: FiltroStatusUsuario;
+  perfil: FiltroPerfilUsuario;
 }
 
-export interface FuncionarioResumoDados {
+// ==================================================
+// INDICADORES
+// ==================================================
+
+export interface UsuarioResumoDados {
   total: number;
   ativos: number;
   inativos: number;
+  administradores: number;
+  funcionarios: number;
+  administradoresAtivos: number;
+  funcionariosAtivos: number;
 }
 
-export function criarFiltrosFuncionario():
-  FuncionarioFiltros {
+// ==================================================
+// FILTROS INICIAIS
+// ==================================================
+
+export function criarFiltrosUsuario():
+  UsuarioFiltros {
+
   return {
     pesquisa: '',
     status: 'TODOS',
+    perfil: 'TODOS',
   };
+}
+
+// ==================================================
+// PERFIS DE USUÁRIOS
+// ==================================================
+
+export function obterAdministradores(
+  usuarios: UsuarioResponse[],
+): UsuarioResponse[] {
+
+  return usuarios.filter(
+    (usuario) => usuario.perfil === 'ADMIN',
+  );
 }
 
 export function obterFuncionarios(
   usuarios: UsuarioResponse[],
 ): UsuarioResponse[] {
+
   return usuarios.filter(
     (usuario) => usuario.perfil === 'FUNCIONARIO',
   );
 }
 
-export function calcularResumoFuncionarios(
+export function obterAdministradoresAtivos(
   usuarios: UsuarioResponse[],
-): FuncionarioResumoDados {
-  const funcionarios = obterFuncionarios(usuarios);
+): UsuarioResponse[] {
 
-  const ativos = funcionarios.filter(
-    (funcionario) => funcionario.ativo,
+  return usuarios.filter(
+    (usuario) =>
+      usuario.perfil === 'ADMIN' &&
+      usuario.ativo,
+  );
+}
+
+export function obterNomePerfilUsuario(
+  perfil: PerfilUsuario,
+): string {
+
+  switch (perfil) {
+    case 'ADMIN':
+      return 'Administrador';
+
+    case 'FUNCIONARIO':
+      return 'Funcionário';
+
+    default:
+      return 'Perfil desconhecido';
+  }
+}
+
+export function validarPerfilUsuario(
+  perfil: unknown,
+): perfil is PerfilUsuario {
+
+  return (
+    perfil === 'ADMIN' ||
+    perfil === 'FUNCIONARIO'
+  );
+}
+
+// ==================================================
+// RESUMO DE USUÁRIOS
+// ==================================================
+
+export function calcularResumoUsuarios(
+  usuarios: UsuarioResponse[],
+): UsuarioResumoDados {
+
+  const administradores =
+    obterAdministradores(usuarios);
+
+  const funcionarios =
+    obterFuncionarios(usuarios);
+
+  const ativos = usuarios.filter(
+    (usuario) => usuario.ativo,
   ).length;
 
+  const administradoresAtivos =
+    administradores.filter(
+      (usuario) => usuario.ativo,
+    ).length;
+
+  const funcionariosAtivos =
+    funcionarios.filter(
+      (usuario) => usuario.ativo,
+    ).length;
+
   return {
-    total: funcionarios.length,
+    total: usuarios.length,
     ativos,
-    inativos: funcionarios.length - ativos,
+    inativos: usuarios.length - ativos,
+    administradores: administradores.length,
+    funcionarios: funcionarios.length,
+    administradoresAtivos,
+    funcionariosAtivos,
   };
 }
+
+// ==================================================
+// PESQUISA E FILTRAGEM
+// ==================================================
 
 export function normalizarPesquisa(
   valor: string,
 ): string {
+
   return valor
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -70,22 +178,24 @@ export function normalizarPesquisa(
     .trim();
 }
 
-export function filtrarFuncionarios(
+export function filtrarUsuarios(
   usuarios: UsuarioResponse[],
-  filtros: FuncionarioFiltros,
+  filtros: UsuarioFiltros,
 ): UsuarioResponse[] {
+
   const pesquisa = normalizarPesquisa(
     filtros.pesquisa,
   );
 
-  return obterFuncionarios(usuarios)
-    .filter((funcionario) => {
+  return usuarios
+    .filter((usuario) => {
+
       const nome = normalizarPesquisa(
-        funcionario.nome,
+        usuario.nome,
       );
 
       const username = normalizarPesquisa(
-        funcionario.username,
+        usuario.username,
       );
 
       const correspondePesquisa =
@@ -97,19 +207,25 @@ export function filtrarFuncionarios(
         filtros.status === 'TODOS' ||
         (
           filtros.status === 'ATIVOS' &&
-          funcionario.ativo
+          usuario.ativo
         ) ||
         (
           filtros.status === 'INATIVOS' &&
-          !funcionario.ativo
+          !usuario.ativo
         );
+
+      const correspondePerfil =
+        filtros.perfil === 'TODOS' ||
+        usuario.perfil === filtros.perfil;
 
       return (
         correspondePesquisa &&
-        correspondeStatus
+        correspondeStatus &&
+        correspondePerfil
       );
     })
     .sort((a, b) => {
+
       const comparacao = a.nome.localeCompare(
         b.nome,
         'pt-BR',
@@ -120,9 +236,14 @@ export function filtrarFuncionarios(
     });
 }
 
-export function obterIniciaisFuncionario(
+// ==================================================
+// IDENTIFICAÇÃO DO USUÁRIO
+// ==================================================
+
+export function obterIniciaisUsuario(
   nome: string,
 ): string {
+
   const partes = nome
     .trim()
     .split(/\s+/)
@@ -144,16 +265,171 @@ export function obterIniciaisFuncionario(
   ).toLocaleUpperCase('pt-BR');
 }
 
-export function validarNomeFuncionario(
+export function ehProprioUsuario(
+  usuario: UsuarioResponse,
+  usuarioAutenticadoId:
+    number | null | undefined,
+): boolean {
+
+  return (
+    usuarioAutenticadoId != null &&
+    usuario.id === usuarioAutenticadoId
+  );
+}
+
+export function ehUltimoAdministradorAtivo(
+  usuario: UsuarioResponse,
+  usuarios: UsuarioResponse[],
+): boolean {
+
+  if (
+    usuario.perfil !== 'ADMIN' ||
+    !usuario.ativo
+  ) {
+    return false;
+  }
+
+  const existeOutroAdministradorAtivo =
+    usuarios.some(
+      (outroUsuario) =>
+        outroUsuario.id !== usuario.id &&
+        outroUsuario.perfil === 'ADMIN' &&
+        outroUsuario.ativo,
+    );
+
+  return !existeOutroAdministradorAtivo;
+}
+
+// ==================================================
+// PROTEÇÕES ADMINISTRATIVAS
+// ==================================================
+
+export function podeEditarUsuario(
+  perfilAutenticado:
+    PerfilUsuario | null | undefined,
+): boolean {
+
+  return perfilAutenticado === 'ADMIN';
+}
+
+export function podeRedefinirSenhaUsuario(
+  usuario: UsuarioResponse,
+  usuarioAutenticadoId:
+    number | null | undefined,
+  perfilAutenticado:
+    PerfilUsuario | null | undefined,
+): boolean {
+
+  return (
+    perfilAutenticado === 'ADMIN' &&
+    usuarioAutenticadoId != null &&
+    !ehProprioUsuario(
+      usuario,
+      usuarioAutenticadoId,
+    )
+  );
+}
+
+export function podeAlterarStatusUsuario(
+  usuario: UsuarioResponse,
+  usuarios: UsuarioResponse[],
+  usuarioAutenticadoId:
+    number | null | undefined,
+  perfilAutenticado:
+    PerfilUsuario | null | undefined,
+): boolean {
+
+  if (
+    perfilAutenticado !== 'ADMIN' ||
+    usuarioAutenticadoId == null
+  ) {
+    return false;
+  }
+
+  if (
+    ehProprioUsuario(
+      usuario,
+      usuarioAutenticadoId,
+    )
+  ) {
+    return false;
+  }
+
+  if (
+    usuario.ativo &&
+    ehUltimoAdministradorAtivo(
+      usuario,
+      usuarios,
+    )
+  ) {
+    return false;
+  }
+
+  return true;
+}
+
+export function podeAlterarPerfilUsuario(
+  usuario: UsuarioResponse,
+  novoPerfil: PerfilUsuario,
+  usuarios: UsuarioResponse[],
+  usuarioAutenticadoId:
+    number | null | undefined,
+  perfilAutenticado:
+    PerfilUsuario | null | undefined,
+): boolean {
+
+  if (
+    perfilAutenticado !== 'ADMIN' ||
+    usuarioAutenticadoId == null
+  ) {
+    return false;
+  }
+
+  if (!validarPerfilUsuario(novoPerfil)) {
+    return false;
+  }
+
+  if (usuario.perfil === novoPerfil) {
+    return true;
+  }
+
+  if (
+    ehProprioUsuario(
+      usuario,
+      usuarioAutenticadoId,
+    )
+  ) {
+    return false;
+  }
+
+  if (
+    novoPerfil === 'FUNCIONARIO' &&
+    ehUltimoAdministradorAtivo(
+      usuario,
+      usuarios,
+    )
+  ) {
+    return false;
+  }
+
+  return true;
+}
+
+// ==================================================
+// VALIDAÇÃO DE NOME
+// ==================================================
+
+export function validarNomeUsuario(
   nome: string,
 ): string | null {
+
   if (!nome.trim()) {
     return 'O nome é obrigatório.';
   }
 
   if (
     nome.trim().length >
-    FUNCIONARIO_LIMITES.nomeMaximo
+    USUARIO_LIMITES.nomeMaximo
   ) {
     return 'O nome não pode ultrapassar 100 caracteres.';
   }
@@ -161,16 +437,21 @@ export function validarNomeFuncionario(
   return null;
 }
 
-export function validarUsernameFuncionario(
+// ==================================================
+// VALIDAÇÃO DE USERNAME
+// ==================================================
+
+export function validarUsernameUsuario(
   username: string,
 ): string | null {
+
   if (!username.trim()) {
     return 'O usuário é obrigatório.';
   }
 
   if (
     username.trim().length >
-    FUNCIONARIO_LIMITES.usernameMaximo
+    USUARIO_LIMITES.usernameMaximo
   ) {
     return 'O usuário não pode ultrapassar 50 caracteres.';
   }
@@ -178,38 +459,44 @@ export function validarUsernameFuncionario(
   return null;
 }
 
+// ==================================================
+// VALIDAÇÃO DE SENHA
+// ==================================================
+
 export function calcularBytesSenha(
   senha: string,
 ): number {
+
   return new TextEncoder()
     .encode(senha)
     .length;
 }
 
-export function validarSenhaFuncionario(
+export function validarSenhaUsuario(
   senha: string,
 ): string | null {
+
   if (!senha.trim()) {
     return 'A senha é obrigatória.';
   }
 
   if (
     senha.length <
-    FUNCIONARIO_LIMITES.senhaMinima
+    USUARIO_LIMITES.senhaMinima
   ) {
     return 'A senha deve possuir pelo menos 8 caracteres.';
   }
 
   if (
     senha.length >
-    FUNCIONARIO_LIMITES.senhaMaxima
+    USUARIO_LIMITES.senhaMaxima
   ) {
     return 'A senha não pode ultrapassar 64 caracteres.';
   }
 
   if (
     calcularBytesSenha(senha) >
-    FUNCIONARIO_LIMITES.senhaMaximoBytes
+    USUARIO_LIMITES.senhaMaximoBytes
   ) {
     return 'A senha não pode ultrapassar 72 bytes.';
   }
@@ -221,6 +508,7 @@ export function validarConfirmacaoSenha(
   senha: string,
   confirmacao: string,
 ): string | null {
+
   if (!confirmacao) {
     return 'Confirme a senha informada.';
   }
@@ -232,17 +520,26 @@ export function validarConfirmacaoSenha(
   return null;
 }
 
-export function obterMensagemErroFuncionario(
+// ==================================================
+// TRATAMENTO DE ERROS
+// ==================================================
+
+export function obterMensagemErroUsuario(
   erro: unknown,
-  mensagemPadrao = 'Não foi possível concluir a operação.',
+  mensagemPadrao =
+    'Não foi possível concluir a operação.',
 ): string {
+
   if (axios.isAxiosError(erro)) {
+
     if (!erro.response) {
       return 'Não foi possível estabelecer comunicação com o servidor.';
     }
 
     const status = erro.response.status;
-    const dados: unknown = erro.response.data;
+
+    const dados: unknown =
+      erro.response.data;
 
     if (status === 401) {
       return 'Sua sessão é inválida ou expirou. Realize o login novamente.';
@@ -267,6 +564,7 @@ export function obterMensagemErroFuncionario(
       typeof dados === 'object' &&
       dados !== null
     ) {
+
       if (
         'mensagem' in dados &&
         typeof dados.mensagem === 'string' &&
@@ -285,11 +583,12 @@ export function obterMensagemErroFuncionario(
     }
 
     switch (status) {
+
       case 400:
         return 'Verifique os dados informados.';
 
       case 404:
-        return 'Funcionário não encontrado.';
+        return 'Usuário não encontrado.';
 
       case 409:
         return 'Já existe um registro com os dados informados.';
@@ -308,3 +607,81 @@ export function obterMensagemErroFuncionario(
 
   return mensagemPadrao;
 }
+
+// ==================================================
+// COMPATIBILIDADE TEMPORÁRIA
+// ==================================================
+// Estas funções e tipos preservam o comportamento
+// da página Funcionários até sua atualização completa.
+
+export const FUNCIONARIO_LIMITES =
+  USUARIO_LIMITES;
+
+export type FiltroStatusFuncionario =
+  FiltroStatusUsuario;
+
+export interface FuncionarioFiltros {
+  pesquisa: string;
+  status: FiltroStatusFuncionario;
+}
+
+export interface FuncionarioResumoDados {
+  total: number;
+  ativos: number;
+  inativos: number;
+}
+
+export function criarFiltrosFuncionario():
+  FuncionarioFiltros {
+
+  return {
+    pesquisa: '',
+    status: 'TODOS',
+  };
+}
+
+export function calcularResumoFuncionarios(
+  usuarios: UsuarioResponse[],
+): FuncionarioResumoDados {
+
+  const funcionarios =
+    obterFuncionarios(usuarios);
+
+  const resumo =
+    calcularResumoUsuarios(funcionarios);
+
+  return {
+    total: resumo.total,
+    ativos: resumo.ativos,
+    inativos: resumo.inativos,
+  };
+}
+
+export function filtrarFuncionarios(
+  usuarios: UsuarioResponse[],
+  filtros: FuncionarioFiltros,
+): UsuarioResponse[] {
+
+  return filtrarUsuarios(
+    usuarios,
+    {
+      ...filtros,
+      perfil: 'FUNCIONARIO',
+    },
+  );
+}
+
+export const obterIniciaisFuncionario =
+  obterIniciaisUsuario;
+
+export const validarNomeFuncionario =
+  validarNomeUsuario;
+
+export const validarUsernameFuncionario =
+  validarUsernameUsuario;
+
+export const validarSenhaFuncionario =
+  validarSenhaUsuario;
+
+export const obterMensagemErroFuncionario =
+  obterMensagemErroUsuario;

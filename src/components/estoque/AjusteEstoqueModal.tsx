@@ -13,17 +13,10 @@ import {
 
 import axios from 'axios';
 
-import {
-    listarProdutos
-} from '../../services/produtoService';
+import { listarProdutos } from '../../services/produtoService';
+import { ajustarEstoque } from '../../services/movimentacaoService';
 
-import {
-    ajustarEstoque
-} from '../../services/movimentacaoService';
-
-import type {
-    ProdutoResponse
-} from '../../types/produto';
+import type { ProdutoResponse } from '../../types/produto';
 
 interface AjusteEstoqueModalProps {
     onClose: () => void;
@@ -31,6 +24,43 @@ interface AjusteEstoqueModalProps {
 }
 
 const LIMITE_ESTOQUE = 2147483647;
+
+const classeCampo = `
+    min-w-0 w-full max-w-full
+    rounded-lg border border-gray-300
+    dark:border-slate-600
+    px-3 py-2.5 text-base sm:text-sm
+    bg-white dark:bg-slate-900
+    text-slate-900 dark:text-slate-100
+    placeholder:text-gray-400
+    dark:placeholder:text-slate-400
+    outline-none focus:border-slate-500
+    dark:focus:border-blue-500
+    focus:ring-2 focus:ring-slate-200
+    dark:focus:ring-blue-500/30
+    disabled:bg-gray-100
+    dark:disabled:bg-slate-700
+    disabled:opacity-60
+    disabled:cursor-not-allowed
+`;
+
+const classeLabel = `
+    mb-1 block text-sm font-medium
+    text-gray-700 dark:text-slate-300
+`;
+
+const classeBotao = `
+    flex min-h-11 w-full sm:w-auto
+    items-center justify-center gap-2
+    rounded-lg px-4 py-2.5
+    text-sm font-medium
+    disabled:cursor-not-allowed
+    disabled:opacity-50
+    transition-colors cursor-pointer
+    focus-visible:outline-2
+    focus-visible:outline-offset-2
+    focus-visible:outline-blue-500
+`;
 
 export default function AjusteEstoqueModal({
     onClose,
@@ -49,7 +79,6 @@ export default function AjusteEstoqueModal({
         useState('Ajuste após contagem física');
 
     const [carregando, setCarregando] = useState(true);
-
     const [salvando, setSalvando] = useState(false);
 
     const [erroCarregamento, setErroCarregamento] =
@@ -60,17 +89,13 @@ export default function AjusteEstoqueModal({
     // Carregar produtos ativos
 
     useEffect(() => {
-
         let ativo = true;
 
         async function carregarProdutos() {
-
             try {
-
                 const dados = await listarProdutos();
 
                 if (ativo) {
-
                     setProdutos(
                         dados
                             .filter(produto => produto.ativo)
@@ -82,25 +107,20 @@ export default function AjusteEstoqueModal({
                             )
                     );
                 }
-
             } catch {
-
                 if (ativo) {
-
                     setErroCarregamento(
                         'Não foi possível carregar os produtos. Feche o formulário e tente novamente.'
                     );
                 }
-
             } finally {
-
                 if (ativo) {
                     setCarregando(false);
                 }
             }
         }
 
-        carregarProdutos();
+        void carregarProdutos();
 
         return () => {
             ativo = false;
@@ -147,7 +167,6 @@ export default function AjusteEstoqueModal({
     async function handleSubmit(
         event: FormEvent<HTMLFormElement>
     ) {
-
         event.preventDefault();
 
         if (salvando || carregando || erroCarregamento) {
@@ -157,13 +176,11 @@ export default function AjusteEstoqueModal({
         setErro('');
 
         if (!produtoSelecionado) {
-
             setErro('Selecione um produto.');
             return;
         }
 
         if (!quantidadeValida) {
-
             setErro(
                 'Informe uma quantidade inteira, não negativa e dentro do limite permitido.'
             );
@@ -172,7 +189,6 @@ export default function AjusteEstoqueModal({
         }
 
         if (diferenca === 0) {
-
             setErro(
                 'O estoque já corresponde à quantidade contada.'
             );
@@ -183,7 +199,6 @@ export default function AjusteEstoqueModal({
         const observacaoNormalizada = observacao.trim();
 
         if (observacaoNormalizada.length > 255) {
-
             setErro(
                 'A observação deve possuir no máximo 255 caracteres.'
             );
@@ -194,7 +209,6 @@ export default function AjusteEstoqueModal({
         setSalvando(true);
 
         try {
-
             await ajustarEstoque(
                 produtoSelecionado.id,
                 {
@@ -202,11 +216,8 @@ export default function AjusteEstoqueModal({
                     observacao: observacaoNormalizada || null
                 }
             );
-
         } catch (error) {
-
             if (axios.isAxiosError(error)) {
-
                 const status = error.response?.status;
                 const resposta = error.response?.data;
 
@@ -218,60 +229,44 @@ export default function AjusteEstoqueModal({
                             : '';
 
                 if (!error.response) {
-
                     setErro(
                         'Não foi possível confirmar o ajuste. Verifique o estoque e o histórico antes de tentar novamente.'
                     );
-
                 } else if (status === 400) {
-
                     setErro(
                         mensagemBackend ||
                         'Verifique os dados informados.'
                     );
-
                 } else if (status === 401) {
-
                     setErro(
                         'Sua sessão expirou. Faça login novamente.'
                     );
-
                 } else if (status === 403) {
-
                     setErro(
                         'Você não possui permissão para ajustar o estoque.'
                     );
-
                 } else if (status === 404) {
-
                     setErro(
                         mensagemBackend ||
                         'O produto não foi encontrado.'
                     );
-
                 } else if (status === 409) {
-
                     setErro(
                         mensagemBackend ||
                         'Não foi possível realizar o ajuste devido a um conflito.'
                     );
-
                 } else {
-
                     setErro(
                         'Não foi possível confirmar o ajuste. Verifique o histórico antes de tentar novamente.'
                     );
                 }
-
             } else {
-
                 setErro('Ocorreu um erro inesperado.');
             }
 
             return;
 
         } finally {
-
             setSalvando(false);
         }
 
@@ -281,8 +276,10 @@ export default function AjusteEstoqueModal({
     return (
         <div
             className="
-                fixed inset-0 z-50 flex items-center
-                justify-center bg-black/50 dark:bg-black/70 p-4
+                fixed inset-0 z-50 flex
+                items-center justify-center
+                bg-black/50 dark:bg-black/70
+                p-2 sm:p-4
             "
         >
             <div
@@ -290,8 +287,14 @@ export default function AjusteEstoqueModal({
                 aria-modal="true"
                 aria-labelledby="titulo-ajuste-estoque"
                 className="
-                    flex max-h-[90vh] w-full max-w-xl
-                    flex-col rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-xl
+                    flex min-w-0 w-full max-w-xl
+                    max-h-[calc(100dvh-1rem)]
+                    sm:max-h-[90dvh]
+                    flex-col overflow-hidden
+                    rounded-xl border border-gray-200
+                    dark:border-slate-700
+                    bg-white dark:bg-slate-800
+                    shadow-xl
                 "
             >
 
@@ -299,27 +302,35 @@ export default function AjusteEstoqueModal({
 
                 <div
                     className="
-                        flex items-start justify-between
-                        border-b border-gray-200 dark:border-slate-700 p-6
+                        flex shrink-0 items-start
+                        justify-between gap-2 sm:gap-3
+                        border-b border-gray-200
+                        dark:border-slate-700
+                        p-4 sm:p-6
                     "
                 >
-                    <div className="flex items-center gap-3">
-
+                    <div className="flex min-w-0 items-start gap-2 sm:gap-3">
                         <div
                             className="
-                                rounded-lg bg-slate-100 dark:bg-blue-950/50
-                                p-3 text-slate-700 dark:text-blue-300
+                                shrink-0 rounded-lg
+                                bg-slate-100 dark:bg-blue-950/50
+                                p-2 sm:p-3
+                                text-slate-700 dark:text-blue-300
                             "
                         >
-                            <SlidersHorizontal size={24} />
+                            <SlidersHorizontal
+                                size={24}
+                                className="size-5 sm:size-6"
+                            />
                         </div>
 
-                        <div>
+                        <div className="min-w-0">
                             <h2
                                 id="titulo-ajuste-estoque"
                                 className="
-                                    text-lg font-semibold
-                                    text-gray-900 dark:text-slate-100
+                                    text-base sm:text-lg
+                                    font-semibold text-gray-900
+                                    dark:text-slate-100
                                 "
                             >
                                 Ajustar estoque
@@ -338,9 +349,18 @@ export default function AjusteEstoqueModal({
                         disabled={salvando}
                         aria-label="Fechar formulário"
                         className="
-                            rounded-lg p-2 text-gray-500 dark:text-slate-400
-                            hover:bg-gray-100 dark:hover:bg-slate-700
-                            disabled:opacity-50 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500
+                            inline-flex min-h-11 min-w-11
+                            shrink-0 items-center justify-center
+                            rounded-lg p-2
+                            text-gray-500 dark:text-slate-400
+                            hover:bg-gray-100
+                            dark:hover:bg-slate-700
+                            disabled:opacity-50
+                            disabled:cursor-not-allowed
+                            transition-colors cursor-pointer
+                            focus-visible:outline-2
+                            focus-visible:outline-offset-2
+                            focus-visible:outline-blue-500
                         "
                     >
                         <X size={20} />
@@ -351,9 +371,16 @@ export default function AjusteEstoqueModal({
 
                 <form
                     onSubmit={handleSubmit}
-                    className="flex min-h-0 flex-1 flex-col"
+                    className="flex min-h-0 min-w-0 flex-1 flex-col"
                 >
-                    <div className="space-y-5 overflow-y-auto p-6">
+                    <div
+                        className="
+                            min-h-0 min-w-0 flex-1
+                            space-y-4 sm:space-y-5
+                            overflow-y-auto overscroll-contain
+                            p-4 sm:p-6
+                        "
+                    >
 
                         {/* Mensagens de erro */}
 
@@ -362,8 +389,11 @@ export default function AjusteEstoqueModal({
                                 role="alert"
                                 className="
                                     flex items-start gap-2
-                                    rounded-lg border border-red-200 dark:border-red-900
-                                    bg-red-50 dark:bg-red-950/50 p-3 text-sm text-red-700 dark:text-red-300
+                                    rounded-lg border border-red-200
+                                    dark:border-red-900
+                                    bg-red-50 dark:bg-red-950/50
+                                    p-3 text-sm
+                                    text-red-700 dark:text-red-300
                                 "
                             >
                                 <AlertTriangle
@@ -371,42 +401,43 @@ export default function AjusteEstoqueModal({
                                     className="shrink-0"
                                 />
 
-                                {erroCarregamento || erro}
+                                <span className="min-w-0 wrap-anywhere">
+                                    {erroCarregamento || erro}
+                                </span>
                             </div>
                         )}
 
-                        {/* Carregamento */}
-
                         {carregando ? (
+
+                            /* Carregamento */
 
                             <div
                                 role="status"
                                 className="
-                                    flex items-center justify-center
-                                    gap-3 py-10 text-sm text-gray-500 dark:text-slate-400
+                                    flex flex-col sm:flex-row
+                                    items-center justify-center
+                                    gap-3 py-10 text-center
+                                    text-sm text-gray-500
+                                    dark:text-slate-400
                                 "
                             >
                                 <LoaderCircle
                                     size={24}
-                                    className="animate-spin"
+                                    className="shrink-0 animate-spin"
                                 />
 
                                 Carregando produtos...
                             </div>
 
                         ) : (
-
                             <>
 
                                 {/* Produto */}
 
-                                <div>
+                                <div className="min-w-0">
                                     <label
                                         htmlFor="ajuste-produto"
-                                        className="
-                                            mb-1 block text-sm
-                                            font-medium text-gray-700 dark:text-slate-300
-                                        "
+                                        className={classeLabel}
                                     >
                                         Produto *
                                     </label>
@@ -428,13 +459,7 @@ export default function AjusteEstoqueModal({
                                             !!erroCarregamento ||
                                             produtos.length === 0
                                         }
-                                        className="
-                                            w-full rounded-lg border
-                                            border-gray-300 dark:border-slate-600 px-3 py-2.5
-                                            text-sm bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-400 outline-none
-                                            focus:border-slate-500 dark:focus:border-blue-500 focus:ring-2 focus:ring-slate-200 dark:focus:ring-blue-500/30
-                                            disabled:bg-gray-100 dark:disabled:bg-slate-700 disabled:opacity-60 disabled:cursor-not-allowed
-                                        "
+                                        className={`${classeCampo} min-h-11`}
                                     >
                                         <option value="">
                                             Selecione um produto
@@ -446,9 +471,11 @@ export default function AjusteEstoqueModal({
                                                 value={produto.id}
                                             >
                                                 {produto.nome}
+
                                                 {produto.codigo
                                                     ? ` — ${produto.codigo}`
                                                     : ''}
+
                                                 {` (Estoque: ${produto.quantidadeEstoque})`}
                                             </option>
                                         ))}
@@ -465,13 +492,10 @@ export default function AjusteEstoqueModal({
 
                                 {/* Quantidade contada */}
 
-                                <div>
+                                <div className="min-w-0">
                                     <label
                                         htmlFor="ajuste-quantidade"
-                                        className="
-                                            mb-1 block text-sm
-                                            font-medium text-gray-700 dark:text-slate-300
-                                        "
+                                        className={classeLabel}
                                     >
                                         Quantidade contada *
                                     </label>
@@ -479,6 +503,7 @@ export default function AjusteEstoqueModal({
                                     <input
                                         id="ajuste-quantidade"
                                         type="number"
+                                        inputMode="numeric"
                                         min={0}
                                         max={LIMITE_ESTOQUE}
                                         step={1}
@@ -496,13 +521,7 @@ export default function AjusteEstoqueModal({
                                             salvando ||
                                             !produtoSelecionado
                                         }
-                                        className="
-                                            w-full rounded-lg border
-                                            border-gray-300 dark:border-slate-600 px-3 py-2.5
-                                            text-sm bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-400 outline-none
-                                            focus:border-slate-500 dark:focus:border-blue-500 focus:ring-2 focus:ring-slate-200 dark:focus:ring-blue-500/30
-                                            disabled:bg-gray-100 dark:disabled:bg-slate-700 disabled:opacity-60 disabled:cursor-not-allowed
-                                        "
+                                        className={`${classeCampo} min-h-11`}
                                     />
 
                                     <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">
@@ -514,48 +533,47 @@ export default function AjusteEstoqueModal({
                                 {/* Prévia do ajuste */}
 
                                 {produtoSelecionado && (
-
                                     <div
                                         className="
-                                            space-y-3 rounded-lg
-                                            border border-gray-200 dark:border-slate-700
-                                            bg-gray-50 dark:bg-slate-900/50 p-4
+                                            min-w-0 space-y-3
+                                            rounded-lg border
+                                            border-gray-200
+                                            dark:border-slate-700
+                                            bg-gray-50
+                                            dark:bg-slate-900/50
+                                            p-3 sm:p-4
                                         "
                                     >
-                                        <h3
-                                            className="
-                                                text-sm font-semibold
-                                                text-gray-700 dark:text-slate-300
-                                            "
-                                        >
+                                        <h3 className="text-sm font-semibold text-gray-700 dark:text-slate-300">
                                             Prévia do ajuste
                                         </h3>
 
-                                        <div className="grid grid-cols-3 gap-3">
-
-                                            <div>
+                                        <div
+                                            className="
+                                                grid min-w-0 grid-cols-2
+                                                sm:grid-cols-3 gap-3
+                                            "
+                                        >
+                                            <div className="min-w-0">
                                                 <p className="text-xs text-gray-500 dark:text-slate-400">
                                                     Estoque atual
                                                 </p>
 
-                                                <p
-                                                    className="
-                                                        mt-1 text-xl
-                                                        font-bold text-gray-900 dark:text-slate-100
-                                                    "
-                                                >
+                                                <p className="mt-1 text-lg sm:text-xl font-bold tabular-nums wrap-anywhere text-gray-900 dark:text-slate-100">
                                                     {estoqueAtual}
                                                 </p>
                                             </div>
 
-                                            <div>
+                                            <div className="min-w-0">
                                                 <p className="text-xs text-gray-500 dark:text-slate-400">
                                                     Diferença
                                                 </p>
 
                                                 <p
                                                     className={`
-                                                        mt-1 text-xl font-bold
+                                                        mt-1 text-lg sm:text-xl
+                                                        font-bold tabular-nums
+                                                        wrap-anywhere
                                                         ${!quantidadeValida
                                                             ? 'text-gray-500 dark:text-slate-400'
                                                             : diferenca > 0
@@ -571,17 +589,20 @@ export default function AjusteEstoqueModal({
                                                 </p>
                                             </div>
 
-                                            <div>
+                                            <div
+                                                className="
+                                                    min-w-0 col-span-2
+                                                    sm:col-span-1
+                                                    border-t border-gray-200
+                                                    dark:border-slate-700
+                                                    pt-3 sm:border-t-0 sm:pt-0
+                                                "
+                                            >
                                                 <p className="text-xs text-gray-500 dark:text-slate-400">
                                                     Novo estoque
                                                 </p>
 
-                                                <p
-                                                    className="
-                                                        mt-1 text-xl
-                                                        font-bold text-gray-900 dark:text-slate-100
-                                                    "
-                                                >
+                                                <p className="mt-1 text-lg sm:text-xl font-bold tabular-nums wrap-anywhere text-gray-900 dark:text-slate-100">
                                                     {quantidadeValida
                                                         ? quantidadeNumerica
                                                         : '—'}
@@ -592,17 +613,17 @@ export default function AjusteEstoqueModal({
                                         {quantidadeValida && (
                                             <div
                                                 className="
-                                                    border-t
-                                                    border-gray-200 dark:border-slate-700 pt-3
+                                                    border-t border-gray-200
+                                                    dark:border-slate-700 pt-3
                                                 "
                                             >
                                                 {diferenca > 0 ? (
-
                                                     <div
                                                         className="
-                                                            flex items-center
+                                                            flex items-start
                                                             gap-2 text-sm
-                                                            text-green-700 dark:text-green-400
+                                                            text-green-700
+                                                            dark:text-green-400
                                                         "
                                                     >
                                                         <ArrowDownToLine
@@ -610,7 +631,7 @@ export default function AjusteEstoqueModal({
                                                             className="shrink-0"
                                                         />
 
-                                                        <span>
+                                                        <span className="min-w-0 wrap-anywhere">
                                                             Será registrada
                                                             uma entrada de
                                                             {' '}{diferenca}
@@ -619,12 +640,12 @@ export default function AjusteEstoqueModal({
                                                     </div>
 
                                                 ) : diferenca < 0 ? (
-
                                                     <div
                                                         className="
-                                                            flex items-center
+                                                            flex items-start
                                                             gap-2 text-sm
-                                                            text-red-700 dark:text-red-300
+                                                            text-red-700
+                                                            dark:text-red-300
                                                         "
                                                     >
                                                         <ArrowUpFromLine
@@ -632,7 +653,7 @@ export default function AjusteEstoqueModal({
                                                             className="shrink-0"
                                                         />
 
-                                                        <span>
+                                                        <span className="min-w-0 wrap-anywhere">
                                                             Será registrada
                                                             uma saída de
                                                             {' '}{Math.abs(diferenca)}
@@ -641,7 +662,6 @@ export default function AjusteEstoqueModal({
                                                     </div>
 
                                                 ) : (
-
                                                     <p className="text-sm text-gray-600 dark:text-slate-300">
                                                         O estoque já corresponde
                                                         à quantidade contada.
@@ -658,8 +678,11 @@ export default function AjusteEstoqueModal({
                                             <div
                                                 className="
                                                     flex items-start gap-2
-                                                    rounded-lg bg-amber-50 dark:bg-amber-950/50
-                                                    p-3 text-sm text-amber-800 dark:text-amber-300
+                                                    rounded-lg bg-amber-50
+                                                    dark:bg-amber-950/50
+                                                    p-3 text-sm
+                                                    text-amber-800
+                                                    dark:text-amber-300
                                                 "
                                             >
                                                 <AlertTriangle
@@ -667,7 +690,7 @@ export default function AjusteEstoqueModal({
                                                     className="shrink-0"
                                                 />
 
-                                                <p>
+                                                <p className="min-w-0">
                                                     Este ajuste deixará o
                                                     produto sem unidades
                                                     disponíveis em estoque.
@@ -679,13 +702,10 @@ export default function AjusteEstoqueModal({
 
                                 {/* Observação */}
 
-                                <div>
+                                <div className="min-w-0">
                                     <label
                                         htmlFor="ajuste-observacao"
-                                        className="
-                                            mb-1 block text-sm
-                                            font-medium text-gray-700 dark:text-slate-300
-                                        "
+                                        className={classeLabel}
                                     >
                                         Observação
                                     </label>
@@ -702,22 +722,10 @@ export default function AjusteEstoqueModal({
                                         maxLength={255}
                                         rows={3}
                                         disabled={salvando}
-                                        className="
-                                            w-full resize-y rounded-lg
-                                            border border-gray-300 dark:border-slate-600
-                                            px-3 py-2.5 text-sm
-                                            bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-400 outline-none
-                                            focus:border-slate-500 dark:focus:border-blue-500 focus:ring-2 focus:ring-slate-200 dark:focus:ring-blue-500/30
-                                            disabled:bg-gray-100 dark:disabled:bg-slate-700 disabled:opacity-60 disabled:cursor-not-allowed
-                                        "
+                                        className={`${classeCampo} resize-y`}
                                     />
 
-                                    <p
-                                        className="
-                                            mt-1 text-right
-                                            text-xs text-gray-500 dark:text-slate-400
-                                        "
-                                    >
+                                    <p className="mt-1 text-right text-xs text-gray-500 dark:text-slate-400">
                                         {observacao.length}/255 caracteres
                                     </p>
                                 </div>
@@ -727,8 +735,10 @@ export default function AjusteEstoqueModal({
                                 <div
                                     className="
                                         flex items-start gap-2
-                                        rounded-lg bg-blue-50 dark:bg-blue-950/50 p-3
-                                        text-sm text-blue-700 dark:text-blue-300
+                                        rounded-lg bg-blue-50
+                                        dark:bg-blue-950/50
+                                        p-3 text-sm
+                                        text-blue-700 dark:text-blue-300
                                     "
                                 >
                                     <Info
@@ -736,7 +746,7 @@ export default function AjusteEstoqueModal({
                                         className="shrink-0"
                                     />
 
-                                    <p>
+                                    <p className="min-w-0">
                                         O ajuste será registrado no
                                         histórico de movimentações.
                                         Realize a contagem física sem
@@ -752,20 +762,27 @@ export default function AjusteEstoqueModal({
 
                     <div
                         className="
-                            flex justify-end gap-3
-                            border-t border-gray-200 dark:border-slate-700 p-5
+                            flex shrink-0 flex-col-reverse
+                            sm:flex-row sm:justify-end
+                            gap-2 sm:gap-3
+                            border-t border-gray-200
+                            dark:border-slate-700
+                            bg-white dark:bg-slate-800
+                            p-3 sm:p-5
                         "
                     >
                         <button
                             type="button"
                             onClick={onClose}
                             disabled={salvando}
-                            className="
-                                rounded-lg border border-gray-300 dark:border-slate-600
-                                px-4 py-2.5 text-sm font-medium
-                                text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-700
-                                disabled:opacity-50 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500
-                            "
+                            className={`
+                                ${classeBotao}
+                                border border-gray-300
+                                dark:border-slate-600
+                                text-gray-700 dark:text-slate-300
+                                hover:bg-gray-50
+                                dark:hover:bg-slate-700
+                            `}
                         >
                             Cancelar
                         </button>
@@ -773,22 +790,23 @@ export default function AjusteEstoqueModal({
                         <button
                             type="submit"
                             disabled={!podeSalvar}
-                            className="
-                                flex items-center gap-2
-                                rounded-lg bg-slate-800 dark:bg-blue-600
-                                px-4 py-2.5 text-sm font-medium
-                                text-white hover:bg-slate-700 dark:hover:bg-blue-700
-                                disabled:cursor-not-allowed
-                                disabled:opacity-50 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500
-                            "
+                            className={`
+                                ${classeBotao}
+                                bg-slate-800 dark:bg-blue-600
+                                text-white hover:bg-slate-700
+                                dark:hover:bg-blue-700
+                            `}
                         >
                             {salvando ? (
                                 <LoaderCircle
                                     size={18}
-                                    className="animate-spin"
+                                    className="shrink-0 animate-spin"
                                 />
                             ) : (
-                                <SlidersHorizontal size={18} />
+                                <SlidersHorizontal
+                                    size={18}
+                                    className="shrink-0"
+                                />
                             )}
 
                             {salvando

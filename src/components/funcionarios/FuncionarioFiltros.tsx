@@ -1,3 +1,4 @@
+
 import {
   Search,
   ListFilter,
@@ -7,18 +8,17 @@ import {
 } from 'lucide-react';
 
 import {
-  criarFiltrosFuncionario,
-  type FuncionarioFiltros as FuncionarioFiltrosDados,
-  type FiltroStatusFuncionario,
+  criarFiltrosUsuario,
+  type UsuarioFiltros,
+  type FiltroStatusUsuario,
+  type FiltroPerfilUsuario,
 } from '../../utils/funcionarioUtils';
 
 interface FuncionarioFiltrosProps {
-  filtros: FuncionarioFiltrosDados;
+  filtros: UsuarioFiltros;
   carregando?: boolean;
   bloqueado?: boolean;
-  onChange: (
-    filtros: FuncionarioFiltrosDados,
-  ) => void;
+  onChange: (filtros: UsuarioFiltros) => void;
   onAtualizar: () => void;
 }
 
@@ -30,10 +30,12 @@ const CLASSE_FOCO = `
 `;
 
 const CLASSE_CAMPO = `
-  w-full rounded-lg border border-slate-300
+  min-w-0 w-full max-w-full min-h-11
+  rounded-lg border border-slate-300
   dark:border-slate-600
   bg-white dark:bg-slate-900
-  text-sm text-slate-900 dark:text-slate-100
+  text-base sm:text-sm
+  text-slate-900 dark:text-slate-100
   placeholder:text-slate-400
   dark:placeholder:text-slate-400
   outline-none transition-colors
@@ -45,6 +47,22 @@ const CLASSE_CAMPO = `
   disabled:text-slate-500
   dark:disabled:bg-slate-700
   dark:disabled:text-slate-400
+`;
+
+const CLASSE_LABEL = `
+  mb-2 block text-sm font-medium
+  text-slate-700 dark:text-slate-200
+`;
+
+const CLASSE_BOTAO = `
+  inline-flex min-h-11 min-w-0
+  w-full items-center justify-center
+  gap-2 rounded-lg
+  px-3 py-2.5 sm:px-4
+  text-sm font-medium
+  disabled:cursor-not-allowed
+  disabled:opacity-50
+  ${CLASSE_FOCO}
 `;
 
 export default function FuncionarioFiltros({
@@ -59,7 +77,8 @@ export default function FuncionarioFiltros({
 
   const possuiFiltros =
     filtros.pesquisa !== '' ||
-    filtros.status !== 'TODOS';
+    filtros.status !== 'TODOS' ||
+    filtros.perfil !== 'TODOS';
 
   function alterarPesquisa(
     pesquisa: string,
@@ -71,7 +90,7 @@ export default function FuncionarioFiltros({
   }
 
   function alterarStatus(
-    status: FiltroStatusFuncionario,
+    status: FiltroStatusUsuario,
   ) {
     onChange({
       ...filtros,
@@ -79,30 +98,42 @@ export default function FuncionarioFiltros({
     });
   }
 
+  function alterarPerfil(
+    perfil: FiltroPerfilUsuario,
+  ) {
+    onChange({
+      ...filtros,
+      perfil,
+    });
+  }
+
   function limparFiltros() {
-    onChange(
-      criarFiltrosFuncionario(),
-    );
+    onChange(criarFiltrosUsuario());
   }
 
   return (
-    <div
+    <section
+      aria-labelledby="usuario-filtros-titulo"
       className="
-        rounded-xl border border-slate-200
+        min-w-0 w-full rounded-xl
+        border border-slate-200
         dark:border-slate-700
         bg-white dark:bg-slate-800
-        p-5 shadow-sm transition-colors
+        p-3 sm:p-5 shadow-sm
+        transition-colors
       "
     >
-      <div className="mb-4 flex items-center gap-2">
+      <div className="mb-4 flex min-w-0 items-center gap-2">
         <ListFilter
           size={20}
           className="
+            shrink-0
             text-blue-600 dark:text-blue-400
           "
         />
 
         <h2
+          id="usuario-filtros-titulo"
           className="
             font-semibold
             text-slate-800 dark:text-slate-100
@@ -112,19 +143,25 @@ export default function FuncionarioFiltros({
         </h2>
       </div>
 
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-end">
-        <div className="flex-1">
+      <div
+        className="
+          grid min-w-0 grid-cols-1
+          items-end gap-3 sm:gap-4
+          sm:grid-cols-2
+          xl:grid-cols-[minmax(0,1fr)_minmax(0,160px)_minmax(0,140px)]
+        "
+      >
+        {/* Pesquisa */}
+
+        <div className="min-w-0 sm:col-span-2 xl:col-span-1">
           <label
-            htmlFor="pesquisa-funcionario"
-            className="
-              mb-2 block text-sm font-medium
-              text-slate-700 dark:text-slate-200
-            "
+            htmlFor="pesquisa-usuario"
+            className={CLASSE_LABEL}
           >
-            Pesquisar funcionário
+            Pesquisar usuário
           </label>
 
-          <div className="relative">
+          <div className="relative min-w-0">
             <Search
               size={18}
               className="
@@ -135,7 +172,7 @@ export default function FuncionarioFiltros({
             />
 
             <input
-              id="pesquisa-funcionario"
+              id="pesquisa-usuario"
               type="text"
               value={filtros.pesquisa}
               onChange={(event) =>
@@ -147,7 +184,7 @@ export default function FuncionarioFiltros({
               disabled={desabilitado}
               className={`
                 ${CLASSE_CAMPO}
-                py-2.5 pl-10 pr-10
+                py-2.5 pl-10 pr-12
               `}
             />
 
@@ -161,10 +198,14 @@ export default function FuncionarioFiltros({
                 aria-label="Limpar pesquisa"
                 title="Limpar pesquisa"
                 className={`
-                  absolute right-3 top-1/2
-                  -translate-y-1/2 rounded
-                  text-slate-400
+                  absolute right-1 top-1/2
+                  flex h-10 w-10
+                  -translate-y-1/2
+                  items-center justify-center
+                  rounded-lg text-slate-400
+                  enabled:hover:bg-slate-100
                   enabled:hover:text-slate-700
+                  dark:enabled:hover:bg-slate-700
                   dark:enabled:hover:text-slate-200
                   disabled:cursor-not-allowed
                   disabled:opacity-50
@@ -177,23 +218,60 @@ export default function FuncionarioFiltros({
           </div>
         </div>
 
-        <div className="w-full lg:w-48">
+        {/* Perfil */}
+
+        <div className="min-w-0 w-full">
           <label
-            htmlFor="status-funcionario"
-            className="
-              mb-2 block text-sm font-medium
-              text-slate-700 dark:text-slate-200
-            "
+            htmlFor="perfil-usuario"
+            className={CLASSE_LABEL}
+          >
+            Perfil de acesso
+          </label>
+
+          <select
+            id="perfil-usuario"
+            value={filtros.perfil}
+            onChange={(event) =>
+              alterarPerfil(
+                event.target.value as FiltroPerfilUsuario,
+              )
+            }
+            disabled={desabilitado}
+            className={`
+              ${CLASSE_CAMPO}
+              px-3 py-2.5
+            `}
+          >
+            <option value="TODOS">
+              Todos os perfis
+            </option>
+
+            <option value="ADMIN">
+              Administrador
+            </option>
+
+            <option value="FUNCIONARIO">
+              Funcionário
+            </option>
+          </select>
+        </div>
+
+        {/* Situação */}
+
+        <div className="min-w-0 w-full">
+          <label
+            htmlFor="status-usuario"
+            className={CLASSE_LABEL}
           >
             Situação
           </label>
 
           <select
-            id="status-funcionario"
+            id="status-usuario"
             value={filtros.status}
             onChange={(event) =>
               alterarStatus(
-                event.target.value as FiltroStatusFuncionario,
+                event.target.value as FiltroStatusUsuario,
               )
             }
             disabled={desabilitado}
@@ -216,7 +294,18 @@ export default function FuncionarioFiltros({
           </select>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        {/* Botões */}
+
+        <div
+          className="
+            grid min-w-0 grid-cols-1 gap-2
+            min-[360px]:grid-cols-2
+            sm:col-span-2
+            xl:col-span-3
+            xl:flex xl:items-center
+            xl:justify-end
+          "
+        >
           <button
             type="button"
             onClick={limparFiltros}
@@ -225,22 +314,22 @@ export default function FuncionarioFiltros({
               !possuiFiltros
             }
             className={`
-              inline-flex items-center
-              justify-center gap-2 rounded-lg
+              ${CLASSE_BOTAO}
               border border-slate-300
               dark:border-slate-600
               bg-white dark:bg-slate-800
-              px-4 py-2.5 text-sm font-medium
               text-slate-700 dark:text-slate-200
               enabled:hover:bg-slate-50
               dark:enabled:hover:bg-slate-700
-              disabled:cursor-not-allowed
-              disabled:opacity-50
-              ${CLASSE_FOCO}
+              xl:w-auto
             `}
           >
-            <X size={16} />
-            Limpar filtros
+            <X
+              size={16}
+              className="shrink-0"
+            />
+
+            <span>Limpar filtros</span>
           </button>
 
           <button
@@ -248,31 +337,32 @@ export default function FuncionarioFiltros({
             onClick={onAtualizar}
             disabled={desabilitado}
             className={`
-              inline-flex items-center
-              justify-center gap-2 rounded-lg
-              bg-blue-600 px-4 py-2.5
-              text-sm font-medium text-white
+              ${CLASSE_BOTAO}
+              bg-blue-600 text-white
               enabled:hover:bg-blue-700
-              disabled:cursor-not-allowed
-              disabled:opacity-50
-              ${CLASSE_FOCO}
+              xl:w-auto
             `}
           >
             {carregando ? (
               <LoaderCircle
                 size={16}
-                className="animate-spin"
+                className="shrink-0 animate-spin"
               />
             ) : (
-              <RefreshCw size={16} />
+              <RefreshCw
+                size={16}
+                className="shrink-0"
+              />
             )}
 
-            {carregando
-              ? 'Atualizando...'
-              : 'Atualizar'}
+            <span>
+              {carregando
+                ? 'Atualizando...'
+                : 'Atualizar'}
+            </span>
           </button>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import {
     X,
@@ -29,12 +29,23 @@ export default function DesativarProdutoModal({
     onClose,
     onSuccess
 }: DesativarProdutoModalProps) {
-
     const [desativando, setDesativando] =
         useState(false);
 
     const [erro, setErro] =
         useState('');
+
+    // Impede a rolagem da página atrás do modal
+
+    useEffect(() => {
+        const overflowAnterior = document.body.style.overflow;
+
+        document.body.style.overflow = 'hidden';
+
+        return () => {
+            document.body.style.overflow = overflowAnterior;
+        };
+    }, []);
 
     async function handleDesativar() {
         if (desativando) return;
@@ -44,7 +55,6 @@ export default function DesativarProdutoModal({
 
         try {
             await desativarProduto(produto.id);
-
         } catch (error) {
             if (axios.isAxiosError(error)) {
                 const status = error.response?.status;
@@ -54,22 +64,18 @@ export default function DesativarProdutoModal({
                     setErro(
                         'Não foi possível conectar ao servidor.'
                     );
-
                 } else if (status === 401) {
                     setErro(
                         'Sua sessão expirou. Faça login novamente.'
                     );
-
                 } else if (status === 403) {
                     setErro(
                         'Você não possui permissão para desativar produtos.'
                     );
-
                 } else if (status === 404) {
                     setErro(
                         'Produto não encontrado.'
                     );
-
                 } else if (
                     status === 400 ||
                     status === 409
@@ -79,19 +85,16 @@ export default function DesativarProdutoModal({
                             ? resposta.mensagem
                             : 'Não foi possível desativar este produto.'
                     );
-
                 } else {
                     setErro(
                         'Não foi possível desativar o produto. Tente novamente.'
                     );
                 }
-
             } else {
                 setErro('Ocorreu um erro inesperado.');
             }
 
             return;
-
         } finally {
             setDesativando(false);
         }
@@ -102,8 +105,10 @@ export default function DesativarProdutoModal({
     return (
         <div
             className="
-                fixed inset-0 z-50 flex items-center
-                justify-center bg-black/50 dark:bg-black/70 p-4
+                fixed inset-0 z-50 flex
+                items-center justify-center
+                bg-black/50 dark:bg-black/70
+                p-2 sm:p-4
             "
         >
             <div
@@ -111,41 +116,53 @@ export default function DesativarProdutoModal({
                 aria-modal="true"
                 aria-labelledby="titulo-desativar-produto"
                 className="
-                    flex max-h-[90vh] w-full max-w-lg
-                    flex-col rounded-xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 shadow-xl
+                    flex min-w-0 w-full max-w-lg
+                    max-h-[calc(100dvh-1rem)]
+                    sm:max-h-[90dvh]
+                    flex-col overflow-hidden
+                    rounded-xl bg-white dark:bg-slate-800
+                    border border-gray-200 dark:border-slate-700
+                    shadow-xl
                 "
             >
+
                 {/* Cabeçalho */}
 
                 <div
                     className="
-                        flex items-start justify-between
-                        border-b border-gray-200 dark:border-slate-700 p-6
+                        flex shrink-0 items-start
+                        justify-between gap-2 sm:gap-3
+                        border-b border-gray-200 dark:border-slate-700
+                        p-4 sm:p-6
                     "
                 >
-                    <div className="flex items-center gap-3">
-
+                    <div className="flex min-w-0 items-start gap-2 sm:gap-3">
                         <div
                             className="
-                                rounded-full bg-red-100 dark:bg-red-950/50
-                                p-3 text-red-600 dark:text-red-400
+                                shrink-0 rounded-full
+                                bg-red-100 dark:bg-red-950/50
+                                p-2 sm:p-3
+                                text-red-600 dark:text-red-400
                             "
                         >
-                            <AlertTriangle size={24} />
+                            <AlertTriangle
+                                size={24}
+                                className="size-5 sm:size-6"
+                            />
                         </div>
 
-                        <div>
+                        <div className="min-w-0">
                             <h2
                                 id="titulo-desativar-produto"
                                 className="
-                                    text-lg font-semibold
+                                    text-base sm:text-lg font-semibold
                                     text-gray-900 dark:text-slate-100
                                 "
                             >
                                 Desativar produto
                             </h2>
 
-                            <p className="text-sm text-gray-500 dark:text-slate-400">
+                            <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">
                                 Confirme esta operação.
                             </p>
                         </div>
@@ -157,10 +174,17 @@ export default function DesativarProdutoModal({
                         disabled={desativando}
                         aria-label="Fechar confirmação"
                         className="
-                            rounded-lg p-2 text-gray-500 dark:text-slate-400
+                            inline-flex min-h-11 min-w-11 shrink-0
+                            items-center justify-center
+                            rounded-lg p-2
+                            text-gray-500 dark:text-slate-400
                             hover:bg-gray-100 dark:hover:bg-slate-700
                             disabled:opacity-50
-                            transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500
+                            disabled:cursor-not-allowed
+                            transition-colors cursor-pointer
+                            focus-visible:outline-2
+                            focus-visible:outline-offset-2
+                            focus-visible:outline-blue-500
                         "
                     >
                         <X size={20} />
@@ -169,15 +193,24 @@ export default function DesativarProdutoModal({
 
                 {/* Conteúdo */}
 
-                <div className="space-y-4 overflow-y-auto p-6">
-
+                <div
+                    className="
+                        min-h-0 min-w-0 flex-1
+                        space-y-4 overflow-y-auto
+                        overscroll-contain
+                        p-4 sm:p-6
+                    "
+                >
                     {erro && (
                         <div
                             role="alert"
                             className="
                                 flex items-start gap-2
-                                rounded-lg border border-red-200 dark:border-red-900
-                                bg-red-50 dark:bg-red-950/50 p-3 text-sm text-red-700 dark:text-red-300
+                                rounded-lg border
+                                border-red-200 dark:border-red-900
+                                bg-red-50 dark:bg-red-950/50
+                                p-3 text-sm
+                                text-red-700 dark:text-red-300
                             "
                         >
                             <AlertTriangle
@@ -185,11 +218,13 @@ export default function DesativarProdutoModal({
                                 className="shrink-0"
                             />
 
-                            {erro}
+                            <span className="min-w-0 wrap-break-word">
+                                {erro}
+                            </span>
                         </div>
                     )}
 
-                    <p className="text-sm text-gray-700 dark:text-slate-300">
+                    <p className="text-sm wrap-break-word text-gray-700 dark:text-slate-300">
                         Você tem certeza de que deseja
                         desativar o produto{' '}
 
@@ -200,24 +235,25 @@ export default function DesativarProdutoModal({
 
                     <div
                         className="
-                            space-y-2 rounded-lg
+                            min-w-0 space-y-2 rounded-lg
                             border border-gray-200 dark:border-slate-700
-                            bg-gray-50 dark:bg-slate-900/50 p-4
+                            bg-gray-50 dark:bg-slate-900/50
+                            p-3 sm:p-4
                         "
                     >
                         <p className="text-xs text-gray-500 dark:text-slate-400">
                             Produto selecionado
                         </p>
 
-                        <p className="font-semibold text-gray-900 dark:text-slate-100">
+                        <p className="font-semibold wrap-break-word text-gray-900 dark:text-slate-100">
                             {produto.nome}
                         </p>
 
-                        <p className="text-sm text-gray-600 dark:text-slate-300">
+                        <p className="text-sm wrap-break-word text-gray-600 dark:text-slate-300">
                             Código: {produto.codigo || 'Não informado'}
                         </p>
 
-                        <p className="text-sm text-gray-600 dark:text-slate-300">
+                        <p className="text-sm wrap-break-word text-gray-600 dark:text-slate-300">
                             Categoria: {produto.categoriaNome}
                         </p>
 
@@ -233,9 +269,11 @@ export default function DesativarProdutoModal({
                         <div
                             className="
                                 flex items-start gap-2
-                                rounded-lg border border-amber-200 dark:border-amber-900
-                                bg-amber-50 dark:bg-amber-950/50 p-3
-                                text-sm text-amber-800 dark:text-amber-300
+                                rounded-lg border
+                                border-amber-200 dark:border-amber-900
+                                bg-amber-50 dark:bg-amber-950/50
+                                p-3 text-sm
+                                text-amber-800 dark:text-amber-300
                             "
                         >
                             <AlertTriangle
@@ -243,7 +281,7 @@ export default function DesativarProdutoModal({
                                 className="shrink-0"
                             />
 
-                            <div>
+                            <div className="min-w-0">
                                 <p className="font-semibold">
                                     Atenção: produto com estoque.
                                 </p>
@@ -264,8 +302,10 @@ export default function DesativarProdutoModal({
                     <div
                         className="
                             flex items-start gap-2
-                            rounded-lg bg-blue-50 dark:bg-blue-950/50
-                            p-3 text-sm text-blue-700 dark:text-blue-300
+                            rounded-lg
+                            bg-blue-50 dark:bg-blue-950/50
+                            p-3 text-sm
+                            text-blue-700 dark:text-blue-300
                         "
                     >
                         <Info
@@ -273,7 +313,7 @@ export default function DesativarProdutoModal({
                             className="shrink-0"
                         />
 
-                        <div>
+                        <div className="min-w-0">
                             <p>
                                 O produto não poderá ser utilizado
                                 em novas vendas ou movimentações
@@ -292,8 +332,11 @@ export default function DesativarProdutoModal({
 
                 <div
                     className="
-                        flex justify-end gap-3
-                        border-t border-gray-200 dark:border-slate-700 p-5
+                        flex shrink-0 flex-col-reverse
+                        gap-2 sm:flex-row sm:justify-end sm:gap-3
+                        border-t border-gray-200 dark:border-slate-700
+                        bg-white dark:bg-slate-800
+                        p-3 sm:p-5
                     "
                 >
                     <button
@@ -301,11 +344,19 @@ export default function DesativarProdutoModal({
                         onClick={onClose}
                         disabled={desativando}
                         className="
-                            rounded-lg border border-gray-300 dark:border-slate-600
+                            inline-flex min-h-11 w-full
+                            items-center justify-center sm:w-auto
+                            rounded-lg border
+                            border-gray-300 dark:border-slate-600
                             px-4 py-2.5 text-sm font-medium
-                            text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-700
+                            text-gray-700 dark:text-slate-300
+                            hover:bg-gray-50 dark:hover:bg-slate-700
                             disabled:opacity-50
-                            transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500
+                            disabled:cursor-not-allowed
+                            transition-colors cursor-pointer
+                            focus-visible:outline-2
+                            focus-visible:outline-offset-2
+                            focus-visible:outline-blue-500
                         "
                     >
                         Cancelar
@@ -316,22 +367,30 @@ export default function DesativarProdutoModal({
                         onClick={handleDesativar}
                         disabled={desativando}
                         className="
-                            flex items-center gap-2
+                            inline-flex min-h-11 w-full
+                            items-center justify-center gap-2
+                            sm:w-auto
                             rounded-lg bg-red-600
                             px-4 py-2.5 text-sm font-medium
                             text-white hover:bg-red-700
                             disabled:cursor-not-allowed
                             disabled:opacity-50
-                            transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500
+                            transition-colors cursor-pointer
+                            focus-visible:outline-2
+                            focus-visible:outline-offset-2
+                            focus-visible:outline-blue-500
                         "
                     >
                         {desativando ? (
                             <LoaderCircle
                                 size={18}
-                                className="animate-spin"
+                                className="shrink-0 animate-spin"
                             />
                         ) : (
-                            <Ban size={18} />
+                            <Ban
+                                size={18}
+                                className="shrink-0"
+                            />
                         )}
 
                         {desativando

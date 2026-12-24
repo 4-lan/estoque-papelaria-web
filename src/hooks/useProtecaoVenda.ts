@@ -10,7 +10,8 @@ import {
 import {
     EVENTO_STORAGE_ATUALIZADO,
     existeProcessamentoVenda,
-    inscreverProcessamentoVenda
+    inscreverProcessamentoVenda,
+    existeAtendimentoAberto
 } from '../utils/protecaoVendaUtils';
 
 import type {
@@ -173,6 +174,9 @@ export function useProtecaoVenda() {
 
     function confirmarNavegacao(): boolean {
 
+        // Prioridade 1:
+        // operação em processamento.
+
         if (existeProcessamentoVenda()) {
 
             window.alert(
@@ -186,20 +190,56 @@ export function useProtecaoVenda() {
         const estadoAtual =
             obterEstadoPendencia(usuarioId);
 
-        if (estadoAtual === 'AUSENTE') {
-            return true;
+        const atendimentoAberto =
+            existeAtendimentoAberto();
+
+        // Prioridade 2:
+        // operação pendente.
+
+        if (estadoAtual !== 'AUSENTE') {
+
+            const avisoAtendimento =
+                atendimentoAberto
+                    ? '\n\nOs dados locais do atendimento poderão ser descartados.'
+                    : '';
+
+            return window.confirm(
+                obterMensagemPendencia(estadoAtual) +
+                '\n\n' +
+                'A navegação não descartará a operação armazenada.' +
+                avisoAtendimento +
+                '\n\n' +
+                'Deseja sair do PDV mesmo assim?'
+            );
         }
 
-        return window.confirm(
-            obterMensagemPendencia(estadoAtual) +
-            '\n\n' +
-            'A navegação não descartará a operação armazenada.' +
-            '\n\n' +
-            'Deseja sair do PDV mesmo assim?'
-        );
+        // Prioridade 3:
+        // atendimento ainda não finalizado.
+
+        if (atendimentoAberto) {
+
+            return window.confirm(
+                'Existe um atendimento não finalizado no PDV.' +
+                '\n\n' +
+                'Ao sair desta página, os produtos, descontos ' +
+                'e dados de pagamento ainda não registrados ' +
+                'serão descartados.' +
+                '\n\n' +
+                'Nenhuma venda será registrada por esta ação.' +
+                '\n\n' +
+                'Deseja abandonar o atendimento?'
+            );
+        }
+
+        // Nenhuma operação precisa de proteção.
+
+        return true;
     }
 
     function confirmarLogout(): boolean {
+
+        // Prioridade 1:
+        // operação em processamento.
 
         if (existeProcessamentoVenda()) {
 
@@ -214,17 +254,50 @@ export function useProtecaoVenda() {
         const estadoAtual =
             obterEstadoPendencia(usuarioId);
 
-        if (estadoAtual === 'AUSENTE') {
-            return true;
+        const atendimentoAberto =
+            existeAtendimentoAberto();
+
+        // Prioridade 2:
+        // operação pendente.
+
+        if (estadoAtual !== 'AUSENTE') {
+
+            const avisoAtendimento =
+                atendimentoAberto
+                    ? '\n\nOs dados locais do atendimento poderão ser descartados.'
+                    : '';
+
+            return window.confirm(
+                obterMensagemPendencia(estadoAtual) +
+                '\n\n' +
+                'Sair do sistema não descartará a operação armazenada.' +
+                avisoAtendimento +
+                '\n\n' +
+                'Deseja encerrar sua sessão mesmo assim?'
+            );
         }
 
-        return window.confirm(
-            obterMensagemPendencia(estadoAtual) +
-            '\n\n' +
-            'Sair do sistema não descartará a operação armazenada.' +
-            '\n\n' +
-            'Deseja encerrar sua sessão mesmo assim?'
-        );
+        // Prioridade 3:
+        // atendimento ainda não finalizado.
+
+        if (atendimentoAberto) {
+
+            return window.confirm(
+                'Existe um atendimento não finalizado no PDV.' +
+                '\n\n' +
+                'Ao encerrar a sessão, os produtos, descontos ' +
+                'e dados de pagamento ainda não registrados ' +
+                'serão descartados.' +
+                '\n\n' +
+                'Nenhuma venda será registrada por esta ação.' +
+                '\n\n' +
+                'Deseja encerrar sua sessão mesmo assim?'
+            );
+        }
+
+        // Nenhuma operação precisa de proteção.
+
+        return true;
     }
 
     return {

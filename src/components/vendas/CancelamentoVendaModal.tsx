@@ -110,6 +110,7 @@ export default function CancelamentoVendaModal({
       setErroValidacao(
         'O motivo do cancelamento é obrigatório.',
       );
+
       return;
     }
 
@@ -117,6 +118,7 @@ export default function CancelamentoVendaModal({
       setErroValidacao(
         'O motivo deve possuir no máximo 255 caracteres.',
       );
+
       return;
     }
 
@@ -124,10 +126,12 @@ export default function CancelamentoVendaModal({
       setErroValidacao(
         'Confirme que está ciente das consequências.',
       );
+
       return;
     }
 
     operacaoEmAndamento.current = true;
+
     setEnviando(true);
     setErroValidacao('');
 
@@ -148,7 +152,7 @@ export default function CancelamentoVendaModal({
   }
 
   const classeInformacao = `
-    rounded-lg border border-slate-200
+    min-w-0 rounded-lg border border-slate-200
     dark:border-slate-700
     bg-slate-50 dark:bg-slate-900/50
     p-3
@@ -156,12 +160,13 @@ export default function CancelamentoVendaModal({
 
   const classeRotulo = `
     text-xs text-slate-500
-    dark:text-slate-400
+    dark:text-slate-400 wrap-anywhere
   `;
 
   const classeValor = `
-    mt-1 text-sm font-semibold
+    mt-1 min-w-0 text-sm font-semibold
     text-slate-800 dark:text-slate-100
+    wrap-anywhere
   `;
 
   return (
@@ -169,7 +174,7 @@ export default function CancelamentoVendaModal({
       className="
         fixed inset-0 z-50 flex items-center
         justify-center bg-black/50
-        dark:bg-black/70 p-4
+        dark:bg-black/70 p-2 sm:p-4
       "
     >
       <section
@@ -178,40 +183,44 @@ export default function CancelamentoVendaModal({
         aria-labelledby="cancelamento-venda-titulo"
         aria-busy={processando}
         className="
-          flex max-h-[90vh] w-full max-w-2xl
+          flex min-w-0 w-full max-w-2xl
+          max-h-[calc(100dvh-1rem)]
+          sm:max-h-[90dvh]
           flex-col overflow-hidden rounded-xl
           bg-white dark:bg-slate-800
           shadow-2xl
         "
       >
         {/* Cabeçalho */}
+
         <header
           className="
-            flex shrink-0 items-center
-            justify-between gap-3
+            flex min-w-0 shrink-0 items-center
+            justify-between gap-2 sm:gap-3
             border-b border-slate-200
             dark:border-slate-700
-            p-5
+            p-3 sm:p-5
           "
         >
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             <div
               className="
-                rounded-lg bg-red-100
+                shrink-0 rounded-lg bg-red-100
                 dark:bg-red-950/50
-                p-3 text-red-600
+                p-2.5 sm:p-3 text-red-600
                 dark:text-red-400
               "
             >
               <Ban size={24} />
             </div>
 
-            <div>
+            <div className="min-w-0">
               <h2
                 id="cancelamento-venda-titulo"
                 className="
-                  text-xl font-semibold
+                  text-lg sm:text-xl font-semibold
                   text-slate-800 dark:text-slate-100
+                  wrap-anywhere
                 "
               >
                 Cancelar venda
@@ -219,8 +228,9 @@ export default function CancelamentoVendaModal({
 
               <p
                 className="
-                  mt-1 text-sm text-slate-500
-                  dark:text-slate-400
+                  mt-1 text-xs sm:text-sm
+                  text-slate-500 dark:text-slate-400
+                  wrap-anywhere
                 "
               >
                 Venda {formatarNumeroVenda(venda.id)}
@@ -234,7 +244,8 @@ export default function CancelamentoVendaModal({
             disabled={processando}
             aria-label="Fechar cancelamento"
             className={`
-              rounded-lg p-2
+              flex h-11 w-11 shrink-0
+              items-center justify-center rounded-lg
               text-slate-500 dark:text-slate-400
               enabled:hover:bg-slate-100
               dark:enabled:hover:bg-slate-700
@@ -248,19 +259,37 @@ export default function CancelamentoVendaModal({
           </button>
         </header>
 
+        {/* Formulário */}
+
         <form
           onSubmit={confirmarCancelamento}
-          className="flex min-h-0 flex-1 flex-col"
+          className="
+            flex min-h-0 min-w-0
+            flex-1 flex-col
+          "
         >
-          <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-5">
+          <div
+            className="
+              min-h-0 min-w-0 flex-1
+              space-y-4 sm:space-y-5
+              overflow-y-auto overscroll-contain
+              p-3 sm:p-5
+            "
+          >
             {/* Informações gerais */}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+
+            <div
+              className="
+                grid min-w-0 grid-cols-1 gap-3
+                min-[360px]:grid-cols-2
+              "
+            >
               <div className={classeInformacao}>
                 <p className={classeRotulo}>
                   Atendente
                 </p>
 
-                <p className={`${classeValor} break-words`}>
+                <p className={classeValor}>
                   {venda.usuarioNome}
                 </p>
               </div>
@@ -272,8 +301,10 @@ export default function CancelamentoVendaModal({
 
                 <p
                   className="
-                    mt-1 text-lg font-bold
-                    text-slate-800 dark:text-slate-100
+                    mt-1 min-w-0 text-base sm:text-lg
+                    font-bold text-slate-800
+                    dark:text-slate-100
+                    tabular-nums wrap-anywhere
                   "
                 >
                   {formatarMoedaComprovante(
@@ -301,7 +332,7 @@ export default function CancelamentoVendaModal({
 
                 <span
                   className={`
-                    mt-1 inline-flex rounded-full
+                    mt-1 inline-flex max-w-full rounded-full
                     px-2.5 py-1 text-xs font-semibold
                     ${
                       vendaConcluida
@@ -317,20 +348,27 @@ export default function CancelamentoVendaModal({
               </div>
             </div>
 
-            {/* Produtos */}
-            <section>
-              <div className="mb-3 flex items-center gap-2">
+            {/* Produtos previstos para estorno */}
+
+            <section className="min-w-0">
+              <div
+                className="
+                  mb-3 flex min-w-0
+                  items-center gap-2
+                "
+              >
                 <Package
                   size={20}
                   className="
-                    text-slate-500 dark:text-slate-400
+                    shrink-0 text-slate-500
+                    dark:text-slate-400
                   "
                 />
 
                 <h3
                   className="
-                    font-semibold text-slate-800
-                    dark:text-slate-100
+                    min-w-0 font-semibold text-slate-800
+                    dark:text-slate-100 wrap-anywhere
                   "
                 >
                   {vendaConcluida
@@ -341,22 +379,27 @@ export default function CancelamentoVendaModal({
 
               <div
                 className="
-                  max-h-48 divide-y divide-slate-100
+                  min-w-0 divide-y divide-slate-100
                   dark:divide-slate-700
-                  overflow-y-auto rounded-lg
-                  border border-slate-200
+                  sm:max-h-48 sm:overflow-y-auto
+                  rounded-lg border border-slate-200
                   dark:border-slate-700
                 "
               >
                 {venda.itens.map((item) => (
                   <div
                     key={item.id}
-                    className="flex items-center justify-between gap-3 px-4 py-3"
+                    className="
+                      flex min-w-0 flex-wrap
+                      items-center justify-between
+                      gap-2 sm:gap-3
+                      px-3 py-3 sm:px-4
+                    "
                   >
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <p
                         className="
-                          break-words text-sm font-medium
+                          wrap-anywhere text-sm font-medium
                           text-slate-700 dark:text-slate-200
                         "
                       >
@@ -367,6 +410,7 @@ export default function CancelamentoVendaModal({
                         className="
                           mt-1 text-xs text-slate-400
                           dark:text-slate-400
+                          wrap-anywhere
                         "
                       >
                         Produto #{item.produtoId}
@@ -375,8 +419,9 @@ export default function CancelamentoVendaModal({
 
                     <span
                       className={`
-                        shrink-0 rounded-full
+                        min-w-0 max-w-full rounded-full
                         px-2.5 py-1 text-xs font-semibold
+                        tabular-nums wrap-anywhere
                         ${
                           vendaConcluida
                             ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'
@@ -395,29 +440,34 @@ export default function CancelamentoVendaModal({
                 className="
                   mt-2 text-right text-xs
                   text-slate-500 dark:text-slate-400
+                  wrap-anywhere
                 "
               >
                 Total de unidades: {totalUnidades}
               </p>
             </section>
 
-            {/* Consequências */}
+            {/* Consequências do cancelamento */}
+
             {vendaConcluida && (
               <div
                 className="
-                  rounded-lg border border-amber-200
+                  min-w-0 rounded-lg border border-amber-200
                   dark:border-amber-900
                   bg-amber-50 dark:bg-amber-950/50
-                  p-4
+                  p-3 sm:p-4
                 "
               >
                 <div
                   className="
-                    mb-2 flex items-center gap-2
+                    mb-2 flex min-w-0 items-center gap-2
                     text-amber-800 dark:text-amber-300
                   "
                 >
-                  <AlertTriangle size={20} />
+                  <AlertTriangle
+                    size={20}
+                    className="shrink-0"
+                  />
 
                   <h3 className="font-semibold">
                     Atenção
@@ -426,7 +476,8 @@ export default function CancelamentoVendaModal({
 
                 <ul
                   className="
-                    list-disc space-y-2 pl-5 text-sm
+                    min-w-0 list-disc space-y-2
+                    pl-5 text-sm leading-relaxed
                     text-amber-800 dark:text-amber-300
                   "
                 >
@@ -460,15 +511,17 @@ export default function CancelamentoVendaModal({
               </div>
             )}
 
+            {/* Venda indisponível para cancelamento */}
+
             {!vendaConcluida && (
               <div
                 role="alert"
                 className="
-                  rounded-lg border border-red-200
+                  min-w-0 rounded-lg border border-red-200
                   dark:border-red-900
                   bg-red-50 dark:bg-red-950/50
-                  p-4 text-sm text-red-700
-                  dark:text-red-300
+                  p-3 sm:p-4 text-sm text-red-700
+                  dark:text-red-300 wrap-anywhere
                 "
               >
                 Esta venda não está disponível
@@ -477,24 +530,25 @@ export default function CancelamentoVendaModal({
             )}
 
             {/* Resultado incerto */}
+
             {resultadoIncerto && (
               <div
                 role="alert"
                 className="
-                  flex items-start gap-2 rounded-lg
-                  border border-amber-300
+                  flex min-w-0 items-start gap-2
+                  rounded-lg border border-amber-300
                   dark:border-amber-800
                   bg-amber-50 dark:bg-amber-950/50
-                  p-4 text-sm text-amber-800
+                  p-3 sm:p-4 text-sm text-amber-800
                   dark:text-amber-300
                 "
               >
                 <AlertTriangle
                   size={20}
-                  className="shrink-0"
+                  className="mt-0.5 shrink-0"
                 />
 
-                <p>
+                <p className="min-w-0 wrap-anywhere">
                   Não foi possível confirmar o resultado
                   do cancelamento. A operação pode ter
                   sido concluída no servidor. Não tente
@@ -504,8 +558,9 @@ export default function CancelamentoVendaModal({
               </div>
             )}
 
-            {/* Motivo */}
-            <div>
+            {/* Motivo do cancelamento */}
+
+            <div className="min-w-0">
               <label
                 htmlFor="motivo-cancelamento"
                 className="
@@ -529,11 +584,12 @@ export default function CancelamentoVendaModal({
                   setErroValidacao('');
                 }}
                 className="
-                  w-full resize-y rounded-lg
+                  min-w-0 w-full max-w-full
+                  resize-y rounded-lg
                   border border-slate-300
                   dark:border-slate-600
                   bg-white dark:bg-slate-900
-                  px-3 py-2.5 text-sm
+                  px-3 py-2.5 text-base sm:text-sm
                   text-slate-700 dark:text-slate-100
                   placeholder:text-slate-400
                   dark:placeholder:text-slate-400
@@ -552,16 +608,19 @@ export default function CancelamentoVendaModal({
                 className="
                   mt-1 text-right text-xs
                   text-slate-500 dark:text-slate-400
+                  tabular-nums
                 "
               >
                 {motivo.length}/{LIMITE_MOTIVO} caracteres
               </p>
             </div>
 
-            {/* Confirmação */}
+            {/* Confirmação obrigatória */}
+
             <label
               className="
-                flex items-start gap-3 rounded-lg
+                flex min-w-0 min-h-11
+                items-start gap-3 rounded-lg
                 border border-slate-200
                 dark:border-slate-700
                 bg-white dark:bg-slate-900/30
@@ -577,7 +636,7 @@ export default function CancelamentoVendaModal({
                   setErroValidacao('');
                 }}
                 className={`
-                  mt-0.5 h-4 w-4 shrink-0
+                  mt-0.5 h-5 w-5 shrink-0
                   accent-red-600
                   disabled:cursor-not-allowed
                   disabled:opacity-60
@@ -587,8 +646,9 @@ export default function CancelamentoVendaModal({
 
               <span
                 className="
-                  text-sm text-slate-700
-                  dark:text-slate-200
+                  min-w-0 text-sm leading-relaxed
+                  text-slate-700 dark:text-slate-200
+                  wrap-anywhere
                 "
               >
                 Estou ciente das consequências
@@ -597,12 +657,13 @@ export default function CancelamentoVendaModal({
             </label>
 
             {/* Erros */}
+
             {(erroValidacao || erro) && (
               <div
                 role="alert"
                 className="
-                  flex items-start gap-2 rounded-lg
-                  border border-red-200
+                  flex min-w-0 items-start gap-2
+                  rounded-lg border border-red-200
                   dark:border-red-900
                   bg-red-50 dark:bg-red-950/50
                   p-3 text-sm text-red-700
@@ -611,25 +672,27 @@ export default function CancelamentoVendaModal({
               >
                 <AlertCircle
                   size={19}
-                  className="shrink-0"
+                  className="mt-0.5 shrink-0"
                 />
 
-                <span>
+                <span className="min-w-0 wrap-anywhere">
                   {erroValidacao || erro}
                 </span>
               </div>
             )}
           </div>
 
-          {/* Rodapé */}
+          {/* Rodapé fixo dentro do modal */}
+
           <footer
             className="
-              flex shrink-0 flex-wrap
-              justify-end gap-3
+              flex min-w-0 shrink-0 flex-col-reverse
+              gap-2 sm:flex-row sm:flex-wrap
+              sm:justify-end sm:gap-3
               border-t border-slate-200
               dark:border-slate-700
               bg-white dark:bg-slate-900/50
-              p-4
+              p-3 sm:p-4
             "
           >
             <button
@@ -637,6 +700,7 @@ export default function CancelamentoVendaModal({
               onClick={fecharModal}
               disabled={processando}
               className={`
+                min-h-11 w-full sm:w-auto
                 rounded-lg border border-slate-300
                 dark:border-slate-600
                 bg-white dark:bg-slate-800
@@ -656,9 +720,11 @@ export default function CancelamentoVendaModal({
               type="submit"
               disabled={!podeConfirmar}
               className={`
-                flex items-center justify-center gap-2
+                flex min-h-11 min-w-0 w-full sm:w-auto
+                items-center justify-center gap-2
                 rounded-lg bg-red-600
-                px-5 py-2.5 text-sm font-semibold
+                px-4 sm:px-5 py-2.5
+                text-sm font-semibold
                 text-white enabled:hover:bg-red-700
                 disabled:cursor-not-allowed
                 disabled:opacity-50
@@ -668,15 +734,17 @@ export default function CancelamentoVendaModal({
               {processando ? (
                 <LoaderCircle
                   size={18}
-                  className="animate-spin"
+                  className="shrink-0 animate-spin"
                 />
               ) : (
-                <Ban size={18} />
+                <Ban size={18} className="shrink-0" />
               )}
 
-              {processando
-                ? 'Cancelando venda...'
-                : 'Confirmar cancelamento'}
+              <span className="min-w-0 wrap-anywhere">
+                {processando
+                  ? 'Cancelando venda...'
+                  : 'Confirmar cancelamento'}
+              </span>
             </button>
           </footer>
         </form>

@@ -8,7 +8,13 @@ import type {
   UsuarioSenhaUpdate,
 } from '../types/usuario';
 
-export async function listarUsuarios(): Promise<UsuarioResponse[]> {
+// ==================================================
+// CONSULTA DE USUÁRIOS
+// ==================================================
+
+export async function listarUsuarios():
+  Promise<UsuarioResponse[]> {
+
   const response = await api.get<UsuarioResponse[]>(
     '/usuarios',
   );
@@ -19,6 +25,7 @@ export async function listarUsuarios(): Promise<UsuarioResponse[]> {
 export async function buscarUsuarioPorId(
   id: number,
 ): Promise<UsuarioResponse> {
+
   const response = await api.get<UsuarioResponse>(
     `/usuarios/${id}`,
   );
@@ -26,21 +33,34 @@ export async function buscarUsuarioPorId(
   return response.data;
 }
 
-export async function cadastrarFuncionario(
+// ==================================================
+// CADASTRO DE USUÁRIOS
+// ==================================================
+
+export async function cadastrarUsuario(
   dados: UsuarioRequest,
 ): Promise<UsuarioResponse> {
+
   const response = await api.post<UsuarioResponse>(
     '/usuarios',
-    dados,
+    {
+      ...dados,
+      perfil: dados.perfil ?? 'FUNCIONARIO',
+    },
   );
 
   return response.data;
 }
 
-export async function atualizarFuncionario(
+// ==================================================
+// ATUALIZAÇÃO DE USUÁRIOS
+// ==================================================
+
+export async function atualizarUsuario(
   id: number,
   dados: UsuarioUpdate,
 ): Promise<UsuarioResponse> {
+
   const response = await api.put<UsuarioResponse>(
     `/usuarios/${id}`,
     dados,
@@ -49,28 +69,60 @@ export async function atualizarFuncionario(
   return response.data;
 }
 
-export async function reativarFuncionario(
+// ==================================================
+// SITUAÇÃO DO USUÁRIO
+// ==================================================
+
+export async function reativarUsuario(
   id: number,
 ): Promise<void> {
+
   await api.patch(
     `/usuarios/${id}/ativar`,
   );
 }
 
-export async function desativarFuncionario(
+export async function desativarUsuario(
   id: number,
 ): Promise<void> {
+
   await api.patch(
     `/usuarios/${id}/desativar`,
   );
 }
 
-export async function redefinirSenhaFuncionario(
+// ==================================================
+// REDEFINIÇÃO ADMINISTRATIVA DE SENHA
+// ==================================================
+
+export async function redefinirSenhaUsuario(
   id: number,
   dados: UsuarioSenhaUpdate,
 ): Promise<void> {
+
   await api.patch(
     `/usuarios/${id}/senha`,
     dados,
   );
 }
+
+// ==================================================
+// COMPATIBILIDADE TEMPORÁRIA
+// ==================================================
+// Mantida até a atualização dos componentes
+// da página de gerenciamento de usuários.
+
+export const cadastrarFuncionario =
+  cadastrarUsuario;
+
+export const atualizarFuncionario =
+  atualizarUsuario;
+
+export const reativarFuncionario =
+  reativarUsuario;
+
+export const desativarFuncionario =
+  desativarUsuario;
+
+export const redefinirSenhaFuncionario =
+  redefinirSenhaUsuario;

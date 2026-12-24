@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react';
 
 import {
@@ -14,20 +15,11 @@ import {
 } from 'lucide-react';
 
 import { useAuth } from '../hooks/useAuth';
+import { listarProdutos } from '../services/produtoService';
+import type { ProdutoResponse } from '../types/produto';
 
-import {
-    listarProdutos
-} from '../services/produtoService';
-
-import type {
-    ProdutoResponse
-} from '../types/produto';
-
-import ProdutoFormModal from
-    '../components/produtos/ProdutoFormModal';
-
-import DesativarProdutoModal from
-    '../components/produtos/DesativarProdutoModal';
+import ProdutoFormModal from '../components/produtos/ProdutoFormModal';
+import DesativarProdutoModal from '../components/produtos/DesativarProdutoModal';
 
 function formatarMoeda(valor: number): string {
     return valor.toLocaleString('pt-BR', {
@@ -42,35 +34,224 @@ type ModalProduto =
     | { tipo: 'desativacao'; produto: ProdutoResponse }
     | null;
 
-export default function ProdutosPage() {
+const classeInput = `
+    min-w-0 w-full rounded-lg border
+    border-gray-300 dark:border-slate-600
+    bg-white dark:bg-slate-900
+    px-3 py-2.5 text-base sm:text-sm
+    text-slate-700 dark:text-slate-100
+    placeholder:text-gray-400 dark:placeholder:text-slate-500
+    outline-none
+    focus:border-slate-500 dark:focus:border-blue-500
+    focus:ring-2 focus:ring-blue-500/40
+`;
 
+const classeLabel = `
+    mb-1 block text-sm font-medium
+    text-gray-700 dark:text-slate-200
+`;
+
+const classeBotaoSecundario = `
+    inline-flex min-h-11 min-w-0
+    items-center justify-center gap-2
+    rounded-lg border border-gray-300 dark:border-slate-600
+    bg-white dark:bg-slate-800
+    px-3 sm:px-4 py-2 text-sm font-medium
+    text-gray-700 dark:text-slate-200
+    hover:bg-gray-50 dark:hover:bg-slate-700/50
+    disabled:opacity-50 disabled:cursor-not-allowed
+    focus-visible:outline-2
+    focus-visible:outline-offset-2
+    focus-visible:outline-blue-500
+    transition-colors cursor-pointer
+`;
+
+const classeBotaoPrimario = `
+    inline-flex min-h-11 min-w-0
+    items-center justify-center gap-2
+    rounded-lg bg-slate-800 dark:bg-blue-600
+    px-3 sm:px-4 py-2 text-sm font-medium text-white
+    hover:bg-slate-700 dark:hover:bg-blue-700
+    focus-visible:outline-2
+    focus-visible:outline-offset-2
+    focus-visible:outline-blue-500
+    transition-colors cursor-pointer
+`;
+
+interface ProdutoStatusProps {
+    ativo: boolean;
+}
+
+function ProdutoStatus({ ativo }: ProdutoStatusProps) {
+    return (
+        <span
+            className={`
+                inline-flex shrink-0 rounded-full
+                px-2.5 py-1 text-xs font-medium
+                whitespace-nowrap
+                ${ativo
+                    ? 'bg-green-100 dark:bg-green-950/50 text-green-700 dark:text-green-300'
+                    : 'bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-300'}
+            `}
+        >
+            {ativo ? 'Ativo' : 'Inativo'}
+        </span>
+    );
+}
+
+interface ProdutoEstoqueProps {
+    produto: ProdutoResponse;
+}
+
+function ProdutoEstoque({ produto }: ProdutoEstoqueProps) {
+    const estoqueBaixo =
+        produto.ativo &&
+        produto.quantidadeEstoque <= produto.estoqueMinimo;
+
+    return (
+        <div className="min-w-0">
+            <div
+                className={`
+                    flex items-center gap-1 font-medium
+                    tabular-nums
+                    ${estoqueBaixo
+                        ? 'text-amber-600 dark:text-amber-400'
+                        : 'text-gray-900 dark:text-slate-100'}
+                `}
+            >
+                {estoqueBaixo && (
+                    <AlertTriangle
+                        size={15}
+                        className="shrink-0"
+                    />
+                )}
+
+                <span className="wrap-break-word">
+                    {produto.quantidadeEstoque}
+                </span>
+            </div>
+
+            <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">
+                Mínimo: {produto.estoqueMinimo}
+            </p>
+        </div>
+    );
+}
+
+interface ProdutoAcoesProps {
+    produto: ProdutoResponse;
+    podeDesativar: boolean;
+    mobile?: boolean;
+    onEditar: (produtoId: number) => void;
+    onDesativar: (produto: ProdutoResponse) => void;
+}
+
+function ProdutoAcoes({
+    produto,
+    podeDesativar,
+    mobile = false,
+    onEditar,
+    onDesativar
+}: ProdutoAcoesProps) {
+    return (
+        <div
+            className={
+                mobile
+                    ? `grid gap-2 ${
+                        podeDesativar
+                            ? 'grid-cols-2'
+                            : 'grid-cols-1'
+                    }`
+                    : 'flex items-center justify-center gap-2'
+            }
+        >
+            <button
+                type="button"
+                onClick={() => onEditar(produto.id)}
+                title="Editar produto"
+                aria-label={`Editar ${produto.nome}`}
+                className={`
+                    inline-flex min-h-11 items-center
+                    justify-center gap-2 rounded-lg p-2
+                    text-sm font-medium
+                    text-blue-600 dark:text-blue-400
+                    hover:bg-blue-50 dark:hover:bg-blue-950/50
+                    focus-visible:outline-2
+                    focus-visible:outline-offset-2
+                    focus-visible:outline-blue-500
+                    transition-colors cursor-pointer
+                    ${mobile
+                        ? 'min-w-0 border border-blue-200 dark:border-blue-900'
+                        : 'min-w-11'}
+                `}
+            >
+                <Pencil size={18} className="shrink-0" />
+
+                {mobile && <span>Editar</span>}
+            </button>
+
+            {podeDesativar && (
+                <button
+                    type="button"
+                    onClick={() => onDesativar(produto)}
+                    disabled={!produto.ativo}
+                    title={
+                        produto.ativo
+                            ? 'Desativar produto'
+                            : 'Produto já desativado'
+                    }
+                    aria-label={`Desativar ${produto.nome}`}
+                    className={`
+                        inline-flex min-h-11 items-center
+                        justify-center gap-2 rounded-lg p-2
+                        text-sm font-medium
+                        text-red-600 dark:text-red-400
+                        hover:bg-red-50 dark:hover:bg-red-950/50
+                        disabled:cursor-not-allowed
+                        disabled:text-gray-300 dark:disabled:text-slate-600
+                        disabled:hover:bg-transparent
+                        dark:disabled:hover:bg-transparent
+                        focus-visible:outline-2
+                        focus-visible:outline-offset-2
+                        focus-visible:outline-blue-500
+                        transition-colors cursor-pointer
+                        ${mobile
+                            ? 'min-w-0 border border-red-200 dark:border-red-900'
+                            : 'min-w-11'}
+                    `}
+                >
+                    <Ban size={18} className="shrink-0" />
+
+                    {mobile && <span>Desativar</span>}
+                </button>
+            )}
+        </div>
+    );
+}
+
+export default function ProdutosPage() {
     const { usuario } = useAuth();
 
+    // Permissões de gerenciamento
+
     const isAdmin = usuario?.perfil === 'ADMIN';
+
+    const podeGerenciarProdutos =
+        isAdmin || usuario?.perfil === 'FUNCIONARIO';
+
+    const podeDesativarProdutos = isAdmin;
 
     const [produtos, setProdutos] =
         useState<ProdutoResponse[]>([]);
 
-    const [busca, setBusca] =
-        useState('');
+    const [busca, setBusca] = useState('');
+    const [categoria, setCategoria] = useState('');
+    const [situacao, setSituacao] = useState('TODOS');
 
-    const [categoria, setCategoria] =
-        useState('');
-
-    const [situacao, setSituacao] =
-        useState('TODOS');
-
-    const [carregando, setCarregando] =
-        useState(true);
-
-    const [erro, setErro] =
-        useState('');
-
-    const [sucesso, setSucesso] =
-        useState('');
-
-    const [atualizacao, setAtualizacao] =
-        useState(0);
+    const [carregando, setCarregando] = useState(true);
+    const [erro, setErro] = useState('');
+    const [sucesso, setSucesso] = useState('');
+    const [atualizacao, setAtualizacao] = useState(0);
 
     const [modal, setModal] =
         useState<ModalProduto>(null);
@@ -87,14 +268,12 @@ export default function ProdutosPage() {
                 if (ativo) {
                     setProdutos(dados);
                 }
-
             } catch {
                 if (ativo) {
                     setErro(
                         'Não foi possível carregar os produtos.'
                     );
                 }
-
             } finally {
                 if (ativo) {
                     setCarregando(false);
@@ -107,7 +286,6 @@ export default function ProdutosPage() {
         return () => {
             ativo = false;
         };
-
     }, [atualizacao]);
 
     // Atualização da listagem
@@ -129,14 +307,14 @@ export default function ProdutosPage() {
     // Controle dos modais
 
     function abrirCadastro() {
-        if (!isAdmin) return;
+        if (!podeGerenciarProdutos) return;
 
         setSucesso('');
         setModal({ tipo: 'cadastro' });
     }
 
     function abrirEdicao(produtoId: number) {
-        if (!isAdmin) return;
+        if (!podeGerenciarProdutos) return;
 
         setSucesso('');
 
@@ -146,10 +324,10 @@ export default function ProdutosPage() {
         });
     }
 
-    function abrirDesativacao(
-        produto: ProdutoResponse
-    ) {
-        if (!isAdmin || !produto.ativo) return;
+    function abrirDesativacao(produto: ProdutoResponse) {
+        if (!podeDesativarProdutos || !produto.ativo) {
+            return;
+        }
 
         setSucesso('');
 
@@ -186,12 +364,10 @@ export default function ProdutosPage() {
 
     const produtosFiltrados = produtos
         .filter(produto => {
-
             const correspondeBusca =
                 produto.nome
                     .toLowerCase()
                     .includes(termoBusca) ||
-
                 (produto.codigo ?? '')
                     .toLowerCase()
                     .includes(termoBusca);
@@ -214,74 +390,62 @@ export default function ProdutosPage() {
         .sort((a, b) => a.nome.localeCompare(b.nome));
 
     return (
-        <div className="space-y-6">
+        <div className="min-w-0 w-full space-y-4 sm:space-y-6">
 
             {/* Cabeçalho */}
 
             <div
                 className="
-                    flex flex-wrap items-center
-                    justify-between gap-4
+                    flex flex-col gap-4
+                    sm:flex-row sm:flex-wrap
+                    sm:items-center sm:justify-between
                 "
             >
-                <div>
-                    <h1
-                        className="
-                            text-2xl font-bold text-gray-900 dark:text-slate-100
-                        "
-                    >
+                <div className="min-w-0">
+                    <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-slate-100">
                         Produtos
                     </h1>
 
                     <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">
-                        {isAdmin
+                        {podeGerenciarProdutos
                             ? 'Consulte e gerencie os produtos da papelaria.'
                             : 'Consulte os produtos cadastrados na papelaria.'}
                     </p>
                 </div>
 
-                <div className="flex items-center gap-3">
-
+                <div
+                    className={`
+                        grid w-full gap-2
+                        sm:flex sm:w-auto sm:items-center sm:gap-3
+                        ${podeGerenciarProdutos
+                            ? 'grid-cols-2'
+                            : 'grid-cols-1'}
+                    `}
+                >
                     <button
                         type="button"
                         onClick={atualizarProdutos}
                         disabled={carregando}
-                        className="
-                            flex items-center gap-2
-                            rounded-lg border border-gray-300 dark:border-slate-600
-                            bg-white dark:bg-slate-800 px-4 py-2 text-sm
-                            font-medium text-gray-700 dark:text-slate-200
-                            hover:bg-gray-50 dark:hover:bg-slate-700/50
-                            disabled:opacity-50 disabled:cursor-not-allowed
-                            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 transition-colors
-                        "
+                        className={classeBotaoSecundario}
                     >
                         <RefreshCw
                             size={16}
-                            className={
-                                carregando
-                                    ? 'animate-spin'
-                                    : ''
-                            }
+                            className={`
+                                shrink-0
+                                ${carregando ? 'animate-spin' : ''}
+                            `}
                         />
 
                         Atualizar
                     </button>
 
-                    {isAdmin && (
+                    {podeGerenciarProdutos && (
                         <button
                             type="button"
                             onClick={abrirCadastro}
-                            className="
-                                flex items-center gap-2
-                                rounded-lg bg-slate-800 dark:bg-blue-600
-                                px-4 py-2 text-sm
-                                font-medium text-white
-                                hover:bg-slate-700 dark:hover:bg-blue-700
-                            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 transition-colors
-                        "
+                            className={classeBotaoPrimario}
                         >
-                            <Plus size={18} />
+                            <Plus size={18} className="shrink-0" />
 
                             Novo produto
                         </button>
@@ -295,16 +459,23 @@ export default function ProdutosPage() {
                 <div
                     role="status"
                     className="
-                        flex items-center justify-between
-                        gap-3 rounded-lg border
-                        border-green-200 dark:border-green-900 bg-green-50 dark:bg-green-950/50
-                        p-4 text-sm text-green-700 dark:text-green-300
+                        flex items-start justify-between gap-3
+                        rounded-lg border
+                        border-green-200 dark:border-green-900
+                        bg-green-50 dark:bg-green-950/50
+                        p-3 sm:p-4 text-sm
+                        text-green-700 dark:text-green-300
                     "
                 >
-                    <div className="flex items-center gap-2">
-                        <CheckCircle2 size={20} />
+                    <div className="flex min-w-0 items-start gap-2">
+                        <CheckCircle2
+                            size={20}
+                            className="shrink-0"
+                        />
 
-                        {sucesso}
+                        <span className="min-w-0 wrap-break-word">
+                            {sucesso}
+                        </span>
                     </div>
 
                     <button
@@ -312,8 +483,12 @@ export default function ProdutosPage() {
                         onClick={() => setSucesso('')}
                         aria-label="Fechar mensagem"
                         className="
-                            rounded p-1 hover:bg-green-100 dark:hover:bg-green-900
-                            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 transition-colors
+                            shrink-0 rounded p-1
+                            hover:bg-green-100 dark:hover:bg-green-900
+                            focus-visible:outline-2
+                            focus-visible:outline-offset-2
+                            focus-visible:outline-blue-500
+                            transition-colors cursor-pointer
                         "
                     >
                         <X size={18} />
@@ -325,36 +500,36 @@ export default function ProdutosPage() {
 
             <div
                 className="
-                    rounded-lg border border-gray-200 dark:border-slate-700
-                    bg-white dark:bg-slate-800 p-5 shadow-sm
+                    min-w-0 rounded-lg border
+                    border-gray-200 dark:border-slate-700
+                    bg-white dark:bg-slate-800
+                    p-4 sm:p-5 shadow-sm
                 "
             >
                 <div
                     className="
-                        grid grid-cols-1 gap-4
-                        lg:grid-cols-4
+                        grid min-w-0 grid-cols-1 gap-3
+                        sm:grid-cols-2 sm:gap-4
+                        xl:grid-cols-4
                     "
                 >
 
                     {/* Busca */}
 
-                    <div>
+                    <div className="min-w-0">
                         <label
                             htmlFor="busca"
-                            className="
-                                mb-1 block text-sm
-                                font-medium text-gray-700 dark:text-slate-200
-                            "
+                            className={classeLabel}
                         >
                             Buscar produto
                         </label>
 
-                        <div className="relative">
+                        <div className="relative min-w-0">
                             <Search
                                 size={18}
                                 className="
-                                    absolute left-3 top-1/2
-                                    -translate-y-1/2
+                                    pointer-events-none absolute
+                                    left-3 top-1/2 -translate-y-1/2
                                     text-gray-400 dark:text-slate-400
                                 "
                             />
@@ -363,34 +538,19 @@ export default function ProdutosPage() {
                                 id="busca"
                                 type="text"
                                 value={busca}
-                                onChange={e =>
-                                    setBusca(e.target.value)
-                                }
+                                onChange={e => setBusca(e.target.value)}
                                 placeholder="Nome ou código"
-                                className="
-                                    w-full rounded-lg border
-                                    border-gray-300 dark:border-slate-600 py-2.5
-                                    pl-10 pr-3 text-sm
-                                    outline-none
-                                    focus:border-slate-500 dark:focus:border-blue-500
-                                    bg-white dark:bg-slate-900
-                                    text-slate-700 dark:text-slate-100
-                                    placeholder:text-gray-400 dark:placeholder:text-slate-500
-                                    focus:ring-2 focus:ring-blue-500/40
-                                "
+                                className={`${classeInput} pl-10`}
                             />
                         </div>
                     </div>
 
                     {/* Categoria */}
 
-                    <div>
+                    <div className="min-w-0">
                         <label
                             htmlFor="categoria"
-                            className="
-                                mb-1 block text-sm
-                                font-medium text-gray-700 dark:text-slate-200
-                            "
+                            className={classeLabel}
                         >
                             Categoria
                         </label>
@@ -398,19 +558,8 @@ export default function ProdutosPage() {
                         <select
                             id="categoria"
                             value={categoria}
-                            onChange={e =>
-                                setCategoria(e.target.value)
-                            }
-                            className="
-                                w-full rounded-lg border
-                                border-gray-300 dark:border-slate-600 px-3
-                                py-2.5 text-sm outline-none
-                                focus:border-slate-500 dark:focus:border-blue-500
-                                    bg-white dark:bg-slate-900
-                                    text-slate-700 dark:text-slate-100
-                                    placeholder:text-gray-400 dark:placeholder:text-slate-500
-                                    focus:ring-2 focus:ring-blue-500/40
-                            "
+                            onChange={e => setCategoria(e.target.value)}
+                            className={classeInput}
                         >
                             <option value="">
                                 Todas as categorias
@@ -426,13 +575,10 @@ export default function ProdutosPage() {
 
                     {/* Situação */}
 
-                    <div>
+                    <div className="min-w-0">
                         <label
                             htmlFor="situacao"
-                            className="
-                                mb-1 block text-sm
-                                font-medium text-gray-700 dark:text-slate-200
-                            "
+                            className={classeLabel}
                         >
                             Situação
                         </label>
@@ -440,19 +586,8 @@ export default function ProdutosPage() {
                         <select
                             id="situacao"
                             value={situacao}
-                            onChange={e =>
-                                setSituacao(e.target.value)
-                            }
-                            className="
-                                w-full rounded-lg border
-                                border-gray-300 dark:border-slate-600 px-3
-                                py-2.5 text-sm outline-none
-                                focus:border-slate-500 dark:focus:border-blue-500
-                                    bg-white dark:bg-slate-900
-                                    text-slate-700 dark:text-slate-100
-                                    placeholder:text-gray-400 dark:placeholder:text-slate-500
-                                    focus:ring-2 focus:ring-blue-500/40
-                            "
+                            onChange={e => setSituacao(e.target.value)}
+                            className={classeInput}
                         >
                             <option value="TODOS">
                                 Todos os produtos
@@ -468,17 +603,11 @@ export default function ProdutosPage() {
                         </select>
                     </div>
 
-                    <div className="flex items-end">
+                    <div className="flex min-w-0 items-end">
                         <button
                             type="button"
                             onClick={limparFiltros}
-                            className="
-                                w-full rounded-lg border
-                                border-gray-300 dark:border-slate-600 px-4
-                                py-2.5 text-sm font-medium
-                                text-gray-700 dark:text-slate-200 hover:bg-gray-50 dark:hover:bg-slate-700/50
-                            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 transition-colors
-                        "
+                            className={`${classeBotaoSecundario} w-full`}
                         >
                             Limpar filtros
                         </button>
@@ -492,15 +621,17 @@ export default function ProdutosPage() {
                 <div
                     role="status"
                     className="
-                        flex items-center justify-center
-                        gap-2 rounded-lg border
-                        border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800
-                        p-12 text-gray-500 dark:text-slate-400
+                        flex items-center justify-center gap-2
+                        rounded-lg border
+                        border-gray-200 dark:border-slate-700
+                        bg-white dark:bg-slate-800
+                        p-8 sm:p-12 text-sm
+                        text-gray-500 dark:text-slate-400
                     "
                 >
                     <LoaderCircle
                         size={22}
-                        className="animate-spin text-blue-600 dark:text-blue-400"
+                        className="shrink-0 animate-spin text-blue-600 dark:text-blue-400"
                     />
 
                     Carregando produtos...
@@ -513,47 +644,52 @@ export default function ProdutosPage() {
                 <div
                     role="alert"
                     className="
-                        flex items-center gap-2
-                        rounded-lg border border-red-200 dark:border-red-900
-                        bg-red-50 dark:bg-red-950/50 p-4 text-sm text-red-700 dark:text-red-300
+                        flex items-start gap-2 rounded-lg border
+                        border-red-200 dark:border-red-900
+                        bg-red-50 dark:bg-red-950/50
+                        p-4 text-sm
+                        text-red-700 dark:text-red-300
                     "
                 >
-                    <AlertTriangle size={20} />
+                    <AlertTriangle
+                        size={20}
+                        className="shrink-0"
+                    />
 
-                    {erro}
+                    <span className="min-w-0 wrap-break-word">
+                        {erro}
+                    </span>
                 </div>
             )}
 
-            {/* Tabela de produtos */}
+            {/* Listagem de produtos */}
 
             {!carregando && !erro && (
-                <div
+                <section
+                    aria-labelledby="produtos-listagem-titulo"
                     className="
-                        overflow-hidden rounded-lg
-                        border border-gray-200 dark:border-slate-700
+                        min-w-0 w-full overflow-hidden
+                        rounded-lg border
+                        border-gray-200 dark:border-slate-700
                         bg-white dark:bg-slate-800 shadow-sm
                     "
                 >
                     <div
                         className="
-                            flex items-center justify-between
-                            border-b border-gray-200 dark:border-slate-700 p-5
+                            flex items-center justify-between gap-3
+                            border-b border-gray-200 dark:border-slate-700
+                            p-4 sm:p-5
                         "
                     >
-                        <div>
+                        <div className="min-w-0">
                             <h2
-                                className="
-                                    font-semibold text-gray-900 dark:text-slate-100
-                                "
+                                id="produtos-listagem-titulo"
+                                className="font-semibold text-gray-900 dark:text-slate-100"
                             >
                                 Produtos cadastrados
                             </h2>
 
-                            <p
-                                className="
-                                    mt-1 text-sm text-gray-500 dark:text-slate-400
-                                "
-                            >
+                            <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">
                                 {produtosFiltrados.length}{' '}
                                 produto(s) encontrado(s).
                             </p>
@@ -561,7 +697,7 @@ export default function ProdutosPage() {
 
                         <Package
                             size={22}
-                            className="text-gray-400 dark:text-slate-400"
+                            className="shrink-0 text-gray-400 dark:text-slate-400"
                         />
                     </div>
 
@@ -569,7 +705,7 @@ export default function ProdutosPage() {
                         <div
                             className="
                                 flex flex-col items-center
-                                justify-center p-12
+                                justify-center p-8 sm:p-12
                                 text-center
                             "
                         >
@@ -578,283 +714,235 @@ export default function ProdutosPage() {
                                 className="mb-3 text-gray-300 dark:text-slate-500"
                             />
 
-                            <p
-                                className="
-                                    font-medium text-gray-700 dark:text-slate-200
-                                "
-                            >
+                            <p className="font-medium text-gray-700 dark:text-slate-200">
                                 Nenhum produto encontrado
                             </p>
 
-                            <p
-                                className="
-                                    mt-1 text-sm text-gray-500 dark:text-slate-400
-                                "
-                            >
-                                Tente alterar os filtros
-                                utilizados.
+                            <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">
+                                Tente alterar os filtros utilizados.
                             </p>
                         </div>
                     ) : (
-                        <div className="overflow-x-auto">
+                        <>
 
-                            <table
+                            {/* Cards para celulares */}
+
+                            <div
                                 className="
-                                    w-full text-left text-sm
+                                    grid min-w-0 grid-cols-1 gap-3
+                                    bg-gray-50/70 dark:bg-slate-900/30
+                                    p-3 sm:grid-cols-2 sm:p-4
+                                    lg:hidden
                                 "
                             >
-                                <thead
-                                    className="
-                                        bg-gray-50 dark:bg-slate-900/50 text-gray-600 dark:text-slate-300
-                                    "
-                                >
-                                    <tr>
-                                        <th className="px-5 py-3 font-medium">
-                                            Código
-                                        </th>
+                                {produtosFiltrados.map(produto => (
+                                    <article
+                                        key={produto.id}
+                                        className="
+                                            min-w-0 rounded-lg border
+                                            border-gray-200 dark:border-slate-700
+                                            bg-white dark:bg-slate-800
+                                            p-4 shadow-sm
+                                        "
+                                    >
+                                        <div className="flex items-start justify-between gap-3">
+                                            <div className="min-w-0">
+                                                <h3 className="font-semibold wrap-break-word text-gray-900 dark:text-slate-100">
+                                                    {produto.nome}
+                                                </h3>
 
-                                        <th className="px-5 py-3 font-medium">
-                                            Produto
-                                        </th>
+                                                <p className="mt-1 text-xs wrap-break-word text-gray-500 dark:text-slate-400">
+                                                    Código: {produto.codigo || '—'}
+                                                </p>
+                                            </div>
 
-                                        <th className="px-5 py-3 font-medium">
-                                            Categoria
-                                        </th>
+                                            <ProdutoStatus ativo={produto.ativo} />
+                                        </div>
 
-                                        <th className="px-5 py-3 font-medium">
-                                            Preço de venda
-                                        </th>
-
-                                        <th className="px-5 py-3 font-medium">
-                                            Estoque
-                                        </th>
-
-                                        <th className="px-5 py-3 font-medium">
-                                            Status
-                                        </th>
-
-                                        {isAdmin && (
-                                            <th
-                                                className="
-                                                    px-5 py-3
-                                                    text-center
-                                                    font-medium
-                                                "
-                                            >
-                                                Ações
-                                            </th>
+                                        {produto.descricao && (
+                                            <p className="mt-3 text-sm wrap-break-word text-gray-500 dark:text-slate-400">
+                                                {produto.descricao}
+                                            </p>
                                         )}
-                                    </tr>
-                                </thead>
 
-                                <tbody
-                                    className="
-                                        divide-y divide-gray-200 dark:divide-slate-700
-                                    "
+                                        <div className="mt-3">
+                                            <p className="text-xs text-gray-500 dark:text-slate-400">
+                                                Categoria
+                                            </p>
+
+                                            <p className="mt-1 text-sm font-medium wrap-break-word text-gray-700 dark:text-slate-200">
+                                                {produto.categoriaNome}
+                                            </p>
+                                        </div>
+
+                                        <div
+                                            className="
+                                                mt-4 grid grid-cols-2 gap-3
+                                                border-t border-gray-100
+                                                dark:border-slate-700 pt-3
+                                            "
+                                        >
+                                            <div className="min-w-0">
+                                                <p className="mb-1 text-xs text-gray-500 dark:text-slate-400">
+                                                    Preço de venda
+                                                </p>
+
+                                                <p className="text-lg font-bold wrap-break-word tabular-nums text-gray-900 dark:text-slate-100">
+                                                    {formatarMoeda(produto.precoVenda)}
+                                                </p>
+                                            </div>
+
+                                            <div className="min-w-0">
+                                                <p className="mb-1 text-xs text-gray-500 dark:text-slate-400">
+                                                    Estoque
+                                                </p>
+
+                                                <ProdutoEstoque produto={produto} />
+                                            </div>
+                                        </div>
+
+                                        {podeGerenciarProdutos && (
+                                            <div className="mt-4 border-t border-gray-100 dark:border-slate-700 pt-3">
+                                                <ProdutoAcoes
+                                                    produto={produto}
+                                                    podeDesativar={podeDesativarProdutos}
+                                                    mobile
+                                                    onEditar={abrirEdicao}
+                                                    onDesativar={abrirDesativacao}
+                                                />
+                                            </div>
+                                        )}
+                                    </article>
+                                ))}
+                            </div>
+
+                            {/* Tabela para telas maiores */}
+
+                            <div
+                                className="
+                                    hidden min-w-0 w-full
+                                    overflow-x-auto lg:block
+                                "
+                                role="region"
+                                aria-label="Tabela de produtos"
+                                tabIndex={0}
+                            >
+                                <table
+                                    className={`
+                                        w-full text-left text-sm
+                                        ${podeDesativarProdutos
+                                            ? 'min-w-[900px]'
+                                            : podeGerenciarProdutos
+                                                ? 'min-w-[820px]'
+                                                : 'min-w-[760px]'}
+                                    `}
                                 >
-                                    {produtosFiltrados.map(produto => {
+                                    <thead className="bg-gray-50 dark:bg-slate-900/50 text-gray-600 dark:text-slate-300">
+                                        <tr>
+                                            <th scope="col" className="px-4 xl:px-5 py-3 font-medium">
+                                                Código
+                                            </th>
 
-                                        const estoqueBaixo =
-                                            produto.ativo &&
-                                            produto.quantidadeEstoque
-                                                <= produto.estoqueMinimo;
+                                            <th scope="col" className="px-4 xl:px-5 py-3 font-medium">
+                                                Produto
+                                            </th>
 
-                                        return (
+                                            <th scope="col" className="px-4 xl:px-5 py-3 font-medium">
+                                                Categoria
+                                            </th>
+
+                                            <th scope="col" className="px-4 xl:px-5 py-3 font-medium whitespace-nowrap">
+                                                Preço de venda
+                                            </th>
+
+                                            <th scope="col" className="px-4 xl:px-5 py-3 font-medium">
+                                                Estoque
+                                            </th>
+
+                                            <th scope="col" className="px-4 xl:px-5 py-3 font-medium">
+                                                Status
+                                            </th>
+
+                                            {podeGerenciarProdutos && (
+                                                <th scope="col" className="px-4 xl:px-5 py-3 text-center font-medium">
+                                                    Ações
+                                                </th>
+                                            )}
+                                        </tr>
+                                    </thead>
+
+                                    <tbody className="divide-y divide-gray-200 dark:divide-slate-700">
+                                        {produtosFiltrados.map(produto => (
                                             <tr
                                                 key={produto.id}
-                                                className="hover:bg-gray-50 dark:hover:bg-slate-700/50"
+                                                className="hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors"
                                             >
-                                                <td
-                                                    className="
-                                                        whitespace-nowrap
-                                                        px-5 py-4
-                                                        text-gray-600 dark:text-slate-300
-                                                    "
-                                                >
+                                                <td className="max-w-40 px-4 xl:px-5 py-4 wrap-break-word text-gray-600 dark:text-slate-300">
                                                     {produto.codigo || '—'}
                                                 </td>
 
-                                                <td className="px-5 py-4">
-                                                    <p
-                                                        className="
-                                                            font-medium
-                                                            text-gray-900 dark:text-slate-100
-                                                        "
-                                                    >
+                                                <td className="min-w-40 max-w-80 px-4 xl:px-5 py-4">
+                                                    <p className="font-medium wrap-break-word text-gray-900 dark:text-slate-100">
                                                         {produto.nome}
                                                     </p>
 
                                                     {produto.descricao && (
-                                                        <p
-                                                            className="
-                                                                mt-1 text-xs
-                                                                text-gray-500 dark:text-slate-400
-                                                            "
-                                                        >
+                                                        <p className="mt-1 text-xs wrap-break-word text-gray-500 dark:text-slate-400">
                                                             {produto.descricao}
                                                         </p>
                                                     )}
                                                 </td>
 
-                                                <td
-                                                    className="
-                                                        px-5 py-4
-                                                        text-gray-600 dark:text-slate-300
-                                                    "
-                                                >
+                                                <td className="max-w-48 px-4 xl:px-5 py-4 wrap-break-word text-gray-600 dark:text-slate-300">
                                                     {produto.categoriaNome}
                                                 </td>
 
-                                                <td
-                                                    className="
-                                                        whitespace-nowrap
-                                                        px-5 py-4
-                                                        font-medium
-                                                        text-gray-900 dark:text-slate-100
-                                                    "
-                                                >
-                                                    {formatarMoeda(
-                                                        produto.precoVenda
-                                                    )}
+                                                <td className="whitespace-nowrap px-4 xl:px-5 py-4 font-medium tabular-nums text-gray-900 dark:text-slate-100">
+                                                    {formatarMoeda(produto.precoVenda)}
                                                 </td>
 
-                                                <td className="px-5 py-4">
-                                                    <div
-                                                        className={`
-                                                            flex items-center
-                                                            gap-1 font-medium
-                                                            ${estoqueBaixo
-                                                                ? 'text-amber-600 dark:text-amber-400'
-                                                                : 'text-gray-900 dark:text-slate-100'}
-                                                        `}
-                                                    >
-                                                        {estoqueBaixo && (
-                                                            <AlertTriangle
-                                                                size={15}
-                                                            />
-                                                        )}
-
-                                                        {produto.quantidadeEstoque}
-                                                    </div>
-
-                                                    <p
-                                                        className="
-                                                            mt-1 text-xs
-                                                            text-gray-500 dark:text-slate-400
-                                                        "
-                                                    >
-                                                        Mínimo:{' '}
-                                                        {produto.estoqueMinimo}
-                                                    </p>
+                                                <td className="px-4 xl:px-5 py-4">
+                                                    <ProdutoEstoque produto={produto} />
                                                 </td>
 
-                                                <td className="px-5 py-4">
-                                                    <span
-                                                        className={`
-                                                            inline-flex
-                                                            rounded-full
-                                                            px-2.5 py-1
-                                                            text-xs
-                                                            font-medium
-                                                            ${produto.ativo
-                                                                ? 'bg-green-100 dark:bg-green-950/50 text-green-700 dark:text-green-300'
-                                                                : 'bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-300'}
-                                                        `}
-                                                    >
-                                                        {produto.ativo
-                                                            ? 'Ativo'
-                                                            : 'Inativo'}
-                                                    </span>
+                                                <td className="px-4 xl:px-5 py-4">
+                                                    <ProdutoStatus ativo={produto.ativo} />
                                                 </td>
 
-                                                {/* Ações administrativas */}
-
-                                                {isAdmin && (
-                                                    <td className="px-5 py-4">
-                                                        <div
-                                                            className="
-                                                                flex items-center
-                                                                justify-center
-                                                                gap-2
-                                                            "
-                                                        >
-                                                            <button
-                                                                type="button"
-                                                                onClick={() =>
-                                                                    abrirEdicao(
-                                                                        produto.id
-                                                                    )
-                                                                }
-                                                                title="Editar produto"
-                                                                aria-label={
-                                                                    `Editar ${produto.nome}`
-                                                                }
-                                                                className="
-                                                                    rounded-lg p-2
-                                                                    text-blue-600 dark:text-blue-400
-                                                                    hover:bg-blue-50 dark:hover:bg-blue-950/50
-                            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 transition-colors
-                        "
-                                                            >
-                                                                <Pencil size={18} />
-                                                            </button>
-
-                                                            <button
-                                                                type="button"
-                                                                onClick={() =>
-                                                                    abrirDesativacao(
-                                                                        produto
-                                                                    )
-                                                                }
-                                                                disabled={
-                                                                    !produto.ativo
-                                                                }
-                                                                title={
-                                                                    produto.ativo
-                                                                        ? 'Desativar produto'
-                                                                        : 'Produto já desativado'
-                                                                }
-                                                                aria-label={
-                                                                    `Desativar ${produto.nome}`
-                                                                }
-                                                                className="
-                                                                    rounded-lg p-2
-                                                                    text-red-600 dark:text-red-400
-                                                                    hover:bg-red-50 dark:hover:bg-red-950/50
-                                                                    disabled:cursor-not-allowed
-                                                                    disabled:text-gray-300 dark:disabled:text-slate-600
-                                                                    disabled:hover:bg-transparent dark:disabled:hover:bg-transparent
-                            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 transition-colors
-                        "
-                                                            >
-                                                                <Ban size={18} />
-                                                            </button>
-                                                        </div>
+                                                {podeGerenciarProdutos && (
+                                                    <td className="px-4 xl:px-5 py-4">
+                                                        <ProdutoAcoes
+                                                            produto={produto}
+                                                            podeDesativar={podeDesativarProdutos}
+                                                            onEditar={abrirEdicao}
+                                                            onDesativar={abrirDesativacao}
+                                                        />
                                                     </td>
                                                 )}
                                             </tr>
-                                        );
-                                    })}
-                                </tbody>
-                            </table>
-                        </div>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </>
                     )}
 
                     <div
                         className="
                             border-t border-gray-200 dark:border-slate-700
-                            px-5 py-3 text-sm text-gray-500 dark:text-slate-400
+                            px-4 sm:px-5 py-3 text-sm
+                            text-gray-500 dark:text-slate-400
                         "
                     >
                         Exibindo {produtosFiltrados.length} de{' '}
                         {produtos.length} produtos.
                     </div>
-                </div>
+                </section>
             )}
 
             {/* Modal de cadastro */}
 
-            {isAdmin && modal?.tipo === 'cadastro' && (
+            {podeGerenciarProdutos && modal?.tipo === 'cadastro' && (
                 <ProdutoFormModal
                     key="cadastro"
                     onClose={fecharModal}
@@ -868,7 +956,7 @@ export default function ProdutosPage() {
 
             {/* Modal de edição */}
 
-            {isAdmin && modal?.tipo === 'edicao' && (
+            {podeGerenciarProdutos && modal?.tipo === 'edicao' && (
                 <ProdutoFormModal
                     key={`edicao-${modal.produtoId}`}
                     produtoId={modal.produtoId}
@@ -883,7 +971,7 @@ export default function ProdutosPage() {
 
             {/* Modal de desativação */}
 
-            {isAdmin && modal?.tipo === 'desativacao' && (
+            {podeDesativarProdutos && modal?.tipo === 'desativacao' && (
                 <DesativarProdutoModal
                     produto={modal.produto}
                     onClose={fecharModal}

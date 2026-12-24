@@ -1,3 +1,4 @@
+
 export type PerfilUsuario = 'ADMIN' | 'FUNCIONARIO'
 
 export interface LoginRequest {
@@ -26,4 +27,9 @@ export interface UsuarioAutenticado {
   nome: string
   username: string
   perfil: PerfilUsuario
+}
+
+export interface MinhaSenhaUpdate {
+  senhaAtual: string
+  novaSenha: string
 }

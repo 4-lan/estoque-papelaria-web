@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react';
 
 import {
@@ -14,21 +15,95 @@ import {
 
 import axios from 'axios';
 
-import {
-    listarCategorias
-} from '../services/categoriaService';
+import { useAuth } from '../hooks/useAuth';
 
-import type {
-    CategoriaResponse
-} from '../types/categoria';
+import { listarCategorias } from '../services/categoriaService';
 
-import CategoriaFormModal
-    from '../components/categorias/CategoriaFormModal';
+import type { CategoriaResponse } from '../types/categoria';
 
-import ExcluirCategoriaModal
-    from '../components/categorias/ExcluirCategoriaModal';
+import CategoriaFormModal from '../components/categorias/CategoriaFormModal';
+import ExcluirCategoriaModal from '../components/categorias/ExcluirCategoriaModal';
+
+const classeBotaoSecundario = `
+    inline-flex min-h-11 min-w-0
+    items-center justify-center gap-2
+    rounded-lg border border-gray-300
+    bg-white px-3 sm:px-4 py-2
+    text-sm font-medium text-gray-700
+    hover:bg-gray-50
+    dark:border-slate-600 dark:bg-slate-800
+    dark:text-slate-300 dark:hover:bg-slate-700/50
+    disabled:opacity-50 disabled:cursor-not-allowed
+    focus-visible:outline-2
+    focus-visible:outline-offset-2
+    focus-visible:outline-blue-500
+    transition-colors cursor-pointer
+`;
+
+const classeBotaoPrimario = `
+    inline-flex min-h-11 min-w-0
+    items-center justify-center gap-2
+    rounded-lg bg-slate-800
+    px-3 sm:px-4 py-2
+    text-sm font-medium text-white
+    hover:bg-slate-700
+    dark:bg-blue-600 dark:hover:bg-blue-700
+    focus-visible:outline-2
+    focus-visible:outline-offset-2
+    focus-visible:outline-blue-500
+    transition-colors cursor-pointer
+`;
+
+interface CategoriaAcaoProps {
+    categoria: CategoriaResponse;
+    mobile?: boolean;
+    onExcluir: (categoria: CategoriaResponse) => void;
+}
+
+function CategoriaAcao({
+    categoria,
+    mobile = false,
+    onExcluir
+}: CategoriaAcaoProps) {
+    return (
+        <button
+            type="button"
+            onClick={() => onExcluir(categoria)}
+            title="Excluir categoria"
+            aria-label={`Excluir categoria ${categoria.nome}`}
+            className={`
+                inline-flex min-h-11 items-center
+                justify-center gap-2 rounded-lg p-2
+                text-sm font-medium text-red-600
+                hover:bg-red-50
+                dark:text-red-400 dark:hover:bg-red-950/50
+                focus-visible:outline-2
+                focus-visible:outline-offset-2
+                focus-visible:outline-blue-500
+                transition-colors cursor-pointer
+                ${mobile
+                    ? 'w-full border border-red-200 dark:border-red-900'
+                    : 'min-w-11'}
+            `}
+        >
+            <Trash2 size={18} className="shrink-0" />
+
+            {mobile && <span>Excluir categoria</span>}
+        </button>
+    );
+}
 
 export default function CategoriasPage() {
+    const { usuario } = useAuth();
+
+    // Permissões de gerenciamento
+
+    const podeCadastrarCategorias =
+        usuario?.perfil === 'ADMIN' ||
+        usuario?.perfil === 'FUNCIONARIO';
+
+    const podeExcluirCategorias =
+        usuario?.perfil === 'ADMIN';
 
     const [categorias, setCategorias] =
         useState<CategoriaResponse[]>([]);
@@ -52,84 +127,84 @@ export default function CategoriasPage() {
     // Carregamento das categorias
 
     useEffect(() => {
-
         let ativo = true;
 
         async function carregarCategorias() {
-
             try {
-
                 const dados = await listarCategorias();
 
                 if (ativo) {
                     setCategorias(dados);
                 }
-
             } catch (error) {
-
                 if (!ativo) return;
 
                 if (axios.isAxiosError(error)) {
-
                     if (!error.response) {
-
                         setErro(
                             'Não foi possível conectar ao servidor.'
                         );
-
                     } else if (error.response.status === 401) {
-
                         setErro(
                             'Sua sessão expirou. Faça login novamente.'
                         );
-
                     } else if (error.response.status === 403) {
-
                         setErro(
                             'Você não possui permissão para consultar categorias.'
                         );
-
                     } else {
-
                         setErro(
                             'Não foi possível carregar as categorias.'
                         );
                     }
-
                 } else {
-
                     setErro('Ocorreu um erro inesperado.');
                 }
-
             } finally {
-
                 if (ativo) {
                     setCarregando(false);
                 }
             }
         }
 
-        carregarCategorias();
+        void carregarCategorias();
 
         return () => {
             ativo = false;
         };
-
     }, [atualizacao]);
 
     // Atualização da listagem
 
     function atualizarCategorias() {
-
         setCarregando(true);
         setErro('');
         setAtualizacao(valor => valor + 1);
     }
 
+    // Controle dos modais
+
+    function abrirCadastro() {
+        if (!podeCadastrarCategorias) {
+            return;
+        }
+
+        setSucesso('');
+        setModalCadastroAberto(true);
+    }
+
+    function abrirExclusao(categoria: CategoriaResponse) {
+        if (!podeExcluirCategorias) {
+            return;
+        }
+
+        setSucesso('');
+        setCategoriaParaExcluir(categoria);
+    }
+
     // Cadastro bem-sucedido
 
     function handleCadastroSucesso() {
-
         setModalCadastroAberto(false);
 
         setSucesso('Categoria cadastrada com sucesso!');
@@ -140,7 +215,6 @@ export default function CategoriasPage() {
     // Exclusão bem-sucedida
 
     function handleExclusaoSucesso() {
-
         setCategoriaParaExcluir(null);
 
         setSucesso('Categoria excluída com sucesso!');
@@ -163,77 +237,67 @@ export default function CategoriasPage() {
         );
 
     return (
-        <div className="space-y-6">
+        <div className="min-w-0 w-full space-y-4 sm:space-y-6">
 
             {/* Cabeçalho */}
 
             <div
                 className="
-                    flex flex-wrap items-center
-                    justify-between gap-4
+                    flex flex-col gap-4
+                    sm:flex-row sm:flex-wrap
+                    sm:items-center sm:justify-between
                 "
             >
-                <div>
-                    <h1
-                        className="
-                            text-2xl font-bold
-                            text-gray-900
-                            dark:text-slate-100
-                        "
-                    >
+                <div className="min-w-0">
+                    <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-slate-100">
                         Categorias
                     </h1>
 
                     <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">
-                        Gerencie as categorias dos produtos
-                        da papelaria.
+                        {podeExcluirCategorias
+                            ? 'Gerencie as categorias dos produtos da papelaria.'
+                            : 'Consulte e cadastre categorias dos produtos da papelaria.'}
                     </p>
                 </div>
 
-                <div className="flex items-center gap-3">
-
+                <div
+                    className={`
+                        grid w-full gap-2
+                        sm:flex sm:w-auto
+                        sm:items-center sm:gap-3
+                        ${podeCadastrarCategorias
+                            ? 'grid-cols-2'
+                            : 'grid-cols-1'}
+                    `}
+                >
                     <button
                         type="button"
                         onClick={atualizarCategorias}
                         disabled={carregando}
-                        className="
-                            flex items-center gap-2
-                            rounded-lg border border-gray-300
-                            bg-white px-4 py-2
-                            text-sm font-medium text-gray-700
-                            hover:bg-gray-50
-                            disabled:opacity-50
-                            dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 transition-colors
-                        "
+                        className={classeBotaoSecundario}
                     >
                         <RefreshCw
                             size={16}
-                            className={
-                                carregando ? 'animate-spin' : ''
-                            }
+                            className={`
+                                shrink-0
+                                ${carregando ? 'animate-spin' : ''}
+                            `}
                         />
 
                         Atualizar
                     </button>
 
-                    <button
-                        type="button"
-                        onClick={() => {
-                            setSucesso('');
-                            setModalCadastroAberto(true);
-                        }}
-                        className="
-                            flex items-center gap-2
-                            rounded-lg bg-slate-800
-                            px-4 py-2 text-sm font-medium
-                            text-white hover:bg-slate-700
-                            dark:bg-blue-600 dark:hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 transition-colors
-                        "
-                    >
-                        <Plus size={18} />
+                    {podeCadastrarCategorias && (
+                        <button
+                            type="button"
+                            onClick={abrirCadastro}
+                            className={classeBotaoPrimario}
+                        >
+                            <Plus size={18} className="shrink-0" />
 
-                        Nova categoria
-                    </button>
+                            Nova categoria
+                        </button>
+                    )}
                 </div>
             </div>
 
@@ -243,21 +307,23 @@ export default function CategoriasPage() {
                 <div
                     role="status"
                     className="
-                        flex items-center justify-between
-                        gap-3 rounded-lg border
-                        border-green-200 bg-green-50
-                        p-4 text-sm text-green-700
-                        dark:border-green-900 dark:bg-green-950/50 dark:text-green-300
+                        flex items-start justify-between gap-3
+                        rounded-lg border
+                        border-green-200 dark:border-green-900
+                        bg-green-50 dark:bg-green-950/50
+                        p-3 sm:p-4 text-sm
+                        text-green-700 dark:text-green-300
                     "
                 >
-                    <div className="flex items-center gap-2">
-
+                    <div className="flex min-w-0 items-start gap-2">
                         <CheckCircle2
                             size={20}
                             className="shrink-0"
                         />
 
-                        {sucesso}
+                        <span className="min-w-0 wrap-break-word">
+                            {sucesso}
+                        </span>
                     </div>
 
                     <button
@@ -265,9 +331,13 @@ export default function CategoriasPage() {
                         onClick={() => setSucesso('')}
                         aria-label="Fechar mensagem de sucesso"
                         className="
-                            rounded p-1
+                            shrink-0 rounded p-1
                             hover:bg-green-100
-                            dark:hover:bg-green-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 transition-colors
+                            dark:hover:bg-green-900
+                            focus-visible:outline-2
+                            focus-visible:outline-offset-2
+                            focus-visible:outline-blue-500
+                            transition-colors cursor-pointer
                         "
                     >
                         <X size={18} />
@@ -279,33 +349,35 @@ export default function CategoriasPage() {
 
             <div
                 className="
-                    rounded-xl border border-gray-200
-                    bg-white p-5 shadow-sm
-                    dark:border-slate-700 dark:bg-slate-800
+                    min-w-0 rounded-xl border
+                    border-gray-200 dark:border-slate-700
+                    bg-white dark:bg-slate-800
+                    p-4 sm:p-5 shadow-sm
                 "
             >
                 <label
                     htmlFor="busca-categoria"
                     className="
-                        mb-2 block text-sm
-                        font-medium text-gray-700
-                        dark:text-slate-300
+                        mb-2 block text-sm font-medium
+                        text-gray-700 dark:text-slate-300
                     "
                 >
                     Buscar categoria
                 </label>
 
-                <div className="flex flex-wrap gap-3">
-
-                    <div className="relative min-w-48 flex-1">
-
+                <div
+                    className="
+                        flex min-w-0 flex-col gap-3
+                        sm:flex-row sm:items-center
+                    "
+                >
+                    <div className="relative min-w-0 flex-1">
                         <Search
                             size={18}
                             className="
-                                absolute left-3 top-1/2
-                                -translate-y-1/2
-                                text-gray-400
-                                dark:text-slate-400
+                                pointer-events-none absolute
+                                left-3 top-1/2 -translate-y-1/2
+                                text-gray-400 dark:text-slate-400
                             "
                         />
 
@@ -318,12 +390,18 @@ export default function CategoriasPage() {
                             }
                             placeholder="Nome da categoria"
                             className="
-                                w-full rounded-lg border
-                                border-gray-300 py-2.5
-                                pl-10 pr-3 text-sm
+                                min-w-0 w-full rounded-lg border
+                                border-gray-300 dark:border-slate-600
+                                bg-white dark:bg-slate-900
+                                py-2.5 pl-10 pr-3
+                                text-base sm:text-sm
+                                text-slate-800 dark:text-slate-100
+                                placeholder:text-gray-400
+                                dark:placeholder:text-slate-400
                                 outline-none
                                 focus:border-slate-500
-                                dark:border-slate-600 dark:focus:border-blue-500 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500/50
+                                dark:focus:border-blue-500
+                                focus:ring-2 focus:ring-blue-500/50
                             "
                         />
                     </div>
@@ -331,12 +409,10 @@ export default function CategoriasPage() {
                     <button
                         type="button"
                         onClick={() => setBusca('')}
-                        className="
-                            rounded-lg border border-gray-300
-                            px-5 py-2.5 text-sm font-medium
-                            text-gray-700 hover:bg-gray-50
-                            dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 transition-colors
-                        "
+                        className={`
+                            ${classeBotaoSecundario}
+                            w-full sm:w-auto
+                        `}
                     >
                         Limpar busca
                     </button>
@@ -352,8 +428,9 @@ export default function CategoriasPage() {
                         flex flex-col items-center
                         justify-center gap-3 rounded-xl
                         border border-gray-200
-                        bg-white p-12
-                        dark:border-slate-700 dark:bg-slate-800
+                        dark:border-slate-700
+                        bg-white dark:bg-slate-800
+                        p-8 sm:p-12
                     "
                 >
                     <LoaderCircle
@@ -376,14 +453,15 @@ export default function CategoriasPage() {
                 <div
                     role="alert"
                     className="
-                        rounded-xl border border-red-200
-                        bg-red-50 p-5
-                        dark:border-red-900 dark:bg-red-950/50
+                        min-w-0 rounded-xl border
+                        border-red-200 dark:border-red-900
+                        bg-red-50 dark:bg-red-950/50
+                        p-4 sm:p-5
                     "
                 >
                     <div
                         className="
-                            flex items-center gap-2
+                            flex items-start gap-2
                             text-sm text-red-700
                             dark:text-red-300
                         "
@@ -393,19 +471,28 @@ export default function CategoriasPage() {
                             className="shrink-0"
                         />
 
-                        {erro}
+                        <span className="min-w-0 wrap-break-word">
+                            {erro}
+                        </span>
                     </div>
 
                     <button
                         type="button"
                         onClick={atualizarCategorias}
                         className="
-                            mt-4 rounded-lg border
-                            border-red-200 bg-white
-                            px-4 py-2 text-sm
-                            font-medium text-red-700
+                            mt-4 inline-flex min-h-11
+                            w-full sm:w-auto
+                            items-center justify-center
+                            rounded-lg border border-red-200
+                            bg-white px-4 py-2
+                            text-sm font-medium text-red-700
                             hover:bg-red-100
-                            dark:border-red-900 dark:text-red-300 dark:hover:bg-red-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 transition-colors dark:bg-red-950
+                            dark:border-red-900 dark:bg-red-950
+                            dark:text-red-300 dark:hover:bg-red-900
+                            focus-visible:outline-2
+                            focus-visible:outline-offset-2
+                            focus-visible:outline-blue-500
+                            transition-colors cursor-pointer
                         "
                     >
                         Tentar novamente
@@ -416,27 +503,29 @@ export default function CategoriasPage() {
             {/* Listagem */}
 
             {!carregando && !erro && (
-                <div
+                <section
+                    aria-labelledby="categorias-listagem-titulo"
                     className="
-                        overflow-hidden rounded-xl
-                        border border-gray-200
-                        bg-white shadow-sm
-                        dark:border-slate-700 dark:bg-slate-800
+                        min-w-0 w-full overflow-hidden
+                        rounded-xl border
+                        border-gray-200 dark:border-slate-700
+                        bg-white dark:bg-slate-800 shadow-sm
                     "
                 >
 
-                    {/* Cabeçalho da tabela */}
+                    {/* Cabeçalho da listagem */}
 
                     <div
                         className="
-                            flex items-center
-                            justify-between
-                            border-b border-gray-200 p-5
+                            flex items-center justify-between gap-3
+                            border-b border-gray-200
                             dark:border-slate-700
+                            p-4 sm:p-5
                         "
                     >
-                        <div>
+                        <div className="min-w-0">
                             <h2
+                                id="categorias-listagem-titulo"
                                 className="
                                     font-semibold text-gray-900
                                     dark:text-slate-100
@@ -445,20 +534,15 @@ export default function CategoriasPage() {
                                 Categorias cadastradas
                             </h2>
 
-                            <p
-                                className="
-                                    mt-1 text-sm text-gray-500
-                                    dark:text-slate-400
-                                "
-                            >
-                                {categoriasFiltradas.length}
-                                {' '}categoria(s) encontrada(s).
+                            <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">
+                                {categoriasFiltradas.length}{' '}
+                                categoria(s) encontrada(s).
                             </p>
                         </div>
 
                         <Tags
                             size={22}
-                            className="text-gray-400 dark:text-slate-400"
+                            className="shrink-0 text-gray-400 dark:text-slate-400"
                         />
                     </div>
 
@@ -469,8 +553,8 @@ export default function CategoriasPage() {
                         <div
                             className="
                                 flex flex-col items-center
-                                justify-center gap-3 p-12
-                                text-center
+                                justify-center gap-3
+                                p-8 sm:p-12 text-center
                             "
                         >
                             <Tags
@@ -478,12 +562,7 @@ export default function CategoriasPage() {
                                 className="text-gray-300 dark:text-slate-500"
                             />
 
-                            <h3
-                                className="
-                                    font-medium text-gray-700
-                                    dark:text-slate-300
-                                "
-                            >
+                            <h3 className="font-medium text-gray-700 dark:text-slate-300">
                                 {categorias.length === 0
                                     ? 'Nenhuma categoria cadastrada'
                                     : 'Nenhuma categoria encontrada'}
@@ -491,93 +570,190 @@ export default function CategoriasPage() {
 
                             <p className="text-sm text-gray-500 dark:text-slate-400">
                                 {categorias.length === 0
-                                    ? 'Cadastre uma categoria para começar.'
+                                    ? podeCadastrarCategorias
+                                        ? 'Cadastre uma categoria para começar.'
+                                        : 'Ainda não existem categorias disponíveis.'
                                     : 'Tente utilizar outro termo na busca.'}
                             </p>
 
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    if (categorias.length === 0) {
-                                        setSucesso('');
-                                        setModalCadastroAberto(true);
-                                    } else {
-                                        setBusca('');
-                                    }
-                                }}
-                                className="
-                                    mt-2 rounded-lg border
-                                    border-gray-300 px-4 py-2
-                                    text-sm font-medium
-                                    text-gray-700
-                                    hover:bg-gray-50
-                                    dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 transition-colors
-                                "
-                            >
-                                {categorias.length === 0
-                                    ? 'Nova categoria'
-                                    : 'Limpar busca'}
-                            </button>
+                            {categorias.length === 0 ? (
+                                podeCadastrarCategorias && (
+                                    <button
+                                        type="button"
+                                        onClick={abrirCadastro}
+                                        className={`${classeBotaoSecundario} mt-2`}
+                                    >
+                                        Nova categoria
+                                    </button>
+                                )
+                            ) : (
+                                <button
+                                    type="button"
+                                    onClick={() => setBusca('')}
+                                    className={`${classeBotaoSecundario} mt-2`}
+                                >
+                                    Limpar busca
+                                </button>
+                            )}
                         </div>
 
                     ) : (
+                        <>
 
-                        /* Tabela */
+                            {/* Cards para celulares e tablets */}
 
-                        <div className="overflow-x-auto">
+                            <div
+                                className="
+                                    grid min-w-0 grid-cols-1
+                                    gap-3 p-3
+                                    sm:grid-cols-2 sm:p-4
+                                    bg-gray-50/70
+                                    dark:bg-slate-900/30
+                                    lg:hidden
+                                "
+                            >
+                                {categoriasFiltradas.map(categoria => (
+                                    <article
+                                        key={categoria.id}
+                                        className="
+                                            flex min-w-0 flex-col
+                                            rounded-lg border
+                                            border-gray-200
+                                            dark:border-slate-700
+                                            bg-white dark:bg-slate-800
+                                            p-4 shadow-sm
+                                        "
+                                    >
+                                        <div className="flex min-w-0 items-start gap-3">
+                                            <div
+                                                className="
+                                                    shrink-0 rounded-lg
+                                                    bg-slate-100 p-2.5
+                                                    text-slate-600
+                                                    dark:bg-slate-700
+                                                    dark:text-slate-300
+                                                "
+                                            >
+                                                <Tags size={20} />
+                                            </div>
 
-                            <table className="w-full text-left">
+                                            <div className="min-w-0 flex-1">
+                                                <h3 className="font-semibold wrap-break-word text-gray-900 dark:text-slate-100">
+                                                    {categoria.nome}
+                                                </h3>
 
-                                <thead
-                                    className="
-                                        bg-gray-50 text-xs
-                                        font-medium text-gray-600
-                                        dark:bg-slate-900/50 dark:text-slate-300
-                                    "
+                                                <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">
+                                                    ID: #{categoria.id}
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        <div className="mt-4 min-w-0 flex-1">
+                                            <p className="text-xs font-medium text-gray-500 dark:text-slate-400">
+                                                Descrição
+                                            </p>
+
+                                            <p className="mt-1 text-sm wrap-break-word text-gray-600 dark:text-slate-300">
+                                                {categoria.descricao ||
+                                                    'Nenhuma descrição informada.'}
+                                            </p>
+                                        </div>
+
+                                        {podeExcluirCategorias && (
+                                            <div
+                                                className="
+                                                    mt-4 border-t
+                                                    border-gray-100
+                                                    dark:border-slate-700
+                                                    pt-3
+                                                "
+                                            >
+                                                <CategoriaAcao
+                                                    categoria={categoria}
+                                                    mobile
+                                                    onExcluir={abrirExclusao}
+                                                />
+                                            </div>
+                                        )}
+                                    </article>
+                                ))}
+                            </div>
+
+                            {/* Tabela para computadores */}
+
+                            <div
+                                role="region"
+                                aria-label="Tabela de categorias"
+                                tabIndex={0}
+                                className="
+                                    hidden min-w-0 w-full
+                                    overflow-x-auto lg:block
+                                "
+                            >
+                                <table
+                                    className={`
+                                        w-full text-left
+                                        ${podeExcluirCategorias
+                                            ? 'min-w-[640px]'
+                                            : 'min-w-[520px]'}
+                                    `}
                                 >
-                                    <tr>
-                                        <th className="px-5 py-4">
-                                            ID
-                                        </th>
+                                    <thead
+                                        className="
+                                            bg-gray-50
+                                            dark:bg-slate-900/50
+                                            text-xs font-medium
+                                            text-gray-600
+                                            dark:text-slate-300
+                                        "
+                                    >
+                                        <tr>
+                                            <th
+                                                scope="col"
+                                                className="px-4 xl:px-5 py-4"
+                                            >
+                                                ID
+                                            </th>
 
-                                        <th className="px-5 py-4">
-                                            Categoria
-                                        </th>
+                                            <th
+                                                scope="col"
+                                                className="px-4 xl:px-5 py-4"
+                                            >
+                                                Categoria
+                                            </th>
 
-                                        <th className="px-5 py-4">
-                                            Descrição
-                                        </th>
+                                            <th
+                                                scope="col"
+                                                className="px-4 xl:px-5 py-4"
+                                            >
+                                                Descrição
+                                            </th>
 
-                                        <th
-                                            className="
-                                                px-5 py-4
-                                                text-center
-                                            "
-                                        >
-                                            Ações
-                                        </th>
-                                    </tr>
-                                </thead>
+                                            {podeExcluirCategorias && (
+                                                <th
+                                                    scope="col"
+                                                    className="px-4 xl:px-5 py-4 text-center"
+                                                >
+                                                    Ações
+                                                </th>
+                                            )}
+                                        </tr>
+                                    </thead>
 
-                                <tbody
-                                    className="
-                                        divide-y divide-gray-200
-                                        dark:divide-slate-700
-                                    "
-                                >
-                                    {categoriasFiltradas.map(
-                                        categoria => (
+                                    <tbody className="divide-y divide-gray-200 dark:divide-slate-700">
+                                        {categoriasFiltradas.map(categoria => (
                                             <tr
                                                 key={categoria.id}
                                                 className="
                                                     hover:bg-gray-50
-                                                    dark:hover:bg-slate-700/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 transition-colors
+                                                    dark:hover:bg-slate-700/50
+                                                    transition-colors
                                                 "
                                             >
                                                 <td
                                                     className="
-                                                        px-5 py-4
-                                                        text-sm
+                                                        px-4 xl:px-5 py-4
+                                                        text-sm whitespace-nowrap
                                                         text-gray-500
                                                         dark:text-slate-400
                                                     "
@@ -585,23 +761,15 @@ export default function CategoriasPage() {
                                                     #{categoria.id}
                                                 </td>
 
-                                                <td
-                                                    className="
-                                                        px-5 py-4
-                                                    "
-                                                >
-                                                    <div
-                                                        className="
-                                                            flex items-center
-                                                            gap-3
-                                                        "
-                                                    >
+                                                <td className="min-w-40 max-w-72 px-4 xl:px-5 py-4">
+                                                    <div className="flex min-w-0 items-center gap-3">
                                                         <div
                                                             className="
                                                                 shrink-0 rounded-lg
                                                                 bg-slate-100 p-2
                                                                 text-slate-600
-                                                                dark:bg-slate-700 dark:text-slate-300
+                                                                dark:bg-slate-700
+                                                                dark:text-slate-300
                                                             "
                                                         >
                                                             <Tags size={18} />
@@ -609,7 +777,7 @@ export default function CategoriasPage() {
 
                                                         <span
                                                             className="
-                                                                break-words
+                                                                min-w-0 wrap-break-word
                                                                 text-sm font-medium
                                                                 text-gray-900
                                                                 dark:text-slate-100
@@ -622,70 +790,51 @@ export default function CategoriasPage() {
 
                                                 <td
                                                     className="
-                                                        max-w-md break-words
-                                                        px-5 py-4 text-sm
-                                                        text-gray-600
+                                                        max-w-md wrap-break-word
+                                                        px-4 xl:px-5 py-4
+                                                        text-sm text-gray-600
                                                         dark:text-slate-300
                                                     "
                                                 >
                                                     {categoria.descricao || '—'}
                                                 </td>
 
-                                                <td
-                                                    className="
-                                                        px-5 py-4
-                                                        text-center
-                                                    "
-                                                >
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => {
-                                                            setSucesso('');
-                                                            setCategoriaParaExcluir(
-                                                                categoria
-                                                            );
-                                                        }}
-                                                        title="Excluir categoria"
-                                                        aria-label={
-                                                            `Excluir categoria ${categoria.nome}`
-                                                        }
-                                                        className="
-                                                            rounded-lg p-2
-                                                            text-red-600
-                                                            hover:bg-red-50
-                                                            dark:text-red-400 dark:hover:bg-red-950/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 transition-colors
-                                                        "
-                                                    >
-                                                        <Trash2 size={18} />
-                                                    </button>
-                                                </td>
+                                                {podeExcluirCategorias && (
+                                                    <td className="px-4 xl:px-5 py-4 text-center">
+                                                        <CategoriaAcao
+                                                            categoria={categoria}
+                                                            onExcluir={abrirExclusao}
+                                                        />
+                                                    </td>
+                                                )}
                                             </tr>
-                                        )
-                                    )}
-                                </tbody>
-                            </table>
-                        </div>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </>
                     )}
 
-                    {/* Rodapé da tabela */}
+                    {/* Rodapé da listagem */}
 
                     <div
                         className="
                             border-t border-gray-200
-                            px-5 py-4 text-sm
-                            text-gray-500
-                            dark:border-slate-700 dark:text-slate-400
+                            dark:border-slate-700
+                            px-4 sm:px-5 py-3 sm:py-4
+                            text-sm text-gray-500
+                            dark:text-slate-400
                         "
                     >
-                        Exibindo {categoriasFiltradas.length}
-                        {' '}de {categorias.length} categorias.
+                        Exibindo {categoriasFiltradas.length}{' '}
+                        de {categorias.length} categorias.
                     </div>
-                </div>
+                </section>
             )}
 
             {/* Modal de cadastro */}
 
-            {modalCadastroAberto && (
+            {podeCadastrarCategorias && modalCadastroAberto && (
                 <CategoriaFormModal
                     onClose={() =>
                         setModalCadastroAberto(false)
@@ -696,7 +845,7 @@ export default function CategoriasPage() {
 
             {/* Modal de exclusão */}
 
-            {categoriaParaExcluir && (
+            {podeExcluirCategorias && categoriaParaExcluir && (
                 <ExcluirCategoriaModal
                     categoria={categoriaParaExcluir}
                     onClose={() =>

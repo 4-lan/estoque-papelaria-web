@@ -15,11 +15,13 @@ export interface UsuarioRequest {
   nome: string;
   username: string;
   senha: string;
+  perfil?: PerfilUsuario;
 }
 
 export interface UsuarioUpdate {
   nome: string;
   username: string;
+  perfil?: PerfilUsuario;
 }
 
 export interface UsuarioSenhaUpdate {
